@@ -1,6 +1,7 @@
 // Frontend controller for MinP-Lab.
 
 const el = (id) => document.getElementById(id);
+const demo = typeof DemoController !== "undefined" ? DemoController : null;
 
 let rawTokens = [];
 let detectedProviders = {};
@@ -8,10 +9,6 @@ let rollouts = [];
 let stopRequested = false;
 let activeJobId = null;
 let appConfig = null;
-let isDemoMode = false;
-let demoPresets = [];
-let currentPresetId = null;
-let activeInspection = null; // { source: "prompt" | "rollout", rolloutId?, stepIndex?, chosenToken?, prefix? }
 
 function formatToken(tok) {
   return JSON.stringify(tok).slice(1, -1);
@@ -126,40 +123,39 @@ function providerCapabilities(providerName) {
   return appConfig?.providers?.[providerName] || {};
 }
 
+const SLIDER_DEFS = [
+  { id: "temp", key: "temp", presetKey: "temp", type: "float", decimals: 2 },
+  { id: "topK", key: "topK", presetKey: "top_k", type: "int" },
+  { id: "topP", key: "topP", presetKey: "top_p", type: "float", decimals: 2 },
+  { id: "minPA", key: "minPA", presetKey: "min_p_a", type: "float", decimals: 3 },
+  { id: "minPB", key: "minPB", presetKey: "min_p_b", type: "float", decimals: 3 },
+  { id: "repeatPenalty", type: "float", decimals: 2 },
+  { id: "repeatLastN", type: "int" },
+  { id: "xtcProb", key: "xtcProb", presetKey: "xtc_prob", type: "float", decimals: 2 },
+  { id: "xtcThresh", key: "xtcThresh", presetKey: "xtc_thresh", type: "float", decimals: 2 },
+];
+
+const PROVIDER_PILLS = {
+  pillLlama: "llama_cpp",
+  pillOllama: "ollama",
+  pillOpenAI: "openai_compat",
+};
+
 function getCurrentSliderParams() {
-  return {
-    temp: parseFloat(el("temp").value),
-    topK: parseInt(el("topK").value, 10),
-    topP: parseFloat(el("topP").value),
-    minPA: parseFloat(el("minPA").value),
-    minPB: parseFloat(el("minPB").value),
-    xtcProb: parseFloat(el("xtcProb").value),
-    xtcThresh: parseFloat(el("xtcThresh").value),
-  };
+  const params = {};
+  for (const s of SLIDER_DEFS) {
+    if (!s.key) continue;
+    params[s.key] = s.type === "int" ? parseInt(el(s.id).value, 10) : parseFloat(el(s.id).value);
+  }
+  return params;
 }
 
-function setDemoUiMode(enabled) {
-  isDemoMode = enabled;
-  document.body?.classList?.toggle("demo-mode", enabled);
-
-  if (el("demoBadge")) el("demoBadge").hidden = !enabled;
-  if (el("demoHeaderActions")) el("demoHeaderActions").hidden = !enabled;
-  if (el("demoPromptPreview")) el("demoPromptPreview").hidden = !enabled;
-
-  const rolloutsMeta = el("rolloutsMeta");
-  if (rolloutsMeta) {
-    clearNode(rolloutsMeta);
-    rolloutsMeta.appendChild(document.createTextNode("Green tokens are "));
-    const strong = document.createElement("strong");
-    strong.textContent = "cut by A";
-    rolloutsMeta.appendChild(strong);
-    rolloutsMeta.appendChild(
-      document.createTextNode(
-        enabled
-          ? " • Hover for alternatives • Click any token to inspect its step"
-          : " • Hover to inspect alternatives • Click to fork"
-      )
-    );
+function applySuggestedSampling(suggested) {
+  if (!suggested) return;
+  for (const s of SLIDER_DEFS) {
+    if (s.presetKey && suggested[s.presetKey] !== undefined) {
+      el(s.id).value = String(suggested[s.presetKey]);
+    }
   }
 }
 
@@ -183,11 +179,11 @@ async function loadConfig() {
 
     const providerName = el("provider")?.value;
     if (providerName) applyProviderHint(providerName);
-    setDemoUiMode(false);
+    demo?.setUiMode(false);
     return true;
   } catch {
     appConfig = null;
-    setDemoUiMode(true);
+    demo?.setUiMode(true);
     return false;
   }
 }
@@ -268,14 +264,15 @@ function renderPanel(containerId, metaId, evalResult, otherKeptSet) {
     ` | PPL: ${evalResult.perplexity.toFixed(1)}`;
   metaEl.title = "Lower bound computed on the returned top-N tokens (up to 100 on llama-server, 20 on Ollama and OpenAI-compat).";
 
-  const chosenToken = activeInspection?.source === "rollout" ? activeInspection.chosenToken : null;
-  const currentBranches = getCurrentBranches();
+  const inspection = demo?.getActiveInspection() || null;
+  const chosenToken = inspection?.source === "rollout" ? inspection.chosenToken : null;
   const maxBar = Math.max(evalResult.pMax, 0.01);
+
   for (const item of evalResult.items.slice(0, 60)) {
     const row = document.createElement("div");
     const onlyInThis = item.kept && otherKeptSet && !otherKeptSet.has(item.token);
     const isChosenStep = chosenToken !== null && item.token === chosenToken;
-    const hasBranch = !!(currentBranches && Object.prototype.hasOwnProperty.call(currentBranches, item.token));
+    const hasBranch = !!demo?.hasBranch(item.token);
     row.className = "token-row" +
       (onlyInThis ? " kept-only-b" : "") +
       (!item.kept && !item.xtcCut ? " pruned" : "") +
@@ -319,101 +316,8 @@ function renderPanel(containerId, metaId, evalResult, otherKeptSet) {
   }
 }
 
-function getCurrentPreset() {
-  return demoPresets.find((p) => p.id === currentPresetId) || null;
-}
-
-function getCurrentBranches() {
-  if (activeInspection?.source === "branch" && branchPath.length > 0) {
-    return branchPath[branchPath.length - 1].node?.branches || null;
-  }
-  if (!activeInspection || activeInspection.source === "prompt") {
-    return getCurrentPreset()?.branches || null;
-  }
-  return null;
-}
-
-function isTokenCutByA(token) {
-  if (!rawTokens.length) return false;
-  const s = getCurrentSliderParams();
-  const resA = evaluateDistribution(rawTokens, s.temp, s.topK, s.topP, s.minPA, s.xtcProb, s.xtcThresh);
-  const found = resA.items.find((it) => it.token === token);
-  return !!(found && !found.kept);
-}
-
-function stepIntoBranch(token) {
-  const branches = getCurrentBranches();
-  if (!branches || !Object.prototype.hasOwnProperty.call(branches, token)) return false;
-
-  const nextNode = branches[token];
-  if (!nextNode || !Array.isArray(nextNode.tokens)) return false;
-
-  const preset = getCurrentPreset();
-  const cutByA = isTokenCutByA(token);
-  branchPath.push({ token, cutByA, node: nextNode });
-  rawTokens = nextNode.tokens.map((t) => ({ ...t }));
-  activeInspection = { source: "branch" };
-
-  if (preset) {
-    updateDemoPromptPreview(preset.prompt, preset.system_prompt, branchPath);
-  }
-  updateInspectContextBar();
-  recomputeViews();
-
-  const childCount = Object.keys(nextNode.branches || {}).length;
-  el("statusMsg").textContent = childCount > 0
-    ? `Turn ${branchPath.length}: picked "${formatToken(token)}" (${childCount} branch${childCount === 1 ? "" : "es"} marked ›).`
-    : `Turn ${branchPath.length}: picked "${formatToken(token)}" (end of recorded branch — Undo or Reset to explore more).`;
-  return true;
-}
-
-function undoBranchStep() {
-  if (branchPath.length <= 1) {
-    resetToPresetPrompt();
-    return;
-  }
-  branchPath.pop();
-  const tip = branchPath[branchPath.length - 1];
-  const preset = getCurrentPreset();
-  rawTokens = (tip.node?.tokens || []).map((t) => ({ ...t }));
-  activeInspection = { source: "branch" };
-  if (preset) {
-    updateDemoPromptPreview(preset.prompt, preset.system_prompt, branchPath);
-  }
-  updateInspectContextBar();
-  recomputeViews();
-  el("statusMsg").textContent = `Returned to turn ${branchPath.length} ("${formatToken(tip.token)}").`;
-}
-
 function handlePanelTokenClick(item) {
-  if (isDemoMode || activeInspection) {
-    // 1. Follow a recorded interactive branch if available at this turn.
-    if (stepIntoBranch(item.token)) {
-      return;
-    }
-
-    // 2. Otherwise follow a recorded rollout step when clicking a token that matches it.
-    if (activeInspection?.source === "rollout") {
-      const r = rollouts.find((ro) => ro.id === activeInspection.rolloutId);
-      const nextIdx = activeInspection.stepIndex + 1;
-      if (r && r.history?.[nextIdx]?.token === item.token) {
-        inspectRolloutStep(r.id, nextIdx);
-        return;
-      }
-    } else if (!activeInspection || activeInspection.source === "prompt") {
-      const match = rollouts.find((ro) => ro.isDemo && ro.history?.[0]?.token === item.token);
-      if (match) {
-        inspectRolloutStep(match.id, 0);
-        return;
-      }
-    }
-
-    if (isDemoMode) {
-      el("statusMsg").textContent =
-        `Demo mode: "${formatToken(item.token)}" has no recorded branch here. Click a token marked › or run locally to fork live.`;
-      return;
-    }
-  }
+  if (demo?.handlePanelTokenClick(item)) return;
 
   const promptInput = el("promptInput");
   promptInput.value += tokenToPromptText(item.token);
@@ -430,40 +334,24 @@ function analyzeStep(step, minPA, sampling) {
   const rawAlts = (step.alternatives || []).slice();
   if (!rawAlts.length) return { rank: null, chosenProb: null, cutByA: false, reason: "KEPT", alts: [], thresholdA: 0 };
 
-  if (sampling) {
-    const evalRes = evaluateDistribution(
-      rawAlts,
-      sampling.temp,
-      sampling.topK,
-      sampling.topP,
-      minPA,
-      sampling.xtcProb,
-      sampling.xtcThresh
-    );
-    const idx = evalRes.items.findIndex((a) => a.token === step.token);
-    const matched = idx >= 0 ? evalRes.items[idx] : null;
-    return {
-      rank: idx >= 0 ? idx + 1 : null,
-      chosenProb: matched ? matched.sProb : null,
-      cutByA: matched ? !matched.kept : false,
-      reason: matched ? matched.reason : "UNKNOWN",
-      alts: evalRes.items,
-      thresholdA: evalRes.cutoff,
-    };
-  }
-
-  const alts = rawAlts.sort((a, b) => b.prob - a.prob);
-  const thresholdA = minPA * (alts[0].prob || 0);
-  const idx = alts.findIndex((a) => a.token === step.token);
-  const chosenProb = idx >= 0 ? alts[idx].prob : null;
-  const cutByA = chosenProb !== null && chosenProb < thresholdA;
+  const evalRes = evaluateDistribution(
+    rawAlts,
+    sampling.temp,
+    sampling.topK,
+    sampling.topP,
+    minPA,
+    sampling.xtcProb,
+    sampling.xtcThresh
+  );
+  const idx = evalRes.items.findIndex((a) => a.token === step.token);
+  const matched = idx >= 0 ? evalRes.items[idx] : null;
   return {
     rank: idx >= 0 ? idx + 1 : null,
-    chosenProb,
-    cutByA,
-    reason: cutByA ? "MIN-P" : "KEPT",
-    alts,
-    thresholdA,
+    chosenProb: matched ? matched.sProb : null,
+    cutByA: matched ? !matched.kept : false,
+    reason: matched ? matched.reason : "UNKNOWN",
+    alts: evalRes.items,
+    thresholdA: evalRes.cutoff,
   };
 }
 
@@ -476,6 +364,8 @@ function renderRollouts() {
 
   const sampling = getCurrentSliderParams();
   const minPA = sampling.minPA;
+  const inspection = demo?.getActiveInspection() || null;
+  const isDemoMode = !!demo?.isActive();
   clearNode(container);
 
   rollouts.forEach((r) => {
@@ -499,9 +389,9 @@ function renderRollouts() {
       }
 
       const isActiveStep =
-        activeInspection?.source === "rollout" &&
-        activeInspection.rolloutId === r.id &&
-        activeInspection.stepIndex === stepIndex;
+        inspection?.source === "rollout" &&
+        inspection.rolloutId === r.id &&
+        inspection.stepIndex === stepIndex;
 
       const cls = "gen-tok" + (info.cutByA ? " cut-by-a" : "") + (isActiveStep ? " active-step" : "");
       const span = appendTextSpan(textWrap, cls, step.token);
@@ -519,8 +409,8 @@ function renderRollouts() {
       span.addEventListener("mouseleave", () => { el("tooltip").hidden = true; });
       span.addEventListener("click", () => {
         el("tooltip").hidden = true;
-        if (r.isDemo || isDemoMode) {
-          inspectRolloutStep(r.id, stepIndex);
+        if (demo && (r.isDemo || isDemoMode)) {
+          demo.inspectRolloutStep(r.id, stepIndex);
         } else {
           el("promptInput").value = currentFork;
           inspectNextToken();
@@ -564,122 +454,15 @@ function renderRollouts() {
   });
 }
 
-function updateInspectContextBar() {
-  const bar = el("inspectContextBar");
-  const label = el("inspectContextLabel");
-  const sub = el("inspectContextSub");
-  const nav = el("stepNavControls");
-  const branchNav = el("branchNavControls");
-  if (!bar || !label || !sub || !nav) return;
-
-  if (!activeInspection || activeInspection.source === "prompt") {
-    bar.hidden = true;
-    bar.classList?.remove("branch-mode");
-    return;
-  }
-
-  if (activeInspection.source === "branch" && branchPath.length > 0) {
-    bar.hidden = false;
-    bar.classList?.add("branch-mode");
-    nav.hidden = true;
-    if (branchNav) branchNav.hidden = false;
-
-    const tip = branchPath[branchPath.length - 1];
-    const childCount = Object.keys(tip.node?.branches || {}).length;
-    const cutTag = tip.cutByA ? " · cut by A" : "";
-    const endTag = childCount === 0 ? " · end of branch" : "";
-    label.textContent = `Exploring branch · Turn ${branchPath.length} · picked "${formatToken(tip.token)}"${cutTag}${endTag}`;
-    sub.textContent = childCount > 0
-      ? `${childCount} next token${childCount === 1 ? "" : "s"} marked › — click to continue, ← Undo, or Esc to reset`
-      : `Leaf reached — click ← Undo to try another token or Reset (Esc)`;
-    if (el("branchUndoBtn")) el("branchUndoBtn").disabled = false;
-    return;
-  }
-
-  if (activeInspection.source !== "rollout") {
-    bar.hidden = true;
-    bar.classList?.remove("branch-mode");
-    return;
-  }
-
-  bar.hidden = false;
-  bar.classList?.remove("branch-mode");
-  if (branchNav) branchNav.hidden = true;
-  const r = rollouts.find((ro) => ro.id === activeInspection.rolloutId);
-  const total = r?.history?.length || 0;
-  const idx = activeInspection.stepIndex;
-  label.textContent = `Rollout #${activeInspection.rolloutId} · Step ${idx + 1}/${total} · picked "${formatToken(activeInspection.chosenToken)}"`;
-  const prefix = activeInspection.prefix || "";
-  const trimmed = prefix.length > 72 ? `…${prefix.slice(-72)}` : prefix;
-  sub.textContent = `Context: "${trimmed}"`;
-  nav.hidden = false;
-  if (el("prevStepBtn")) el("prevStepBtn").disabled = idx <= 0;
-  if (el("nextStepBtn")) el("nextStepBtn").disabled = idx >= total - 1;
-}
-
-function inspectRolloutStep(rolloutId, stepIndex) {
-  const r = rollouts.find((ro) => ro.id === rolloutId);
-  if (!r || !r.history || stepIndex < 0 || stepIndex >= r.history.length) return;
-
-  const preset = getCurrentPreset();
-  if (branchPath.length > 0) {
-    branchPath = [];
-    if (preset) updateDemoPromptPreview(preset.prompt, preset.system_prompt);
-  }
-
-  const step = r.history[stepIndex];
-  const prefix = r.basePrompt + r.history.slice(0, stepIndex).map((s) => s.token).join("");
-  activeInspection = {
-    source: "rollout",
-    rolloutId: r.id,
-    stepIndex,
-    chosenToken: step.token,
-    prefix,
-  };
-  rawTokens = step.alternatives || [];
-  updateInspectContextBar();
-  recomputeViews();
-
-  el("statusMsg").textContent =
-    `Inspecting rollout #${r.id}, step ${stepIndex + 1}/${r.history.length} ("${formatToken(step.token)}").`;
-
-  const bar = el("inspectContextBar");
-  if (bar && typeof bar.getBoundingClientRect === "function") {
-    const rect = bar.getBoundingClientRect();
-    if (rect.top < 0 || rect.bottom > window.innerHeight) {
-      bar.scrollIntoView?.({ behavior: "smooth", block: "nearest" });
-    }
-  }
-}
-
-function resetToPresetPrompt() {
-  const preset = getCurrentPreset();
-  if (!preset) return;
-  branchPath = [];
-  el("promptInput").value = preset.prompt || "";
-  if (el("systemPromptInput")) el("systemPromptInput").value = preset.system_prompt || "";
-  updateDemoPromptPreview(preset.prompt, preset.system_prompt);
-  rawTokens = (preset.tokens || []).map((t) => ({ ...t }));
-  activeInspection = { source: "prompt" };
-  updateInspectContextBar();
-  recomputeViews();
-  el("statusMsg").textContent = `Showing prompt distribution for "${preset.label}".`;
-}
-
 function recomputeViews() {
   const { temp, topK, topP, minPA, minPB, xtcProb, xtcThresh } = getCurrentSliderParams();
 
-  el("tempVal").textContent = temp.toFixed(2);
-  el("topKVal").textContent = topK;
-  el("topPVal").textContent = topP.toFixed(2);
-  el("minPAVal").textContent = minPA.toFixed(3);
-  el("minPBVal").textContent = minPB.toFixed(3);
+  for (const s of SLIDER_DEFS) {
+    const raw = el(s.id).value;
+    el(`${s.id}Val`).textContent = s.type === "int" ? raw : parseFloat(raw).toFixed(s.decimals);
+  }
   el("panelATitle").textContent = minPA.toFixed(3);
   el("panelBTitle").textContent = minPB.toFixed(3);
-  el("repeatPenaltyVal").textContent = parseFloat(el("repeatPenalty").value).toFixed(2);
-  el("repeatLastNVal").textContent = el("repeatLastN").value;
-  el("xtcProbVal").textContent = xtcProb.toFixed(2);
-  el("xtcThreshVal").textContent = xtcThresh.toFixed(2);
 
   if (rawTokens.length) {
     const resA = evaluateDistribution(rawTokens, temp, topK, topP, minPA, xtcProb, xtcThresh);
@@ -759,128 +542,6 @@ async function detectBackends() {
   }
 }
 
-function applySuggestedSampling(suggested) {
-  if (!suggested) return;
-  if (suggested.temp !== undefined) el("temp").value = String(suggested.temp);
-  if (suggested.top_k !== undefined) el("topK").value = String(suggested.top_k);
-  if (suggested.top_p !== undefined) el("topP").value = String(suggested.top_p);
-  if (suggested.min_p_a !== undefined) el("minPA").value = String(suggested.min_p_a);
-  if (suggested.min_p_b !== undefined) el("minPB").value = String(suggested.min_p_b);
-  if (suggested.xtc_prob !== undefined) el("xtcProb").value = String(suggested.xtc_prob);
-  if (suggested.xtc_thresh !== undefined) el("xtcThresh").value = String(suggested.xtc_thresh);
-}
-
-function updateDemoPromptPreview(promptText, systemPrompt, chosenTokens = []) {
-  const preview = el("demoPromptPreview");
-  const textEl = el("demoPromptText");
-  const sysEl = el("demoSystemBadge");
-  if (!preview || !textEl) return;
-
-  clearNode(textEl);
-  textEl.appendChild(document.createTextNode(promptText || ""));
-  if (Array.isArray(chosenTokens) && chosenTokens.length > 0) {
-    for (const step of chosenTokens) {
-      const span = document.createElement("span");
-      span.className = `prompt-chosen-tok${step.cutByA ? " cut-by-a" : ""}`;
-      span.textContent = step.token;
-      textEl.appendChild(span);
-    }
-  }
-  if (sysEl) {
-    const trimmed = (systemPrompt || "").trim();
-    if (trimmed) {
-      sysEl.textContent = `System: ${trimmed}`;
-      sysEl.hidden = false;
-    } else {
-      sysEl.textContent = "";
-      sysEl.hidden = true;
-    }
-  }
-}
-
-function renderPresetBar() {
-  const bar = el("demoBar");
-  const list = el("presetList");
-  if (!bar || !list) return;
-
-  if (!demoPresets.length) {
-    bar.hidden = true;
-    return;
-  }
-
-  bar.hidden = false;
-  clearNode(list);
-  demoPresets.forEach((preset) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    const isActive = preset.id === currentPresetId;
-    btn.className = `preset-btn${isActive ? " active" : ""}`;
-    btn.setAttribute?.("aria-pressed", isActive ? "true" : "false");
-    btn.title = preset.description || "";
-    btn.textContent = preset.label;
-    btn.addEventListener("click", () => selectDemoPreset(preset.id, { applySliders: true }));
-    list.appendChild(btn);
-  });
-}
-
-function selectDemoPreset(presetId, { applySliders = true } = {}) {
-  const preset = demoPresets.find((p) => p.id === presetId);
-  if (!preset) return;
-
-  currentPresetId = preset.id;
-  branchPath = [];
-  el("promptInput").value = preset.prompt || "";
-  if (el("systemPromptInput")) el("systemPromptInput").value = preset.system_prompt || "";
-  updateDemoPromptPreview(preset.prompt, preset.system_prompt);
-  if (applySliders) applySuggestedSampling(preset.suggested_sampling);
-
-  rawTokens = (preset.tokens || []).map((t) => ({ ...t }));
-  rollouts = (preset.rollouts || []).map((r) => ({ ...r, isDemo: true }));
-  activeInspection = { source: "prompt" };
-
-  renderPresetBar();
-  updateInspectContextBar();
-  recomputeViews();
-  const branchCount = Object.keys(preset.branches || {}).length;
-  el("statusMsg").textContent = branchCount > 0
-    ? `Scenario "${preset.label}" loaded — click any token marked › to explore (${branchCount} root branches).`
-    : `Scenario "${preset.label}" loaded (${rawTokens.length} tokens, ${rollouts.length} rollouts).`;
-}
-
-async function loadDemoData() {
-  el("statusMsg").textContent = "Loading demo data...";
-  try {
-    const res = await fetch("demo_data.json");
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
-
-    if (Array.isArray(data.presets) && data.presets.length > 0) {
-      demoPresets = data.presets;
-      const targetId = currentPresetId && demoPresets.some((p) => p.id === currentPresetId)
-        ? currentPresetId
-        : demoPresets[0].id;
-      selectDemoPreset(targetId, { applySliders: true });
-      return;
-    }
-
-    // Fallback for legacy single-scenario demo_data.json
-    demoPresets = [];
-    currentPresetId = null;
-    el("promptInput").value = data.prompt || "";
-    if (el("systemPromptInput")) el("systemPromptInput").value = data.system_prompt || "";
-    updateDemoPromptPreview(data.prompt, data.system_prompt);
-    rawTokens = data.tokens || [];
-    rollouts = (data.rollouts || []).map((r) => ({ ...r, isDemo: true }));
-    activeInspection = { source: "prompt" };
-    renderPresetBar();
-    updateInspectContextBar();
-    recomputeViews();
-    el("statusMsg").textContent = `Demo loaded (${rawTokens.length} tokens, ${rollouts.length} rollouts).`;
-  } catch (err) {
-    el("statusMsg").textContent = `Demo error: ${err.message}`;
-  }
-}
-
 async function loadModels() {
   const conn = getConn();
   el("statusMsg").textContent = "Loading models...";
@@ -910,8 +571,7 @@ async function inspectNextToken() {
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || "Inspection failed");
     rawTokens = data.tokens || [];
-    activeInspection = null;
-    updateInspectContextBar();
+    demo?.clearInspection();
     recomputeViews();
     el("statusMsg").textContent = `Received ${rawTokens.length} candidate tokens.`;
   } catch (err) {
@@ -1015,38 +675,41 @@ async function generateRollouts() {
   el("statusMsg").textContent = stopRequested ? "Generation stopped." : `Completed ${num} rollouts.`;
 }
 
+demo?.init({
+  el,
+  clearNode,
+  formatToken,
+  getRawTokens: () => rawTokens,
+  setRawTokens: (tokens) => { rawTokens = tokens; },
+  getRollouts: () => rollouts,
+  setRollouts: (nextRollouts) => { rollouts = nextRollouts; },
+  recomputeViews,
+  getCurrentSliderParams,
+  evaluateDistribution,
+  applySuggestedSampling,
+});
+
 el("provider").addEventListener("change", (e) => {
   const providerName = e.target.value;
   const defaultUrl = appConfig?.providers?.[providerName]?.default_url;
-  if (defaultUrl) {
-    el("baseUrl").value = defaultUrl;
-  }
+  if (defaultUrl) el("baseUrl").value = defaultUrl;
   applyProviderHint(providerName);
 });
 
-el("pillLlama").addEventListener("click", () => {
-  const info = detectedProviders.llama_cpp;
-  if (info) selectProvider("llama_cpp", info.url, info.models);
+Object.entries(PROVIDER_PILLS).forEach(([pillId, providerKey]) => {
+  el(pillId)?.addEventListener("click", () => {
+    const info = detectedProviders[providerKey];
+    if (info) selectProvider(providerKey, info.url, info.models);
+  });
 });
 
-el("pillOllama").addEventListener("click", () => {
-  const info = detectedProviders.ollama;
-  if (info) selectProvider("ollama", info.url, info.models);
-});
-
-el("pillOpenAI")?.addEventListener("click", () => {
-  const info = detectedProviders.openai_compat;
-  if (info) selectProvider("openai_compat", info.url, info.models);
-});
-
-["temp", "topK", "topP", "minPA", "minPB", "repeatPenalty", "repeatLastN", "xtcProb", "xtcThresh"].forEach((id) => {
+SLIDER_DEFS.forEach(({ id }) => {
   el(id).addEventListener("input", recomputeViews);
 });
 
 el("loadModelsBtn").addEventListener("click", loadModels);
 el("inspectBtn").addEventListener("click", inspectNextToken);
 el("generateBtn").addEventListener("click", generateRollouts);
-el("loadDemoBtn")?.addEventListener("click", loadDemoData);
 
 if (el("stopGenBtn")) {
   el("stopGenBtn").addEventListener("click", async () => {
@@ -1069,97 +732,17 @@ if (el("stopGenBtn")) {
 if (el("clearRolloutsBtn")) {
   el("clearRolloutsBtn").addEventListener("click", () => {
     rollouts = [];
-    if (activeInspection?.source === "rollout") {
-      activeInspection = demoPresets.length ? { source: "prompt" } : null;
-      updateInspectContextBar();
-    }
+    demo?.clearInspectionIfRollout();
     renderRollouts();
     el("statusMsg").textContent = "Rollouts cleared.";
   });
 }
-
-if (el("toggleConnBtn")) {
-  el("toggleConnBtn").addEventListener("click", () => {
-    const shown = document.body?.classList?.toggle("show-connection");
-    el("toggleConnBtn").setAttribute?.("aria-expanded", shown ? "true" : "false");
-    el("toggleConnBtn").textContent = shown ? "Hide connection" : "Connect";
-  });
-}
-
-if (el("resetSlidersBtn")) {
-  el("resetSlidersBtn").addEventListener("click", () => {
-    const preset = demoPresets.find((p) => p.id === currentPresetId);
-    if (preset?.suggested_sampling) {
-      applySuggestedSampling(preset.suggested_sampling);
-      recomputeViews();
-      el("statusMsg").textContent = `Sliders reset for "${preset.label}".`;
-    }
-  });
-}
-
-if (el("prevStepBtn")) {
-  el("prevStepBtn").addEventListener("click", () => {
-    if (activeInspection?.source === "rollout" && activeInspection.stepIndex > 0) {
-      inspectRolloutStep(activeInspection.rolloutId, activeInspection.stepIndex - 1);
-    }
-  });
-}
-
-if (el("nextStepBtn")) {
-  el("nextStepBtn").addEventListener("click", () => {
-    if (activeInspection?.source === "rollout") {
-      inspectRolloutStep(activeInspection.rolloutId, activeInspection.stepIndex + 1);
-    }
-  });
-}
-
-if (el("backToPromptBtn")) {
-  el("backToPromptBtn").addEventListener("click", resetToPresetPrompt);
-}
-
-if (el("branchUndoBtn")) {
-  el("branchUndoBtn").addEventListener("click", undoBranchStep);
-}
-
-if (el("branchResetBtn")) {
-  el("branchResetBtn").addEventListener("click", resetToPresetPrompt);
-}
-
-document.addEventListener?.("keydown", (e) => {
-  const tag = e.target?.tagName;
-  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
-
-  if (activeInspection?.source === "branch") {
-    if (e.key === "ArrowLeft" || e.key === "Backspace") {
-      e.preventDefault();
-      undoBranchStep();
-    } else if (e.key === "Escape") {
-      resetToPresetPrompt();
-    }
-    return;
-  }
-
-  if (activeInspection?.source !== "rollout") return;
-
-  if (e.key === "ArrowLeft" && activeInspection.stepIndex > 0) {
-    e.preventDefault();
-    inspectRolloutStep(activeInspection.rolloutId, activeInspection.stepIndex - 1);
-  } else if (e.key === "ArrowRight") {
-    const r = rollouts.find((ro) => ro.id === activeInspection.rolloutId);
-    if (r && activeInspection.stepIndex < (r.history?.length || 0) - 1) {
-      e.preventDefault();
-      inspectRolloutStep(activeInspection.rolloutId, activeInspection.stepIndex + 1);
-    }
-  } else if (e.key === "Escape") {
-    resetToPresetPrompt();
-  }
-});
 
 recomputeViews();
 loadConfig().then((hasBackend) => {
   if (hasBackend) {
     detectBackends();
   } else {
-    loadDemoData();
+    demo?.loadDemoData();
   }
 });
