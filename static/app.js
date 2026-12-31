@@ -144,7 +144,7 @@ function setDemoUiMode(enabled) {
 
   if (el("demoBadge")) el("demoBadge").hidden = !enabled;
   if (el("demoHeaderActions")) el("demoHeaderActions").hidden = !enabled;
-  if (el("loadDemoBtn")) el("loadDemoBtn").textContent = enabled ? "Reload Demo" : "Load Demo";
+  if (el("demoPromptPreview")) el("demoPromptPreview").hidden = !enabled;
 
   const rolloutsMeta = el("rolloutsMeta");
   if (rolloutsMeta) {
@@ -489,31 +489,22 @@ function updateInspectContextBar() {
   const nav = el("stepNavControls");
   if (!bar || !label || !sub || !nav) return;
 
-  if (!activeInspection) {
+  if (!activeInspection || activeInspection.source !== "rollout") {
     bar.hidden = true;
     return;
   }
 
   bar.hidden = false;
-  if (activeInspection.source === "rollout") {
-    const r = rollouts.find((ro) => ro.id === activeInspection.rolloutId);
-    const total = r?.history?.length || 0;
-    const idx = activeInspection.stepIndex;
-    label.textContent = `Rollout #${activeInspection.rolloutId} · Step ${idx + 1}/${total} · picked "${formatToken(activeInspection.chosenToken)}"`;
-    const prefix = activeInspection.prefix || "";
-    const trimmed = prefix.length > 72 ? `…${prefix.slice(-72)}` : prefix;
-    sub.textContent = `Context: "${trimmed}"`;
-    nav.hidden = false;
-    if (el("prevStepBtn")) el("prevStepBtn").disabled = idx <= 0;
-    if (el("nextStepBtn")) el("nextStepBtn").disabled = idx >= total - 1;
-  } else {
-    const preset = demoPresets.find((p) => p.id === currentPresetId);
-    label.textContent = preset
-      ? `Inspecting prompt · ${preset.label}`
-      : "Inspecting prompt next token";
-    sub.textContent = "Click any token in a rollout below to inspect that step.";
-    nav.hidden = true;
-  }
+  const r = rollouts.find((ro) => ro.id === activeInspection.rolloutId);
+  const total = r?.history?.length || 0;
+  const idx = activeInspection.stepIndex;
+  label.textContent = `Rollout #${activeInspection.rolloutId} · Step ${idx + 1}/${total} · picked "${formatToken(activeInspection.chosenToken)}"`;
+  const prefix = activeInspection.prefix || "";
+  const trimmed = prefix.length > 72 ? `…${prefix.slice(-72)}` : prefix;
+  sub.textContent = `Context: "${trimmed}"`;
+  nav.hidden = false;
+  if (el("prevStepBtn")) el("prevStepBtn").disabled = idx <= 0;
+  if (el("nextStepBtn")) el("nextStepBtn").disabled = idx >= total - 1;
 }
 
 function inspectRolloutStep(rolloutId, stepIndex) {
@@ -661,10 +652,28 @@ function applySuggestedSampling(suggested) {
   if (suggested.xtc_thresh !== undefined) el("xtcThresh").value = String(suggested.xtc_thresh);
 }
 
+function updateDemoPromptPreview(promptText, systemPrompt) {
+  const preview = el("demoPromptPreview");
+  const textEl = el("demoPromptText");
+  const sysEl = el("demoSystemBadge");
+  if (!preview || !textEl) return;
+
+  textEl.textContent = promptText || "";
+  if (sysEl) {
+    const trimmed = (systemPrompt || "").trim();
+    if (trimmed) {
+      sysEl.textContent = `System: ${trimmed}`;
+      sysEl.hidden = false;
+    } else {
+      sysEl.textContent = "";
+      sysEl.hidden = true;
+    }
+  }
+}
+
 function renderPresetBar() {
   const bar = el("demoBar");
   const list = el("presetList");
-  const desc = el("presetDesc");
   if (!bar || !list) return;
 
   if (!demoPresets.length) {
@@ -680,16 +689,11 @@ function renderPresetBar() {
     const isActive = preset.id === currentPresetId;
     btn.className = `preset-btn${isActive ? " active" : ""}`;
     btn.setAttribute?.("aria-pressed", isActive ? "true" : "false");
-    btn.appendChild(document.createTextNode(preset.label));
-    if (preset.badge) {
-      appendTextSpan(btn, "preset-badge", preset.badge);
-    }
+    btn.title = preset.description || "";
+    btn.textContent = preset.label;
     btn.addEventListener("click", () => selectDemoPreset(preset.id, { applySliders: true }));
     list.appendChild(btn);
   });
-
-  const active = demoPresets.find((p) => p.id === currentPresetId);
-  if (desc) desc.textContent = active?.description || "";
 }
 
 function selectDemoPreset(presetId, { applySliders = true } = {}) {
@@ -699,6 +703,7 @@ function selectDemoPreset(presetId, { applySliders = true } = {}) {
   currentPresetId = preset.id;
   el("promptInput").value = preset.prompt || "";
   if (el("systemPromptInput")) el("systemPromptInput").value = preset.system_prompt || "";
+  updateDemoPromptPreview(preset.prompt, preset.system_prompt);
   if (applySliders) applySuggestedSampling(preset.suggested_sampling);
 
   rawTokens = (preset.tokens || []).map((t) => ({ ...t }));
@@ -733,6 +738,7 @@ async function loadDemoData() {
     currentPresetId = null;
     el("promptInput").value = data.prompt || "";
     if (el("systemPromptInput")) el("systemPromptInput").value = data.system_prompt || "";
+    updateDemoPromptPreview(data.prompt, data.system_prompt);
     rawTokens = data.tokens || [];
     rollouts = (data.rollouts || []).map((r) => ({ ...r, isDemo: true }));
     activeInspection = { source: "prompt" };
@@ -946,7 +952,7 @@ if (el("toggleConnBtn")) {
   el("toggleConnBtn").addEventListener("click", () => {
     const shown = document.body?.classList?.toggle("show-connection");
     el("toggleConnBtn").setAttribute?.("aria-expanded", shown ? "true" : "false");
-    el("toggleConnBtn").textContent = shown ? "Hide connection" : "Connect backend";
+    el("toggleConnBtn").textContent = shown ? "Hide connection" : "Connect";
   });
 }
 

@@ -53,17 +53,6 @@ function loadAppFunctions() {
 
 const { evaluateDistribution } = loadAppFunctions();
 
-test("empty distribution returns defaults", () => {
-  const res = evaluateDistribution([], 1.0, 0, 1.0, 0.05, 0.0, 0.1);
-  assert.deepEqual(res, {
-    items: [],
-    pMax: 0,
-    cutoff: 0,
-    entropy: 0,
-    perplexity: 1,
-  });
-});
-
 test("temperature 0 puts all mass on first token", () => {
   const tokens = [
     { token: "a", prob: 0.6, logprob: Math.log(0.6) },

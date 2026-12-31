@@ -66,7 +66,7 @@ input, select, textarea {
   font-size: 13px;
 }
 #baseUrl { width: 200px; }
-#apiKey { width: 170px; }
+#apiKey { width: 195px; }
 #modelSelect { max-width: 260px; }
 
 .container {
@@ -378,18 +378,17 @@ input, select, textarea {
 .demo-badge {
   font-size: 11px;
   font-weight: 700;
-  padding: 2px 9px;
+  padding: 2px 8px;
   border-radius: 999px;
   background: rgba(34, 184, 207, 0.14);
-  border: 1px solid rgba(34, 184, 207, 0.5);
+  border: 1px solid rgba(34, 184, 207, 0.45);
   color: var(--cyan);
-  letter-spacing: 0.02em;
 }
 
 .demo-header-actions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 
@@ -415,6 +414,42 @@ input, select, textarea {
   font-size: 12px;
 }
 
+.btn-ghost {
+  background: transparent;
+  border-color: var(--border);
+  color: var(--muted);
+}
+
+.btn-ghost:hover {
+  color: var(--text);
+  background: var(--card-2);
+  filter: none;
+}
+
+body.demo-mode .topbar {
+  padding: 9px 18px;
+}
+
+body.demo-mode .container {
+  margin: 12px auto;
+  gap: 10px;
+}
+
+body.demo-mode .prompt-card,
+body.demo-mode .controls-card {
+  padding: 10px 14px;
+}
+
+body.demo-mode .advanced {
+  margin-top: 8px;
+  padding-top: 8px;
+}
+
+body.demo-mode .glossary {
+  margin-top: 6px;
+  padding-top: 6px;
+}
+
 body.demo-mode:not(.show-connection) #detectBar,
 body.demo-mode:not(.show-connection) #connBar {
   display: none;
@@ -424,18 +459,10 @@ body.demo-mode .backend-only {
   display: none !important;
 }
 
-/* Scenario / Preset Bar */
+/* Compact inline scenario selector */
 .demo-bar {
-  background: #111723;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 10px 12px;
-  margin-bottom: 12px;
-}
-
-.demo-bar-head {
   display: flex;
-  justify-content: space-between;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   margin-bottom: 8px;
@@ -445,33 +472,36 @@ body.demo-mode .backend-only {
   font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--cyan);
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  margin-right: 2px;
 }
 
 .preset-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
+  align-items: center;
 }
 
 .preset-btn {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 6px 11px;
-  border-radius: 8px;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
   border: 1px solid var(--border);
-  background: var(--card);
-  color: var(--text);
+  background: #0d121b;
+  color: var(--muted);
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
-  transition: border-color 0.12s ease, background-color 0.12s ease;
+  transition: border-color 0.12s ease, background-color 0.12s ease, color 0.12s ease;
 }
 
 .preset-btn:hover {
-  border-color: rgba(34, 184, 207, 0.55);
+  color: var(--text);
+  border-color: rgba(34, 184, 207, 0.5);
   background: var(--card-2);
 }
 
@@ -481,39 +511,59 @@ body.demo-mode .backend-only {
   color: #e6fbff;
 }
 
-.preset-badge {
-  font-size: 10px;
-  font-weight: 700;
-  padding: 1px 6px;
-  border-radius: 999px;
-  background: var(--card-2);
+.demo-reset-btn {
+  margin-left: auto;
+}
+
+/* Read-only prompt strip shown in static demo mode */
+.demo-prompt-preview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  background: #0d121b;
   border: 1px solid var(--border);
-  color: var(--muted);
+  border-radius: 7px;
+  padding: 7px 12px;
 }
 
-.preset-btn.active .preset-badge {
-  border-color: rgba(34, 184, 207, 0.45);
+.demo-prompt-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.demo-system-badge {
+  font-size: 11px;
   color: var(--cyan);
+  background: rgba(34, 184, 207, 0.1);
+  border: 1px solid rgba(34, 184, 207, 0.3);
+  border-radius: 5px;
+  padding: 1px 6px;
 }
 
-.preset-desc {
-  margin: 8px 0 0;
-  font-size: 12px;
-  color: var(--muted);
-  line-height: 1.45;
+.demo-prompt-text {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  color: var(--text);
+  white-space: pre-wrap;
+  line-height: 1.4;
 }
 
-/* Rollout step inspection context bar */
+/* Rollout step inspection context bar (shown only when a rollout token is clicked) */
 .inspect-context-bar {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 10px;
-  padding: 8px 14px;
-  border-radius: 9px;
+  padding: 7px 12px;
+  border-radius: 8px;
   background: #111827;
-  border: 1px solid rgba(34, 184, 207, 0.35);
+  border: 1px solid rgba(34, 184, 207, 0.4);
 }
 
 .inspect-context-info {

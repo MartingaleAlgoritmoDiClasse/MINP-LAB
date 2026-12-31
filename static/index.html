@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MinP-Lab</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%2322b8cf'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -21,12 +22,12 @@
     <div class="brand">
       <span class="dot"></span>
       <h1>MinP-Lab</h1>
-      <span class="badge">v1.0</span>
-      <span id="demoBadge" class="demo-badge" hidden>Static Demo</span>
+      <span class="badge backend-only">v1.0</span>
+      <span id="demoBadge" class="demo-badge" hidden>Demo</span>
     </div>
     <div id="demoHeaderActions" class="demo-header-actions" hidden>
       <a class="topbar-link" href="https://github.com/MartingaleAlgoritmoDiClasse/MINP-LAB#quick-start" target="_blank" rel="noopener noreferrer">Run locally ↗</a>
-      <button id="toggleConnBtn" class="btn secondary btn-sm" type="button" aria-expanded="false">Connect backend</button>
+      <button id="toggleConnBtn" class="btn secondary btn-sm btn-ghost" type="button" aria-expanded="false">Connect</button>
     </div>
     <div class="detect-bar" id="detectBar">
       <span class="status-pill" id="pillLlama">llama-server: ...</span>
@@ -51,33 +52,36 @@
   <main class="container">
     <section class="card prompt-card">
       <div id="demoBar" class="demo-bar" hidden>
-        <div class="demo-bar-head">
-          <span class="demo-bar-title">Demo scenarios</span>
-          <button id="resetSlidersBtn" class="btn secondary btn-sm" type="button">Reset sliders</button>
-        </div>
+        <span class="demo-bar-title">Scenario</span>
         <div id="presetList" class="preset-list" role="group" aria-label="Demo scenarios"></div>
-        <p id="presetDesc" class="preset-desc"></p>
+        <button id="resetSlidersBtn" class="btn secondary btn-sm btn-ghost demo-reset-btn" type="button">Reset sliders</button>
       </div>
 
-      <div class="system-prompt-wrap">
+      <div id="demoPromptPreview" class="demo-prompt-preview" hidden>
+        <span id="demoSystemBadge" class="demo-system-badge" hidden></span>
+        <span class="demo-prompt-label">Prompt</span>
+        <code id="demoPromptText" class="demo-prompt-text"></code>
+      </div>
+
+      <div class="system-prompt-wrap backend-only">
         <label for="systemPromptInput">System prompt <span class="opt-tag">(optional)</span></label>
         <textarea id="systemPromptInput" rows="2" placeholder="E.g. You are an expert creative writer. Write in fluent, vivid English."></textarea>
       </div>
 
-      <label for="promptInput">Prompt</label>
-      <textarea id="promptInput" rows="3" placeholder="E.g. The old lighthouse stood on the cliff and">The old lighthouse stood on the cliff and</textarea>
-      <div class="prompt-actions">
-        <button id="inspectBtn" class="btn primary backend-only">Inspect next token</button>
+      <label for="promptInput" class="backend-only">Prompt</label>
+      <textarea id="promptInput" class="backend-only" rows="3" placeholder="E.g. The old lighthouse stood on the cliff and">The old lighthouse stood on the cliff and</textarea>
+      <div class="prompt-actions backend-only">
+        <button id="inspectBtn" class="btn primary">Inspect next token</button>
         <div class="gen-controls">
-          <label class="inline-label backend-only">Max token:
+          <label class="inline-label">Max token:
             <input id="maxTokens" type="number" value="64" min="1" max="512" />
           </label>
-          <label class="inline-label backend-only">Rollout:
+          <label class="inline-label">Rollout:
             <input id="numRollouts" type="number" value="3" min="1" max="10" />
           </label>
-          <button id="generateBtn" class="btn accent backend-only">Generate N rollouts</button>
-          <button id="stopGenBtn" class="btn secondary backend-only" hidden>Stop</button>
-          <button id="clearRolloutsBtn" class="btn secondary backend-only">Clear</button>
+          <button id="generateBtn" class="btn accent">Generate N rollouts</button>
+          <button id="stopGenBtn" class="btn secondary" hidden>Stop</button>
+          <button id="clearRolloutsBtn" class="btn secondary">Clear</button>
           <button id="loadDemoBtn" class="btn secondary">Load Demo</button>
         </div>
         <span id="statusMsg" class="status-msg"></span>
