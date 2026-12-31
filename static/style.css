@@ -633,3 +633,46 @@ body.demo-mode .backend-only {
   color: var(--cyan);
 }
 
+/* Interactive demo branch exploration */
+.branch-pip {
+  display: inline-block;
+  margin-left: 5px;
+  color: var(--cyan);
+  font-weight: 700;
+  font-size: 12px;
+  line-height: 1;
+  opacity: 0.72;
+  transition: opacity 0.12s ease, transform 0.12s ease;
+}
+
+.token-row.has-branch:hover .branch-pip {
+  opacity: 1;
+  transform: translateX(1px);
+}
+
+.token-row.has-branch.kept-only-b .branch-pip {
+  color: var(--green);
+}
+
+.prompt-chosen-tok {
+  background: rgba(34, 184, 207, 0.18);
+  border-bottom: 1px solid rgba(34, 184, 207, 0.65);
+  color: #e6fbff;
+  border-radius: 3px;
+  padding: 0 1px;
+}
+
+.prompt-chosen-tok.cut-by-a {
+  background: rgba(47, 191, 113, 0.24);
+  border-bottom: 1px solid var(--green);
+  color: #a7f3d0;
+}
+
+.inspect-context-bar.branch-mode {
+  border-color: rgba(92, 124, 250, 0.45);
+}
+
+.inspect-context-bar.branch-mode .inspect-context-label {
+  color: #a5b4fc;
+}
+

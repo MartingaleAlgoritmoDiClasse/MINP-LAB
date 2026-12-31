@@ -269,25 +269,36 @@ function renderPanel(containerId, metaId, evalResult, otherKeptSet) {
   metaEl.title = "Lower bound computed on the returned top-N tokens (up to 100 on llama-server, 20 on Ollama and OpenAI-compat).";
 
   const chosenToken = activeInspection?.source === "rollout" ? activeInspection.chosenToken : null;
+  const currentBranches = getCurrentBranches();
   const maxBar = Math.max(evalResult.pMax, 0.01);
   for (const item of evalResult.items.slice(0, 60)) {
     const row = document.createElement("div");
     const onlyInThis = item.kept && otherKeptSet && !otherKeptSet.has(item.token);
     const isChosenStep = chosenToken !== null && item.token === chosenToken;
+    const hasBranch = !!(currentBranches && Object.prototype.hasOwnProperty.call(currentBranches, item.token));
     row.className = "token-row" +
       (onlyInThis ? " kept-only-b" : "") +
       (!item.kept && !item.xtcCut ? " pruned" : "") +
       (item.xtcCut ? " xtc-cut" : "") +
-      (isChosenStep ? " chosen-step-token" : "");
+      (isChosenStep ? " chosen-step-token" : "") +
+      (hasBranch ? " has-branch" : "");
 
     const label = document.createElement("span");
     label.className = "tok-label";
-    label.title = formatToken(item.token);
+    label.title = hasBranch
+      ? `${formatToken(item.token)} — click to continue this branch`
+      : formatToken(item.token);
     label.textContent = formatToken(item.token);
     if (isChosenStep) {
       const pip = document.createElement("span");
       pip.className = "chosen-pip";
       pip.textContent = "picked";
+      label.appendChild(pip);
+    } else if (hasBranch) {
+      const pip = document.createElement("span");
+      pip.className = "branch-pip";
+      pip.setAttribute?.("aria-hidden", "true");
+      pip.textContent = "›";
       label.appendChild(pip);
     }
 
@@ -308,9 +319,80 @@ function renderPanel(containerId, metaId, evalResult, otherKeptSet) {
   }
 }
 
+function getCurrentPreset() {
+  return demoPresets.find((p) => p.id === currentPresetId) || null;
+}
+
+function getCurrentBranches() {
+  if (activeInspection?.source === "branch" && branchPath.length > 0) {
+    return branchPath[branchPath.length - 1].node?.branches || null;
+  }
+  if (!activeInspection || activeInspection.source === "prompt") {
+    return getCurrentPreset()?.branches || null;
+  }
+  return null;
+}
+
+function isTokenCutByA(token) {
+  if (!rawTokens.length) return false;
+  const s = getCurrentSliderParams();
+  const resA = evaluateDistribution(rawTokens, s.temp, s.topK, s.topP, s.minPA, s.xtcProb, s.xtcThresh);
+  const found = resA.items.find((it) => it.token === token);
+  return !!(found && !found.kept);
+}
+
+function stepIntoBranch(token) {
+  const branches = getCurrentBranches();
+  if (!branches || !Object.prototype.hasOwnProperty.call(branches, token)) return false;
+
+  const nextNode = branches[token];
+  if (!nextNode || !Array.isArray(nextNode.tokens)) return false;
+
+  const preset = getCurrentPreset();
+  const cutByA = isTokenCutByA(token);
+  branchPath.push({ token, cutByA, node: nextNode });
+  rawTokens = nextNode.tokens.map((t) => ({ ...t }));
+  activeInspection = { source: "branch" };
+
+  if (preset) {
+    updateDemoPromptPreview(preset.prompt, preset.system_prompt, branchPath);
+  }
+  updateInspectContextBar();
+  recomputeViews();
+
+  const childCount = Object.keys(nextNode.branches || {}).length;
+  el("statusMsg").textContent = childCount > 0
+    ? `Turn ${branchPath.length}: picked "${formatToken(token)}" (${childCount} branch${childCount === 1 ? "" : "es"} marked ›).`
+    : `Turn ${branchPath.length}: picked "${formatToken(token)}" (end of recorded branch — Undo or Reset to explore more).`;
+  return true;
+}
+
+function undoBranchStep() {
+  if (branchPath.length <= 1) {
+    resetToPresetPrompt();
+    return;
+  }
+  branchPath.pop();
+  const tip = branchPath[branchPath.length - 1];
+  const preset = getCurrentPreset();
+  rawTokens = (tip.node?.tokens || []).map((t) => ({ ...t }));
+  activeInspection = { source: "branch" };
+  if (preset) {
+    updateDemoPromptPreview(preset.prompt, preset.system_prompt, branchPath);
+  }
+  updateInspectContextBar();
+  recomputeViews();
+  el("statusMsg").textContent = `Returned to turn ${branchPath.length} ("${formatToken(tip.token)}").`;
+}
+
 function handlePanelTokenClick(item) {
   if (isDemoMode || activeInspection) {
-    // Follow a recorded rollout step when clicking a token that matches it.
+    // 1. Follow a recorded interactive branch if available at this turn.
+    if (stepIntoBranch(item.token)) {
+      return;
+    }
+
+    // 2. Otherwise follow a recorded rollout step when clicking a token that matches it.
     if (activeInspection?.source === "rollout") {
       const r = rollouts.find((ro) => ro.id === activeInspection.rolloutId);
       const nextIdx = activeInspection.stepIndex + 1;
@@ -318,7 +400,7 @@ function handlePanelTokenClick(item) {
         inspectRolloutStep(r.id, nextIdx);
         return;
       }
-    } else {
+    } else if (!activeInspection || activeInspection.source === "prompt") {
       const match = rollouts.find((ro) => ro.isDemo && ro.history?.[0]?.token === item.token);
       if (match) {
         inspectRolloutStep(match.id, 0);
@@ -328,7 +410,7 @@ function handlePanelTokenClick(item) {
 
     if (isDemoMode) {
       el("statusMsg").textContent =
-        `Demo mode: "${formatToken(item.token)}" has no recorded branch here. Run locally to fork live.`;
+        `Demo mode: "${formatToken(item.token)}" has no recorded branch here. Click a token marked › or run locally to fork live.`;
       return;
     }
   }
@@ -487,14 +569,42 @@ function updateInspectContextBar() {
   const label = el("inspectContextLabel");
   const sub = el("inspectContextSub");
   const nav = el("stepNavControls");
+  const branchNav = el("branchNavControls");
   if (!bar || !label || !sub || !nav) return;
 
-  if (!activeInspection || activeInspection.source !== "rollout") {
+  if (!activeInspection || activeInspection.source === "prompt") {
     bar.hidden = true;
+    bar.classList?.remove("branch-mode");
+    return;
+  }
+
+  if (activeInspection.source === "branch" && branchPath.length > 0) {
+    bar.hidden = false;
+    bar.classList?.add("branch-mode");
+    nav.hidden = true;
+    if (branchNav) branchNav.hidden = false;
+
+    const tip = branchPath[branchPath.length - 1];
+    const childCount = Object.keys(tip.node?.branches || {}).length;
+    const cutTag = tip.cutByA ? " · cut by A" : "";
+    const endTag = childCount === 0 ? " · end of branch" : "";
+    label.textContent = `Exploring branch · Turn ${branchPath.length} · picked "${formatToken(tip.token)}"${cutTag}${endTag}`;
+    sub.textContent = childCount > 0
+      ? `${childCount} next token${childCount === 1 ? "" : "s"} marked › — click to continue, ← Undo, or Esc to reset`
+      : `Leaf reached — click ← Undo to try another token or Reset (Esc)`;
+    if (el("branchUndoBtn")) el("branchUndoBtn").disabled = false;
+    return;
+  }
+
+  if (activeInspection.source !== "rollout") {
+    bar.hidden = true;
+    bar.classList?.remove("branch-mode");
     return;
   }
 
   bar.hidden = false;
+  bar.classList?.remove("branch-mode");
+  if (branchNav) branchNav.hidden = true;
   const r = rollouts.find((ro) => ro.id === activeInspection.rolloutId);
   const total = r?.history?.length || 0;
   const idx = activeInspection.stepIndex;
@@ -510,6 +620,12 @@ function updateInspectContextBar() {
 function inspectRolloutStep(rolloutId, stepIndex) {
   const r = rollouts.find((ro) => ro.id === rolloutId);
   if (!r || !r.history || stepIndex < 0 || stepIndex >= r.history.length) return;
+
+  const preset = getCurrentPreset();
+  if (branchPath.length > 0) {
+    branchPath = [];
+    if (preset) updateDemoPromptPreview(preset.prompt, preset.system_prompt);
+  }
 
   const step = r.history[stepIndex];
   const prefix = r.basePrompt + r.history.slice(0, stepIndex).map((s) => s.token).join("");
@@ -537,11 +653,13 @@ function inspectRolloutStep(rolloutId, stepIndex) {
 }
 
 function resetToPresetPrompt() {
-  const preset = demoPresets.find((p) => p.id === currentPresetId);
+  const preset = getCurrentPreset();
   if (!preset) return;
+  branchPath = [];
   el("promptInput").value = preset.prompt || "";
   if (el("systemPromptInput")) el("systemPromptInput").value = preset.system_prompt || "";
-  rawTokens = preset.tokens || [];
+  updateDemoPromptPreview(preset.prompt, preset.system_prompt);
+  rawTokens = (preset.tokens || []).map((t) => ({ ...t }));
   activeInspection = { source: "prompt" };
   updateInspectContextBar();
   recomputeViews();
@@ -652,13 +770,22 @@ function applySuggestedSampling(suggested) {
   if (suggested.xtc_thresh !== undefined) el("xtcThresh").value = String(suggested.xtc_thresh);
 }
 
-function updateDemoPromptPreview(promptText, systemPrompt) {
+function updateDemoPromptPreview(promptText, systemPrompt, chosenTokens = []) {
   const preview = el("demoPromptPreview");
   const textEl = el("demoPromptText");
   const sysEl = el("demoSystemBadge");
   if (!preview || !textEl) return;
 
-  textEl.textContent = promptText || "";
+  clearNode(textEl);
+  textEl.appendChild(document.createTextNode(promptText || ""));
+  if (Array.isArray(chosenTokens) && chosenTokens.length > 0) {
+    for (const step of chosenTokens) {
+      const span = document.createElement("span");
+      span.className = `prompt-chosen-tok${step.cutByA ? " cut-by-a" : ""}`;
+      span.textContent = step.token;
+      textEl.appendChild(span);
+    }
+  }
   if (sysEl) {
     const trimmed = (systemPrompt || "").trim();
     if (trimmed) {
@@ -701,6 +828,7 @@ function selectDemoPreset(presetId, { applySliders = true } = {}) {
   if (!preset) return;
 
   currentPresetId = preset.id;
+  branchPath = [];
   el("promptInput").value = preset.prompt || "";
   if (el("systemPromptInput")) el("systemPromptInput").value = preset.system_prompt || "";
   updateDemoPromptPreview(preset.prompt, preset.system_prompt);
@@ -713,8 +841,10 @@ function selectDemoPreset(presetId, { applySliders = true } = {}) {
   renderPresetBar();
   updateInspectContextBar();
   recomputeViews();
-  el("statusMsg").textContent =
-    `Scenario "${preset.label}" loaded (${rawTokens.length} tokens, ${rollouts.length} rollouts).`;
+  const branchCount = Object.keys(preset.branches || {}).length;
+  el("statusMsg").textContent = branchCount > 0
+    ? `Scenario "${preset.label}" loaded — click any token marked › to explore (${branchCount} root branches).`
+    : `Scenario "${preset.label}" loaded (${rawTokens.length} tokens, ${rollouts.length} rollouts).`;
 }
 
 async function loadDemoData() {
@@ -987,10 +1117,29 @@ if (el("backToPromptBtn")) {
   el("backToPromptBtn").addEventListener("click", resetToPresetPrompt);
 }
 
+if (el("branchUndoBtn")) {
+  el("branchUndoBtn").addEventListener("click", undoBranchStep);
+}
+
+if (el("branchResetBtn")) {
+  el("branchResetBtn").addEventListener("click", resetToPresetPrompt);
+}
+
 document.addEventListener?.("keydown", (e) => {
-  if (activeInspection?.source !== "rollout") return;
   const tag = e.target?.tagName;
   if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+
+  if (activeInspection?.source === "branch") {
+    if (e.key === "ArrowLeft" || e.key === "Backspace") {
+      e.preventDefault();
+      undoBranchStep();
+    } else if (e.key === "Escape") {
+      resetToPresetPrompt();
+    }
+    return;
+  }
+
+  if (activeInspection?.source !== "rollout") return;
 
   if (e.key === "ArrowLeft" && activeInspection.stepIndex > 0) {
     e.preventDefault();
