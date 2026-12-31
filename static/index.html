@@ -22,13 +22,18 @@
       <span class="dot"></span>
       <h1>MinP-Lab</h1>
       <span class="badge">v1.0</span>
+      <span id="demoBadge" class="demo-badge" hidden>Static Demo</span>
+    </div>
+    <div id="demoHeaderActions" class="demo-header-actions" hidden>
+      <a class="topbar-link" href="https://github.com/MartingaleAlgoritmoDiClasse/MINP-LAB#quick-start" target="_blank" rel="noopener noreferrer">Run locally ↗</a>
+      <button id="toggleConnBtn" class="btn secondary btn-sm" type="button" aria-expanded="false">Connect backend</button>
     </div>
     <div class="detect-bar" id="detectBar">
       <span class="status-pill" id="pillLlama">llama-server: ...</span>
       <span class="status-pill" id="pillOllama">Ollama: ...</span>
       <span class="status-pill" id="pillOpenAI">OpenAI-compat: ...</span>
     </div>
-    <div class="conn-bar">
+    <div class="conn-bar" id="connBar">
       <select id="provider">
         <option value="llama_cpp">llama-server</option>
         <option value="ollama">Ollama</option>
@@ -45,6 +50,15 @@
 
   <main class="container">
     <section class="card prompt-card">
+      <div id="demoBar" class="demo-bar" hidden>
+        <div class="demo-bar-head">
+          <span class="demo-bar-title">Demo scenarios</span>
+          <button id="resetSlidersBtn" class="btn secondary btn-sm" type="button">Reset sliders</button>
+        </div>
+        <div id="presetList" class="preset-list" role="group" aria-label="Demo scenarios"></div>
+        <p id="presetDesc" class="preset-desc"></p>
+      </div>
+
       <div class="system-prompt-wrap">
         <label for="systemPromptInput">System prompt <span class="opt-tag">(optional)</span></label>
         <textarea id="systemPromptInput" rows="2" placeholder="E.g. You are an expert creative writer. Write in fluent, vivid English."></textarea>
@@ -53,17 +67,17 @@
       <label for="promptInput">Prompt</label>
       <textarea id="promptInput" rows="3" placeholder="E.g. The old lighthouse stood on the cliff and">The old lighthouse stood on the cliff and</textarea>
       <div class="prompt-actions">
-        <button id="inspectBtn" class="btn primary">Inspect next token</button>
+        <button id="inspectBtn" class="btn primary backend-only">Inspect next token</button>
         <div class="gen-controls">
-          <label class="inline-label">Max token:
+          <label class="inline-label backend-only">Max token:
             <input id="maxTokens" type="number" value="64" min="1" max="512" />
           </label>
-          <label class="inline-label">Rollout:
+          <label class="inline-label backend-only">Rollout:
             <input id="numRollouts" type="number" value="3" min="1" max="10" />
           </label>
-          <button id="generateBtn" class="btn accent">Generate N rollouts</button>
-          <button id="stopGenBtn" class="btn secondary" hidden>Stop</button>
-          <button id="clearRolloutsBtn" class="btn secondary">Clear</button>
+          <button id="generateBtn" class="btn accent backend-only">Generate N rollouts</button>
+          <button id="stopGenBtn" class="btn secondary backend-only" hidden>Stop</button>
+          <button id="clearRolloutsBtn" class="btn secondary backend-only">Clear</button>
           <button id="loadDemoBtn" class="btn secondary">Load Demo</button>
         </div>
         <span id="statusMsg" class="status-msg"></span>
@@ -159,6 +173,18 @@
       </details>
     </section>
 
+    <div id="inspectContextBar" class="inspect-context-bar" hidden>
+      <div class="inspect-context-info">
+        <span id="inspectContextLabel" class="inspect-context-label">Inspecting prompt next token</span>
+        <span id="inspectContextSub" class="inspect-context-sub"></span>
+      </div>
+      <div id="stepNavControls" class="step-nav-controls" hidden>
+        <button id="prevStepBtn" class="btn secondary btn-sm" type="button">← Prev</button>
+        <button id="nextStepBtn" class="btn secondary btn-sm" type="button">Next →</button>
+        <button id="backToPromptBtn" class="btn secondary btn-sm" type="button">Back to prompt</button>
+      </div>
+    </div>
+
     <section class="compare-grid">
       <div class="card panel">
         <div class="panel-head">
@@ -185,7 +211,7 @@
     <section class="card output-card">
       <div class="panel-head">
         <h2>Alternative rollouts</h2>
-        <span class="meta">Green tokens are <strong>cut by A</strong> • Hover to inspect alternatives • Click to fork</span>
+        <span id="rolloutsMeta" class="meta">Green tokens are <strong>cut by A</strong> • Hover to inspect alternatives • Click to fork</span>
       </div>
 
       <div id="rolloutsContainer" class="rollouts-container">

@@ -5,121 +5,121 @@
     {
       "token": " watched",
       "id": 101,
-      "logprob": -1.12,
+      "logprob": -1.1199,
       "prob": 0.3263
     },
     {
       "token": " looked",
       "id": 102,
-      "logprob": -1.48,
+      "logprob": -1.4802,
       "prob": 0.2276
     },
     {
       "token": " glowed",
       "id": 103,
-      "logprob": -2.15,
+      "logprob": -2.1499,
       "prob": 0.1165
     },
     {
       "token": " cast",
       "id": 104,
-      "logprob": -2.51,
+      "logprob": -2.5096,
       "prob": 0.0813
     },
     {
       "token": " faced",
       "id": 105,
-      "logprob": -2.92,
+      "logprob": -2.9206,
       "prob": 0.0539
     },
     {
       "token": " stood",
       "id": 106,
-      "logprob": -3.18,
+      "logprob": -3.1797,
       "prob": 0.0416
     },
     {
       "token": " waited",
       "id": 107,
-      "logprob": -3.45,
+      "logprob": -3.4514,
       "prob": 0.0317
     },
     {
       "token": " leaned",
       "id": 108,
-      "logprob": -3.72,
+      "logprob": -3.7214,
       "prob": 0.0242
     },
     {
       "token": " loomed",
       "id": 109,
-      "logprob": -3.98,
+      "logprob": -3.9792,
       "prob": 0.0187
     },
     {
       "token": " stared",
       "id": 110,
-      "logprob": -4.25,
+      "logprob": -4.2475,
       "prob": 0.0143
     },
     {
       "token": " blinked",
       "id": 111,
-      "logprob": -4.55,
+      "logprob": -4.5469,
       "prob": 0.0106
     },
     {
       "token": " swept",
       "id": 112,
-      "logprob": -4.82,
+      "logprob": -4.8159,
       "prob": 0.0081
     },
     {
       "token": " groaned",
       "id": 113,
-      "logprob": -5.1,
+      "logprob": -5.0995,
       "prob": 0.0061
     },
     {
       "token": " shone",
       "id": 114,
-      "logprob": -5.38,
+      "logprob": -5.3817,
       "prob": 0.0046
     },
     {
       "token": " kept",
       "id": 115,
-      "logprob": -5.65,
+      "logprob": -5.655,
       "prob": 0.0035
     },
     {
       "token": " shuddered",
       "id": 116,
-      "logprob": -5.95,
+      "logprob": -5.9522,
       "prob": 0.0026
     },
     {
       "token": " hummed",
       "id": 117,
-      "logprob": -6.3,
+      "logprob": -6.32,
       "prob": 0.0018
     },
     {
       "token": " weathered",
       "id": 118,
-      "logprob": -6.65,
+      "logprob": -6.6454,
       "prob": 0.0013
     },
     {
       "token": " tilted",
       "id": 119,
-      "logprob": -7.1,
+      "logprob": -7.1309,
       "prob": 0.0008
     },
     {
       "token": " whispered",
       "id": 120,
-      "logprob": -7.5,
+      "logprob": -7.4186,
       "prob": 0.0006
     }
   ],
@@ -133,24 +133,94 @@
       "error": null,
       "stopped": false,
       "stopRequested": false,
+      "isDemo": true,
       "history": [
         {
           "token": " watched",
           "alternatives": [
             {
               "token": " watched",
-              "logprob": -1.12,
-              "prob": 0.3263
+              "id": 200,
+              "logprob": -1.0999,
+              "prob": 0.3329
             },
             {
               "token": " looked",
-              "logprob": -1.48,
-              "prob": 0.2276
+              "id": 201,
+              "logprob": -1.4602,
+              "prob": 0.2322
             },
             {
               "token": " glowed",
-              "logprob": -2.15,
-              "prob": 0.1165
+              "id": 202,
+              "logprob": -2.1295,
+              "prob": 0.1189
+            },
+            {
+              "token": " cast",
+              "id": 203,
+              "logprob": -2.4901,
+              "prob": 0.0829
+            },
+            {
+              "token": " faced",
+              "id": 204,
+              "logprob": -2.9004,
+              "prob": 0.055
+            },
+            {
+              "token": " stood",
+              "id": 205,
+              "logprob": -3.1606,
+              "prob": 0.0424
+            },
+            {
+              "token": " waited",
+              "id": 206,
+              "logprob": -3.4327,
+              "prob": 0.0323
+            },
+            {
+              "token": " leaned",
+              "id": 207,
+              "logprob": -3.701,
+              "prob": 0.0247
+            },
+            {
+              "token": " loomed",
+              "id": 208,
+              "logprob": -3.9581,
+              "prob": 0.0191
+            },
+            {
+              "token": " stared",
+              "id": 209,
+              "logprob": -4.2267,
+              "prob": 0.0146
+            },
+            {
+              "token": " blinked",
+              "id": 210,
+              "logprob": -4.5282,
+              "prob": 0.0108
+            },
+            {
+              "token": " swept",
+              "id": 211,
+              "logprob": -4.7915,
+              "prob": 0.0083
+            },
+            {
+              "token": " groaned",
+              "id": 212,
+              "logprob": -5.0832,
+              "prob": 0.0062
+            },
+            {
+              "token": " shone",
+              "id": 213,
+              "logprob": -5.3602,
+              "prob": 0.0047
             }
           ]
         },
@@ -159,18 +229,81 @@
           "alternatives": [
             {
               "token": " the",
-              "logprob": -0.35,
-              "prob": 0.7047
+              "id": 220,
+              "logprob": -0.4922,
+              "prob": 0.6113
             },
             {
               "token": " over",
-              "logprob": -1.65,
-              "prob": 0.192
+              "id": 221,
+              "logprob": -1.7288,
+              "prob": 0.1775
+            },
+            {
+              "token": " as",
+              "id": 222,
+              "logprob": -2.8268,
+              "prob": 0.0592
+            },
+            {
+              "token": " out",
+              "id": 223,
+              "logprob": -3.234,
+              "prob": 0.0394
             },
             {
               "token": " silently",
-              "logprob": -3.1,
-              "prob": 0.045
+              "id": 224,
+              "logprob": -3.5899,
+              "prob": 0.0276
+            },
+            {
+              "token": " in",
+              "id": 225,
+              "logprob": -3.8776,
+              "prob": 0.0207
+            },
+            {
+              "token": " ships",
+              "id": 226,
+              "logprob": -4.1477,
+              "prob": 0.0158
+            },
+            {
+              "token": " boats",
+              "id": 227,
+              "logprob": -4.5282,
+              "prob": 0.0108
+            },
+            {
+              "token": " waves",
+              "id": 228,
+              "logprob": -4.8409,
+              "prob": 0.0079
+            },
+            {
+              "token": " distant",
+              "id": 229,
+              "logprob": -5.1328,
+              "prob": 0.0059
+            },
+            {
+              "token": " dark",
+              "id": 230,
+              "logprob": -5.5468,
+              "prob": 0.0039
+            },
+            {
+              "token": " storm",
+              "id": 231,
+              "logprob": -5.8091,
+              "prob": 0.003
+            },
+            {
+              "token": " ocean",
+              "id": 232,
+              "logprob": -6.2146,
+              "prob": 0.002
             }
           ]
         },
@@ -179,18 +312,87 @@
           "alternatives": [
             {
               "token": " sea",
-              "logprob": -0.92,
-              "prob": 0.3985
+              "id": 240,
+              "logprob": -1.0278,
+              "prob": 0.3578
             },
             {
               "token": " waves",
-              "logprob": -1.25,
-              "prob": 0.2865
+              "id": 241,
+              "logprob": -1.3923,
+              "prob": 0.2485
             },
             {
               "token": " storm",
-              "logprob": -2.05,
-              "prob": 0.1287
+              "id": 242,
+              "logprob": -2.1261,
+              "prob": 0.1193
+            },
+            {
+              "token": " ocean",
+              "id": 243,
+              "logprob": -2.597,
+              "prob": 0.0745
+            },
+            {
+              "token": " dark",
+              "id": 244,
+              "logprob": -3.0428,
+              "prob": 0.0477
+            },
+            {
+              "token": " horizon",
+              "id": 245,
+              "logprob": -3.3298,
+              "prob": 0.0358
+            },
+            {
+              "token": " tide",
+              "id": 246,
+              "logprob": -3.5827,
+              "prob": 0.0278
+            },
+            {
+              "token": " ships",
+              "id": 247,
+              "logprob": -3.8213,
+              "prob": 0.0219
+            },
+            {
+              "token": " grey",
+              "id": 248,
+              "logprob": -4.1414,
+              "prob": 0.0159
+            },
+            {
+              "token": " fog",
+              "id": 249,
+              "logprob": -4.4312,
+              "prob": 0.0119
+            },
+            {
+              "token": " wind",
+              "id": 250,
+              "logprob": -4.7217,
+              "prob": 0.0089
+            },
+            {
+              "token": " swells",
+              "id": 251,
+              "logprob": -4.9618,
+              "prob": 0.007
+            },
+            {
+              "token": " approaching",
+              "id": 252,
+              "logprob": -5.2983,
+              "prob": 0.005
+            },
+            {
+              "token": " brooding",
+              "id": 253,
+              "logprob": -5.8091,
+              "prob": 0.003
             }
           ]
         },
@@ -199,18 +401,81 @@
           "alternatives": [
             {
               "token": " roll",
-              "logprob": -1.3,
-              "prob": 0.2725
+              "id": 260,
+              "logprob": -1.2698,
+              "prob": 0.2809
             },
             {
               "token": " approach",
-              "logprob": -1.45,
-              "prob": 0.2346
+              "id": 261,
+              "logprob": -1.511,
+              "prob": 0.2207
             },
             {
               "token": " break",
-              "logprob": -2.2,
-              "prob": 0.1108
+              "id": 262,
+              "logprob": -2.1169,
+              "prob": 0.1204
+            },
+            {
+              "token": " gather",
+              "id": 263,
+              "logprob": -2.4046,
+              "prob": 0.0903
+            },
+            {
+              "token": " rage",
+              "id": 264,
+              "logprob": -2.6564,
+              "prob": 0.0702
+            },
+            {
+              "token": " crash",
+              "id": 265,
+              "logprob": -2.8968,
+              "prob": 0.0552
+            },
+            {
+              "token": " move",
+              "id": 266,
+              "logprob": -3.1677,
+              "prob": 0.0421
+            },
+            {
+              "token": " build",
+              "id": 267,
+              "logprob": -3.4705,
+              "prob": 0.0311
+            },
+            {
+              "token": " brew",
+              "id": 268,
+              "logprob": -3.6849,
+              "prob": 0.0251
+            },
+            {
+              "token": " sweep",
+              "id": 269,
+              "logprob": -3.9581,
+              "prob": 0.0191
+            },
+            {
+              "token": " swallow",
+              "id": 270,
+              "logprob": -4.2687,
+              "prob": 0.014
+            },
+            {
+              "token": " darken",
+              "id": 271,
+              "logprob": -4.6052,
+              "prob": 0.01
+            },
+            {
+              "token": " hiss",
+              "id": 272,
+              "logprob": -5.116,
+              "prob": 0.006
             }
           ]
         },
@@ -219,18 +484,75 @@
           "alternatives": [
             {
               "token": " in.",
-              "logprob": -0.55,
-              "prob": 0.5769
+              "id": 280,
+              "logprob": -0.591,
+              "prob": 0.5538
             },
             {
               "token": " closer.",
-              "logprob": -1.55,
-              "prob": 0.2122
+              "id": 281,
+              "logprob": -1.6718,
+              "prob": 0.1879
             },
             {
               "token": " across",
-              "logprob": -2.4,
-              "prob": 0.0907
+              "id": 282,
+              "logprob": -2.537,
+              "prob": 0.0791
+            },
+            {
+              "token": " over",
+              "id": 283,
+              "logprob": -2.9681,
+              "prob": 0.0514
+            },
+            {
+              "token": " toward",
+              "id": 284,
+              "logprob": -3.3354,
+              "prob": 0.0356
+            },
+            {
+              "token": " beneath",
+              "id": 285,
+              "logprob": -3.7423,
+              "prob": 0.0237
+            },
+            {
+              "token": " past",
+              "id": 286,
+              "logprob": -4.0286,
+              "prob": 0.0178
+            },
+            {
+              "token": " away.",
+              "id": 287,
+              "logprob": -4.3505,
+              "prob": 0.0129
+            },
+            {
+              "token": " onto",
+              "id": 288,
+              "logprob": -4.7217,
+              "prob": 0.0089
+            },
+            {
+              "token": " inward.",
+              "id": 289,
+              "logprob": -4.9762,
+              "prob": 0.0069
+            },
+            {
+              "token": " relentlessly.",
+              "id": 290,
+              "logprob": -5.5215,
+              "prob": 0.004
+            },
+            {
+              "token": " silently.",
+              "id": 291,
+              "logprob": -5.8091,
+              "prob": 0.003
             }
           ]
         }
@@ -245,23 +567,105 @@
       "error": null,
       "stopped": false,
       "stopRequested": false,
+      "isDemo": true,
       "history": [
         {
           "token": " shuddered",
           "alternatives": [
             {
               "token": " watched",
-              "logprob": -1.12,
-              "prob": 0.3263
+              "id": 300,
+              "logprob": -1.1062,
+              "prob": 0.3308
             },
             {
               "token": " looked",
-              "logprob": -1.48,
-              "prob": 0.2276
+              "id": 301,
+              "logprob": -1.4666,
+              "prob": 0.2307
+            },
+            {
+              "token": " glowed",
+              "id": 302,
+              "logprob": -2.1362,
+              "prob": 0.1181
+            },
+            {
+              "token": " cast",
+              "id": 303,
+              "logprob": -2.4962,
+              "prob": 0.0824
+            },
+            {
+              "token": " faced",
+              "id": 304,
+              "logprob": -2.9077,
+              "prob": 0.0546
+            },
+            {
+              "token": " stood",
+              "id": 305,
+              "logprob": -3.1653,
+              "prob": 0.0422
+            },
+            {
+              "token": " waited",
+              "id": 306,
+              "logprob": -3.4389,
+              "prob": 0.0321
+            },
+            {
+              "token": " leaned",
+              "id": 307,
+              "logprob": -3.7091,
+              "prob": 0.0245
+            },
+            {
+              "token": " loomed",
+              "id": 308,
+              "logprob": -3.9633,
+              "prob": 0.019
+            },
+            {
+              "token": " stared",
+              "id": 309,
+              "logprob": -4.2336,
+              "prob": 0.0145
+            },
+            {
+              "token": " blinked",
+              "id": 310,
+              "logprob": -4.5375,
+              "prob": 0.0107
+            },
+            {
+              "token": " swept",
+              "id": 311,
+              "logprob": -4.8036,
+              "prob": 0.0082
+            },
+            {
+              "token": " groaned",
+              "id": 312,
+              "logprob": -5.0832,
+              "prob": 0.0062
+            },
+            {
+              "token": " shone",
+              "id": 313,
+              "logprob": -5.3602,
+              "prob": 0.0047
+            },
+            {
+              "token": " kept",
+              "id": 314,
+              "logprob": -5.655,
+              "prob": 0.0035
             },
             {
               "token": " shuddered",
-              "logprob": -5.95,
+              "id": 315,
+              "logprob": -5.9522,
               "prob": 0.0026
             }
           ]
@@ -271,18 +675,75 @@
           "alternatives": [
             {
               "token": " as",
-              "logprob": -0.7,
-              "prob": 0.4966
+              "id": 320,
+              "logprob": -0.748,
+              "prob": 0.4733
             },
             {
               "token": " under",
-              "logprob": -1.35,
-              "prob": 0.2592
+              "id": 321,
+              "logprob": -1.4414,
+              "prob": 0.2366
             },
             {
               "token": " against",
-              "logprob": -2.1,
-              "prob": 0.1225
+              "id": 322,
+              "logprob": -2.221,
+              "prob": 0.1085
+            },
+            {
+              "token": " in",
+              "id": 323,
+              "logprob": -2.7473,
+              "prob": 0.0641
+            },
+            {
+              "token": " beneath",
+              "id": 324,
+              "logprob": -3.3382,
+              "prob": 0.0355
+            },
+            {
+              "token": " when",
+              "id": 325,
+              "logprob": -3.7423,
+              "prob": 0.0237
+            },
+            {
+              "token": " with",
+              "id": 326,
+              "logprob": -4.1477,
+              "prob": 0.0158
+            },
+            {
+              "token": " from",
+              "id": 327,
+              "logprob": -4.5282,
+              "prob": 0.0108
+            },
+            {
+              "token": " violently",
+              "id": 328,
+              "logprob": -4.9762,
+              "prob": 0.0069
+            },
+            {
+              "token": " silently",
+              "id": 329,
+              "logprob": -5.3185,
+              "prob": 0.0049
+            },
+            {
+              "token": " once",
+              "id": 330,
+              "logprob": -5.8091,
+              "prob": 0.003
+            },
+            {
+              "token": " slightly",
+              "id": 331,
+              "logprob": -6.2146,
+              "prob": 0.002
             }
           ]
         },
@@ -291,18 +752,87 @@
           "alternatives": [
             {
               "token": " wind",
-              "logprob": -0.95,
-              "prob": 0.3867
+              "id": 340,
+              "logprob": -1.0222,
+              "prob": 0.3598
             },
             {
               "token": " waves",
-              "logprob": -1.3,
-              "prob": 0.2725
+              "id": 341,
+              "logprob": -1.3867,
+              "prob": 0.2499
+            },
+            {
+              "token": " the",
+              "id": 342,
+              "logprob": -1.9668,
+              "prob": 0.1399
+            },
+            {
+              "token": " gale",
+              "id": 343,
+              "logprob": -2.7334,
+              "prob": 0.065
+            },
+            {
+              "token": " thunder",
+              "id": 344,
+              "logprob": -3.1011,
+              "prob": 0.045
+            },
+            {
+              "token": " rain",
+              "id": 345,
+              "logprob": -3.3242,
+              "prob": 0.036
+            },
+            {
+              "token": " cold",
+              "id": 346,
+              "logprob": -3.7297,
+              "prob": 0.024
             },
             {
               "token": " salt",
-              "logprob": -3.8,
-              "prob": 0.0224
+              "id": 347,
+              "logprob": -3.912,
+              "prob": 0.02
+            },
+            {
+              "token": " storm",
+              "id": 348,
+              "logprob": -4.2687,
+              "prob": 0.014
+            },
+            {
+              "token": " fierce",
+              "id": 349,
+              "logprob": -4.5099,
+              "prob": 0.011
+            },
+            {
+              "token": " black",
+              "id": 350,
+              "logprob": -4.8283,
+              "prob": 0.008
+            },
+            {
+              "token": " sea",
+              "id": 351,
+              "logprob": -5.116,
+              "prob": 0.006
+            },
+            {
+              "token": " foam",
+              "id": 352,
+              "logprob": -5.5215,
+              "prob": 0.004
+            },
+            {
+              "token": " spray",
+              "id": 353,
+              "logprob": -5.9915,
+              "prob": 0.0025
             }
           ]
         },
@@ -311,18 +841,75 @@
           "alternatives": [
             {
               "token": " spray",
-              "logprob": -0.45,
-              "prob": 0.6376
+              "id": 360,
+              "logprob": -0.4871,
+              "prob": 0.6144
             },
             {
-              "token": " hammered",
-              "logprob": -1.8,
-              "prob": 0.1653
+              "token": " water",
+              "id": 361,
+              "logprob": -1.9065,
+              "prob": 0.1486
+            },
+            {
+              "token": " air",
+              "id": 362,
+              "logprob": -2.7426,
+              "prob": 0.0644
+            },
+            {
+              "token": " lashed",
+              "id": 363,
+              "logprob": -3.1797,
+              "prob": 0.0416
+            },
+            {
+              "token": " foam",
+              "id": 364,
+              "logprob": -3.3903,
+              "prob": 0.0337
+            },
+            {
+              "token": " wind",
+              "id": 365,
+              "logprob": -3.6969,
+              "prob": 0.0248
+            },
+            {
+              "token": " mist",
+              "id": 366,
+              "logprob": -3.9739,
+              "prob": 0.0188
             },
             {
               "token": " stung",
-              "logprob": -3.2,
-              "prob": 0.0408
+              "id": 367,
+              "logprob": -4.2759,
+              "prob": 0.0139
+            },
+            {
+              "token": " battered",
+              "id": 368,
+              "logprob": -4.6152,
+              "prob": 0.0099
+            },
+            {
+              "token": " crusted",
+              "id": 369,
+              "logprob": -4.9762,
+              "prob": 0.0069
+            },
+            {
+              "token": " waves",
+              "id": 370,
+              "logprob": -5.2983,
+              "prob": 0.005
+            },
+            {
+              "token": " drenched",
+              "id": 371,
+              "logprob": -5.8091,
+              "prob": 0.003
             }
           ]
         },
@@ -331,18 +918,81 @@
           "alternatives": [
             {
               "token": " hit",
-              "logprob": -0.9,
-              "prob": 0.4066
+              "id": 380,
+              "logprob": -0.971,
+              "prob": 0.3787
             },
             {
               "token": " lashed",
-              "logprob": -1.6,
-              "prob": 0.2019
+              "id": 381,
+              "logprob": -1.6129,
+              "prob": 0.1993
             },
             {
               "token": " struck",
-              "logprob": -1.85,
-              "prob": 0.1572
+              "id": 382,
+              "logprob": -1.9005,
+              "prob": 0.1495
+            },
+            {
+              "token": " pounded",
+              "id": 383,
+              "logprob": -2.4686,
+              "prob": 0.0847
+            },
+            {
+              "token": " beat",
+              "id": 384,
+              "logprob": -2.9604,
+              "prob": 0.0518
+            },
+            {
+              "token": " crashed",
+              "id": 385,
+              "logprob": -3.2728,
+              "prob": 0.0379
+            },
+            {
+              "token": " hammered",
+              "id": 386,
+              "logprob": -3.6535,
+              "prob": 0.0259
+            },
+            {
+              "token": " stung",
+              "id": 387,
+              "logprob": -3.9686,
+              "prob": 0.0189
+            },
+            {
+              "token": " drenched",
+              "id": 388,
+              "logprob": -4.2687,
+              "prob": 0.014
+            },
+            {
+              "token": " slapped",
+              "id": 389,
+              "logprob": -4.6052,
+              "prob": 0.01
+            },
+            {
+              "token": " whipped",
+              "id": 390,
+              "logprob": -4.8283,
+              "prob": 0.008
+            },
+            {
+              "token": " clawed",
+              "id": 391,
+              "logprob": -5.5215,
+              "prob": 0.004
+            },
+            {
+              "token": " hissed",
+              "id": 392,
+              "logprob": -5.9915,
+              "prob": 0.0025
             }
           ]
         },
@@ -351,13 +1001,69 @@
           "alternatives": [
             {
               "token": " its",
-              "logprob": -0.25,
-              "prob": 0.7788
+              "id": 400,
+              "logprob": -0.3416,
+              "prob": 0.7106
             },
             {
               "token": " the",
-              "logprob": -1.7,
-              "prob": 0.1827
+              "id": 401,
+              "logprob": -1.8458,
+              "prob": 0.1579
+            },
+            {
+              "token": " against",
+              "id": 402,
+              "logprob": -3.2315,
+              "prob": 0.0395
+            },
+            {
+              "token": " across",
+              "id": 403,
+              "logprob": -3.701,
+              "prob": 0.0247
+            },
+            {
+              "token": " upon",
+              "id": 404,
+              "logprob": -4.0286,
+              "prob": 0.0178
+            },
+            {
+              "token": " every",
+              "id": 405,
+              "logprob": -4.4397,
+              "prob": 0.0118
+            },
+            {
+              "token": " cold",
+              "id": 406,
+              "logprob": -4.8409,
+              "prob": 0.0079
+            },
+            {
+              "token": " dark",
+              "id": 407,
+              "logprob": -5.1328,
+              "prob": 0.0059
+            },
+            {
+              "token": " ancient",
+              "id": 408,
+              "logprob": -5.5468,
+              "prob": 0.0039
+            },
+            {
+              "token": " old",
+              "id": 409,
+              "logprob": -5.8091,
+              "prob": 0.003
+            },
+            {
+              "token": " damp",
+              "id": 410,
+              "logprob": -6.2146,
+              "prob": 0.002
             }
           ]
         },
@@ -366,18 +1072,81 @@
           "alternatives": [
             {
               "token": " stone",
-              "logprob": -0.8,
-              "prob": 0.4493
+              "id": 420,
+              "logprob": -0.8475,
+              "prob": 0.4285
             },
             {
               "token": " weathered",
-              "logprob": -1.4,
-              "prob": 0.2466
+              "id": 421,
+              "logprob": -1.4732,
+              "prob": 0.2292
             },
             {
               "token": " glass.",
-              "logprob": -2.35,
-              "prob": 0.0954
+              "id": 422,
+              "logprob": -2.357,
+              "prob": 0.0947
+            },
+            {
+              "token": " walls.",
+              "id": 423,
+              "logprob": -2.6912,
+              "prob": 0.0678
+            },
+            {
+              "token": " iron",
+              "id": 424,
+              "logprob": -3.0407,
+              "prob": 0.0478
+            },
+            {
+              "token": " brick",
+              "id": 425,
+              "logprob": -3.3553,
+              "prob": 0.0349
+            },
+            {
+              "token": " grey",
+              "id": 426,
+              "logprob": -3.7339,
+              "prob": 0.0239
+            },
+            {
+              "token": " lantern",
+              "id": 427,
+              "logprob": -3.9686,
+              "prob": 0.0189
+            },
+            {
+              "token": " base.",
+              "id": 428,
+              "logprob": -4.2687,
+              "prob": 0.014
+            },
+            {
+              "token": " whitewashed",
+              "id": 429,
+              "logprob": -4.6052,
+              "prob": 0.01
+            },
+            {
+              "token": " crumbling",
+              "id": 430,
+              "logprob": -4.9618,
+              "prob": 0.007
+            },
+            {
+              "token": " damp",
+              "id": 431,
+              "logprob": -5.2983,
+              "prob": 0.005
+            },
+            {
+              "token": " granite",
+              "id": 432,
+              "logprob": -5.655,
+              "prob": 0.0035
             }
           ]
         },
@@ -386,13 +1155,4441 @@
           "alternatives": [
             {
               "token": " walls.",
-              "logprob": -0.4,
-              "prob": 0.6703
+              "id": 440,
+              "logprob": -0.4538,
+              "prob": 0.6352
             },
             {
               "token": " base.",
-              "logprob": -1.55,
-              "prob": 0.2122
+              "id": 441,
+              "logprob": -1.7226,
+              "prob": 0.1786
+            },
+            {
+              "token": " sides.",
+              "id": 442,
+              "logprob": -2.7411,
+              "prob": 0.0645
+            },
+            {
+              "token": " tower.",
+              "id": 443,
+              "logprob": -3.1773,
+              "prob": 0.0417
+            },
+            {
+              "token": " facade.",
+              "id": 444,
+              "logprob": -3.7381,
+              "prob": 0.0238
+            },
+            {
+              "token": " ribs.",
+              "id": 445,
+              "logprob": -4.2759,
+              "prob": 0.0139
+            },
+            {
+              "token": " skin.",
+              "id": 446,
+              "logprob": -4.6152,
+              "prob": 0.0099
+            },
+            {
+              "token": " shell.",
+              "id": 447,
+              "logprob": -4.9762,
+              "prob": 0.0069
+            },
+            {
+              "token": " masonry.",
+              "id": 448,
+              "logprob": -5.2983,
+              "prob": 0.005
+            },
+            {
+              "token": " frame.",
+              "id": 449,
+              "logprob": -5.655,
+              "prob": 0.0035
+            },
+            {
+              "token": " foundation.",
+              "id": 450,
+              "logprob": -6.2146,
+              "prob": 0.002
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "id": "lighthouse",
+      "label": "Balanced narrative",
+      "badge": "Medium H",
+      "description": "A vivid opening with several plausible verbs — compare how strict vs permissive min-p reshapes word choice.",
+      "system_prompt": "",
+      "prompt": "The old lighthouse stood on the cliff and",
+      "suggested_sampling": {
+        "temp": 1.0,
+        "top_k": 0,
+        "top_p": 1.0,
+        "min_p_a": 0.05,
+        "min_p_b": 0.005,
+        "xtc_prob": 0.0,
+        "xtc_thresh": 0.1
+      },
+      "tokens": [
+        {
+          "token": " watched",
+          "id": 101,
+          "logprob": -1.1199,
+          "prob": 0.3263
+        },
+        {
+          "token": " looked",
+          "id": 102,
+          "logprob": -1.4802,
+          "prob": 0.2276
+        },
+        {
+          "token": " glowed",
+          "id": 103,
+          "logprob": -2.1499,
+          "prob": 0.1165
+        },
+        {
+          "token": " cast",
+          "id": 104,
+          "logprob": -2.5096,
+          "prob": 0.0813
+        },
+        {
+          "token": " faced",
+          "id": 105,
+          "logprob": -2.9206,
+          "prob": 0.0539
+        },
+        {
+          "token": " stood",
+          "id": 106,
+          "logprob": -3.1797,
+          "prob": 0.0416
+        },
+        {
+          "token": " waited",
+          "id": 107,
+          "logprob": -3.4514,
+          "prob": 0.0317
+        },
+        {
+          "token": " leaned",
+          "id": 108,
+          "logprob": -3.7214,
+          "prob": 0.0242
+        },
+        {
+          "token": " loomed",
+          "id": 109,
+          "logprob": -3.9792,
+          "prob": 0.0187
+        },
+        {
+          "token": " stared",
+          "id": 110,
+          "logprob": -4.2475,
+          "prob": 0.0143
+        },
+        {
+          "token": " blinked",
+          "id": 111,
+          "logprob": -4.5469,
+          "prob": 0.0106
+        },
+        {
+          "token": " swept",
+          "id": 112,
+          "logprob": -4.8159,
+          "prob": 0.0081
+        },
+        {
+          "token": " groaned",
+          "id": 113,
+          "logprob": -5.0995,
+          "prob": 0.0061
+        },
+        {
+          "token": " shone",
+          "id": 114,
+          "logprob": -5.3817,
+          "prob": 0.0046
+        },
+        {
+          "token": " kept",
+          "id": 115,
+          "logprob": -5.655,
+          "prob": 0.0035
+        },
+        {
+          "token": " shuddered",
+          "id": 116,
+          "logprob": -5.9522,
+          "prob": 0.0026
+        },
+        {
+          "token": " hummed",
+          "id": 117,
+          "logprob": -6.32,
+          "prob": 0.0018
+        },
+        {
+          "token": " weathered",
+          "id": 118,
+          "logprob": -6.6454,
+          "prob": 0.0013
+        },
+        {
+          "token": " tilted",
+          "id": 119,
+          "logprob": -7.1309,
+          "prob": 0.0008
+        },
+        {
+          "token": " whispered",
+          "id": 120,
+          "logprob": -7.4186,
+          "prob": 0.0006
+        }
+      ],
+      "rollouts": [
+        {
+          "id": 1,
+          "basePrompt": "The old lighthouse stood on the cliff and",
+          "systemPrompt": "",
+          "reasoning": "",
+          "done": true,
+          "error": null,
+          "stopped": false,
+          "stopRequested": false,
+          "isDemo": true,
+          "history": [
+            {
+              "token": " watched",
+              "alternatives": [
+                {
+                  "token": " watched",
+                  "id": 200,
+                  "logprob": -1.0999,
+                  "prob": 0.3329
+                },
+                {
+                  "token": " looked",
+                  "id": 201,
+                  "logprob": -1.4602,
+                  "prob": 0.2322
+                },
+                {
+                  "token": " glowed",
+                  "id": 202,
+                  "logprob": -2.1295,
+                  "prob": 0.1189
+                },
+                {
+                  "token": " cast",
+                  "id": 203,
+                  "logprob": -2.4901,
+                  "prob": 0.0829
+                },
+                {
+                  "token": " faced",
+                  "id": 204,
+                  "logprob": -2.9004,
+                  "prob": 0.055
+                },
+                {
+                  "token": " stood",
+                  "id": 205,
+                  "logprob": -3.1606,
+                  "prob": 0.0424
+                },
+                {
+                  "token": " waited",
+                  "id": 206,
+                  "logprob": -3.4327,
+                  "prob": 0.0323
+                },
+                {
+                  "token": " leaned",
+                  "id": 207,
+                  "logprob": -3.701,
+                  "prob": 0.0247
+                },
+                {
+                  "token": " loomed",
+                  "id": 208,
+                  "logprob": -3.9581,
+                  "prob": 0.0191
+                },
+                {
+                  "token": " stared",
+                  "id": 209,
+                  "logprob": -4.2267,
+                  "prob": 0.0146
+                },
+                {
+                  "token": " blinked",
+                  "id": 210,
+                  "logprob": -4.5282,
+                  "prob": 0.0108
+                },
+                {
+                  "token": " swept",
+                  "id": 211,
+                  "logprob": -4.7915,
+                  "prob": 0.0083
+                },
+                {
+                  "token": " groaned",
+                  "id": 212,
+                  "logprob": -5.0832,
+                  "prob": 0.0062
+                },
+                {
+                  "token": " shone",
+                  "id": 213,
+                  "logprob": -5.3602,
+                  "prob": 0.0047
+                }
+              ]
+            },
+            {
+              "token": " the",
+              "alternatives": [
+                {
+                  "token": " the",
+                  "id": 220,
+                  "logprob": -0.4922,
+                  "prob": 0.6113
+                },
+                {
+                  "token": " over",
+                  "id": 221,
+                  "logprob": -1.7288,
+                  "prob": 0.1775
+                },
+                {
+                  "token": " as",
+                  "id": 222,
+                  "logprob": -2.8268,
+                  "prob": 0.0592
+                },
+                {
+                  "token": " out",
+                  "id": 223,
+                  "logprob": -3.234,
+                  "prob": 0.0394
+                },
+                {
+                  "token": " silently",
+                  "id": 224,
+                  "logprob": -3.5899,
+                  "prob": 0.0276
+                },
+                {
+                  "token": " in",
+                  "id": 225,
+                  "logprob": -3.8776,
+                  "prob": 0.0207
+                },
+                {
+                  "token": " ships",
+                  "id": 226,
+                  "logprob": -4.1477,
+                  "prob": 0.0158
+                },
+                {
+                  "token": " boats",
+                  "id": 227,
+                  "logprob": -4.5282,
+                  "prob": 0.0108
+                },
+                {
+                  "token": " waves",
+                  "id": 228,
+                  "logprob": -4.8409,
+                  "prob": 0.0079
+                },
+                {
+                  "token": " distant",
+                  "id": 229,
+                  "logprob": -5.1328,
+                  "prob": 0.0059
+                },
+                {
+                  "token": " dark",
+                  "id": 230,
+                  "logprob": -5.5468,
+                  "prob": 0.0039
+                },
+                {
+                  "token": " storm",
+                  "id": 231,
+                  "logprob": -5.8091,
+                  "prob": 0.003
+                },
+                {
+                  "token": " ocean",
+                  "id": 232,
+                  "logprob": -6.2146,
+                  "prob": 0.002
+                }
+              ]
+            },
+            {
+              "token": " storm",
+              "alternatives": [
+                {
+                  "token": " sea",
+                  "id": 240,
+                  "logprob": -1.0278,
+                  "prob": 0.3578
+                },
+                {
+                  "token": " waves",
+                  "id": 241,
+                  "logprob": -1.3923,
+                  "prob": 0.2485
+                },
+                {
+                  "token": " storm",
+                  "id": 242,
+                  "logprob": -2.1261,
+                  "prob": 0.1193
+                },
+                {
+                  "token": " ocean",
+                  "id": 243,
+                  "logprob": -2.597,
+                  "prob": 0.0745
+                },
+                {
+                  "token": " dark",
+                  "id": 244,
+                  "logprob": -3.0428,
+                  "prob": 0.0477
+                },
+                {
+                  "token": " horizon",
+                  "id": 245,
+                  "logprob": -3.3298,
+                  "prob": 0.0358
+                },
+                {
+                  "token": " tide",
+                  "id": 246,
+                  "logprob": -3.5827,
+                  "prob": 0.0278
+                },
+                {
+                  "token": " ships",
+                  "id": 247,
+                  "logprob": -3.8213,
+                  "prob": 0.0219
+                },
+                {
+                  "token": " grey",
+                  "id": 248,
+                  "logprob": -4.1414,
+                  "prob": 0.0159
+                },
+                {
+                  "token": " fog",
+                  "id": 249,
+                  "logprob": -4.4312,
+                  "prob": 0.0119
+                },
+                {
+                  "token": " wind",
+                  "id": 250,
+                  "logprob": -4.7217,
+                  "prob": 0.0089
+                },
+                {
+                  "token": " swells",
+                  "id": 251,
+                  "logprob": -4.9618,
+                  "prob": 0.007
+                },
+                {
+                  "token": " approaching",
+                  "id": 252,
+                  "logprob": -5.2983,
+                  "prob": 0.005
+                },
+                {
+                  "token": " brooding",
+                  "id": 253,
+                  "logprob": -5.8091,
+                  "prob": 0.003
+                }
+              ]
+            },
+            {
+              "token": " roll",
+              "alternatives": [
+                {
+                  "token": " roll",
+                  "id": 260,
+                  "logprob": -1.2698,
+                  "prob": 0.2809
+                },
+                {
+                  "token": " approach",
+                  "id": 261,
+                  "logprob": -1.511,
+                  "prob": 0.2207
+                },
+                {
+                  "token": " break",
+                  "id": 262,
+                  "logprob": -2.1169,
+                  "prob": 0.1204
+                },
+                {
+                  "token": " gather",
+                  "id": 263,
+                  "logprob": -2.4046,
+                  "prob": 0.0903
+                },
+                {
+                  "token": " rage",
+                  "id": 264,
+                  "logprob": -2.6564,
+                  "prob": 0.0702
+                },
+                {
+                  "token": " crash",
+                  "id": 265,
+                  "logprob": -2.8968,
+                  "prob": 0.0552
+                },
+                {
+                  "token": " move",
+                  "id": 266,
+                  "logprob": -3.1677,
+                  "prob": 0.0421
+                },
+                {
+                  "token": " build",
+                  "id": 267,
+                  "logprob": -3.4705,
+                  "prob": 0.0311
+                },
+                {
+                  "token": " brew",
+                  "id": 268,
+                  "logprob": -3.6849,
+                  "prob": 0.0251
+                },
+                {
+                  "token": " sweep",
+                  "id": 269,
+                  "logprob": -3.9581,
+                  "prob": 0.0191
+                },
+                {
+                  "token": " swallow",
+                  "id": 270,
+                  "logprob": -4.2687,
+                  "prob": 0.014
+                },
+                {
+                  "token": " darken",
+                  "id": 271,
+                  "logprob": -4.6052,
+                  "prob": 0.01
+                },
+                {
+                  "token": " hiss",
+                  "id": 272,
+                  "logprob": -5.116,
+                  "prob": 0.006
+                }
+              ]
+            },
+            {
+              "token": " in.",
+              "alternatives": [
+                {
+                  "token": " in.",
+                  "id": 280,
+                  "logprob": -0.591,
+                  "prob": 0.5538
+                },
+                {
+                  "token": " closer.",
+                  "id": 281,
+                  "logprob": -1.6718,
+                  "prob": 0.1879
+                },
+                {
+                  "token": " across",
+                  "id": 282,
+                  "logprob": -2.537,
+                  "prob": 0.0791
+                },
+                {
+                  "token": " over",
+                  "id": 283,
+                  "logprob": -2.9681,
+                  "prob": 0.0514
+                },
+                {
+                  "token": " toward",
+                  "id": 284,
+                  "logprob": -3.3354,
+                  "prob": 0.0356
+                },
+                {
+                  "token": " beneath",
+                  "id": 285,
+                  "logprob": -3.7423,
+                  "prob": 0.0237
+                },
+                {
+                  "token": " past",
+                  "id": 286,
+                  "logprob": -4.0286,
+                  "prob": 0.0178
+                },
+                {
+                  "token": " away.",
+                  "id": 287,
+                  "logprob": -4.3505,
+                  "prob": 0.0129
+                },
+                {
+                  "token": " onto",
+                  "id": 288,
+                  "logprob": -4.7217,
+                  "prob": 0.0089
+                },
+                {
+                  "token": " inward.",
+                  "id": 289,
+                  "logprob": -4.9762,
+                  "prob": 0.0069
+                },
+                {
+                  "token": " relentlessly.",
+                  "id": 290,
+                  "logprob": -5.5215,
+                  "prob": 0.004
+                },
+                {
+                  "token": " silently.",
+                  "id": 291,
+                  "logprob": -5.8091,
+                  "prob": 0.003
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "basePrompt": "The old lighthouse stood on the cliff and",
+          "systemPrompt": "",
+          "reasoning": "",
+          "done": true,
+          "error": null,
+          "stopped": false,
+          "stopRequested": false,
+          "isDemo": true,
+          "history": [
+            {
+              "token": " shuddered",
+              "alternatives": [
+                {
+                  "token": " watched",
+                  "id": 300,
+                  "logprob": -1.1062,
+                  "prob": 0.3308
+                },
+                {
+                  "token": " looked",
+                  "id": 301,
+                  "logprob": -1.4666,
+                  "prob": 0.2307
+                },
+                {
+                  "token": " glowed",
+                  "id": 302,
+                  "logprob": -2.1362,
+                  "prob": 0.1181
+                },
+                {
+                  "token": " cast",
+                  "id": 303,
+                  "logprob": -2.4962,
+                  "prob": 0.0824
+                },
+                {
+                  "token": " faced",
+                  "id": 304,
+                  "logprob": -2.9077,
+                  "prob": 0.0546
+                },
+                {
+                  "token": " stood",
+                  "id": 305,
+                  "logprob": -3.1653,
+                  "prob": 0.0422
+                },
+                {
+                  "token": " waited",
+                  "id": 306,
+                  "logprob": -3.4389,
+                  "prob": 0.0321
+                },
+                {
+                  "token": " leaned",
+                  "id": 307,
+                  "logprob": -3.7091,
+                  "prob": 0.0245
+                },
+                {
+                  "token": " loomed",
+                  "id": 308,
+                  "logprob": -3.9633,
+                  "prob": 0.019
+                },
+                {
+                  "token": " stared",
+                  "id": 309,
+                  "logprob": -4.2336,
+                  "prob": 0.0145
+                },
+                {
+                  "token": " blinked",
+                  "id": 310,
+                  "logprob": -4.5375,
+                  "prob": 0.0107
+                },
+                {
+                  "token": " swept",
+                  "id": 311,
+                  "logprob": -4.8036,
+                  "prob": 0.0082
+                },
+                {
+                  "token": " groaned",
+                  "id": 312,
+                  "logprob": -5.0832,
+                  "prob": 0.0062
+                },
+                {
+                  "token": " shone",
+                  "id": 313,
+                  "logprob": -5.3602,
+                  "prob": 0.0047
+                },
+                {
+                  "token": " kept",
+                  "id": 314,
+                  "logprob": -5.655,
+                  "prob": 0.0035
+                },
+                {
+                  "token": " shuddered",
+                  "id": 315,
+                  "logprob": -5.9522,
+                  "prob": 0.0026
+                }
+              ]
+            },
+            {
+              "token": " as",
+              "alternatives": [
+                {
+                  "token": " as",
+                  "id": 320,
+                  "logprob": -0.748,
+                  "prob": 0.4733
+                },
+                {
+                  "token": " under",
+                  "id": 321,
+                  "logprob": -1.4414,
+                  "prob": 0.2366
+                },
+                {
+                  "token": " against",
+                  "id": 322,
+                  "logprob": -2.221,
+                  "prob": 0.1085
+                },
+                {
+                  "token": " in",
+                  "id": 323,
+                  "logprob": -2.7473,
+                  "prob": 0.0641
+                },
+                {
+                  "token": " beneath",
+                  "id": 324,
+                  "logprob": -3.3382,
+                  "prob": 0.0355
+                },
+                {
+                  "token": " when",
+                  "id": 325,
+                  "logprob": -3.7423,
+                  "prob": 0.0237
+                },
+                {
+                  "token": " with",
+                  "id": 326,
+                  "logprob": -4.1477,
+                  "prob": 0.0158
+                },
+                {
+                  "token": " from",
+                  "id": 327,
+                  "logprob": -4.5282,
+                  "prob": 0.0108
+                },
+                {
+                  "token": " violently",
+                  "id": 328,
+                  "logprob": -4.9762,
+                  "prob": 0.0069
+                },
+                {
+                  "token": " silently",
+                  "id": 329,
+                  "logprob": -5.3185,
+                  "prob": 0.0049
+                },
+                {
+                  "token": " once",
+                  "id": 330,
+                  "logprob": -5.8091,
+                  "prob": 0.003
+                },
+                {
+                  "token": " slightly",
+                  "id": 331,
+                  "logprob": -6.2146,
+                  "prob": 0.002
+                }
+              ]
+            },
+            {
+              "token": " salt",
+              "alternatives": [
+                {
+                  "token": " wind",
+                  "id": 340,
+                  "logprob": -1.0222,
+                  "prob": 0.3598
+                },
+                {
+                  "token": " waves",
+                  "id": 341,
+                  "logprob": -1.3867,
+                  "prob": 0.2499
+                },
+                {
+                  "token": " the",
+                  "id": 342,
+                  "logprob": -1.9668,
+                  "prob": 0.1399
+                },
+                {
+                  "token": " gale",
+                  "id": 343,
+                  "logprob": -2.7334,
+                  "prob": 0.065
+                },
+                {
+                  "token": " thunder",
+                  "id": 344,
+                  "logprob": -3.1011,
+                  "prob": 0.045
+                },
+                {
+                  "token": " rain",
+                  "id": 345,
+                  "logprob": -3.3242,
+                  "prob": 0.036
+                },
+                {
+                  "token": " cold",
+                  "id": 346,
+                  "logprob": -3.7297,
+                  "prob": 0.024
+                },
+                {
+                  "token": " salt",
+                  "id": 347,
+                  "logprob": -3.912,
+                  "prob": 0.02
+                },
+                {
+                  "token": " storm",
+                  "id": 348,
+                  "logprob": -4.2687,
+                  "prob": 0.014
+                },
+                {
+                  "token": " fierce",
+                  "id": 349,
+                  "logprob": -4.5099,
+                  "prob": 0.011
+                },
+                {
+                  "token": " black",
+                  "id": 350,
+                  "logprob": -4.8283,
+                  "prob": 0.008
+                },
+                {
+                  "token": " sea",
+                  "id": 351,
+                  "logprob": -5.116,
+                  "prob": 0.006
+                },
+                {
+                  "token": " foam",
+                  "id": 352,
+                  "logprob": -5.5215,
+                  "prob": 0.004
+                },
+                {
+                  "token": " spray",
+                  "id": 353,
+                  "logprob": -5.9915,
+                  "prob": 0.0025
+                }
+              ]
+            },
+            {
+              "token": " spray",
+              "alternatives": [
+                {
+                  "token": " spray",
+                  "id": 360,
+                  "logprob": -0.4871,
+                  "prob": 0.6144
+                },
+                {
+                  "token": " water",
+                  "id": 361,
+                  "logprob": -1.9065,
+                  "prob": 0.1486
+                },
+                {
+                  "token": " air",
+                  "id": 362,
+                  "logprob": -2.7426,
+                  "prob": 0.0644
+                },
+                {
+                  "token": " lashed",
+                  "id": 363,
+                  "logprob": -3.1797,
+                  "prob": 0.0416
+                },
+                {
+                  "token": " foam",
+                  "id": 364,
+                  "logprob": -3.3903,
+                  "prob": 0.0337
+                },
+                {
+                  "token": " wind",
+                  "id": 365,
+                  "logprob": -3.6969,
+                  "prob": 0.0248
+                },
+                {
+                  "token": " mist",
+                  "id": 366,
+                  "logprob": -3.9739,
+                  "prob": 0.0188
+                },
+                {
+                  "token": " stung",
+                  "id": 367,
+                  "logprob": -4.2759,
+                  "prob": 0.0139
+                },
+                {
+                  "token": " battered",
+                  "id": 368,
+                  "logprob": -4.6152,
+                  "prob": 0.0099
+                },
+                {
+                  "token": " crusted",
+                  "id": 369,
+                  "logprob": -4.9762,
+                  "prob": 0.0069
+                },
+                {
+                  "token": " waves",
+                  "id": 370,
+                  "logprob": -5.2983,
+                  "prob": 0.005
+                },
+                {
+                  "token": " drenched",
+                  "id": 371,
+                  "logprob": -5.8091,
+                  "prob": 0.003
+                }
+              ]
+            },
+            {
+              "token": " lashed",
+              "alternatives": [
+                {
+                  "token": " hit",
+                  "id": 380,
+                  "logprob": -0.971,
+                  "prob": 0.3787
+                },
+                {
+                  "token": " lashed",
+                  "id": 381,
+                  "logprob": -1.6129,
+                  "prob": 0.1993
+                },
+                {
+                  "token": " struck",
+                  "id": 382,
+                  "logprob": -1.9005,
+                  "prob": 0.1495
+                },
+                {
+                  "token": " pounded",
+                  "id": 383,
+                  "logprob": -2.4686,
+                  "prob": 0.0847
+                },
+                {
+                  "token": " beat",
+                  "id": 384,
+                  "logprob": -2.9604,
+                  "prob": 0.0518
+                },
+                {
+                  "token": " crashed",
+                  "id": 385,
+                  "logprob": -3.2728,
+                  "prob": 0.0379
+                },
+                {
+                  "token": " hammered",
+                  "id": 386,
+                  "logprob": -3.6535,
+                  "prob": 0.0259
+                },
+                {
+                  "token": " stung",
+                  "id": 387,
+                  "logprob": -3.9686,
+                  "prob": 0.0189
+                },
+                {
+                  "token": " drenched",
+                  "id": 388,
+                  "logprob": -4.2687,
+                  "prob": 0.014
+                },
+                {
+                  "token": " slapped",
+                  "id": 389,
+                  "logprob": -4.6052,
+                  "prob": 0.01
+                },
+                {
+                  "token": " whipped",
+                  "id": 390,
+                  "logprob": -4.8283,
+                  "prob": 0.008
+                },
+                {
+                  "token": " clawed",
+                  "id": 391,
+                  "logprob": -5.5215,
+                  "prob": 0.004
+                },
+                {
+                  "token": " hissed",
+                  "id": 392,
+                  "logprob": -5.9915,
+                  "prob": 0.0025
+                }
+              ]
+            },
+            {
+              "token": " its",
+              "alternatives": [
+                {
+                  "token": " its",
+                  "id": 400,
+                  "logprob": -0.3416,
+                  "prob": 0.7106
+                },
+                {
+                  "token": " the",
+                  "id": 401,
+                  "logprob": -1.8458,
+                  "prob": 0.1579
+                },
+                {
+                  "token": " against",
+                  "id": 402,
+                  "logprob": -3.2315,
+                  "prob": 0.0395
+                },
+                {
+                  "token": " across",
+                  "id": 403,
+                  "logprob": -3.701,
+                  "prob": 0.0247
+                },
+                {
+                  "token": " upon",
+                  "id": 404,
+                  "logprob": -4.0286,
+                  "prob": 0.0178
+                },
+                {
+                  "token": " every",
+                  "id": 405,
+                  "logprob": -4.4397,
+                  "prob": 0.0118
+                },
+                {
+                  "token": " cold",
+                  "id": 406,
+                  "logprob": -4.8409,
+                  "prob": 0.0079
+                },
+                {
+                  "token": " dark",
+                  "id": 407,
+                  "logprob": -5.1328,
+                  "prob": 0.0059
+                },
+                {
+                  "token": " ancient",
+                  "id": 408,
+                  "logprob": -5.5468,
+                  "prob": 0.0039
+                },
+                {
+                  "token": " old",
+                  "id": 409,
+                  "logprob": -5.8091,
+                  "prob": 0.003
+                },
+                {
+                  "token": " damp",
+                  "id": 410,
+                  "logprob": -6.2146,
+                  "prob": 0.002
+                }
+              ]
+            },
+            {
+              "token": " stone",
+              "alternatives": [
+                {
+                  "token": " stone",
+                  "id": 420,
+                  "logprob": -0.8475,
+                  "prob": 0.4285
+                },
+                {
+                  "token": " weathered",
+                  "id": 421,
+                  "logprob": -1.4732,
+                  "prob": 0.2292
+                },
+                {
+                  "token": " glass.",
+                  "id": 422,
+                  "logprob": -2.357,
+                  "prob": 0.0947
+                },
+                {
+                  "token": " walls.",
+                  "id": 423,
+                  "logprob": -2.6912,
+                  "prob": 0.0678
+                },
+                {
+                  "token": " iron",
+                  "id": 424,
+                  "logprob": -3.0407,
+                  "prob": 0.0478
+                },
+                {
+                  "token": " brick",
+                  "id": 425,
+                  "logprob": -3.3553,
+                  "prob": 0.0349
+                },
+                {
+                  "token": " grey",
+                  "id": 426,
+                  "logprob": -3.7339,
+                  "prob": 0.0239
+                },
+                {
+                  "token": " lantern",
+                  "id": 427,
+                  "logprob": -3.9686,
+                  "prob": 0.0189
+                },
+                {
+                  "token": " base.",
+                  "id": 428,
+                  "logprob": -4.2687,
+                  "prob": 0.014
+                },
+                {
+                  "token": " whitewashed",
+                  "id": 429,
+                  "logprob": -4.6052,
+                  "prob": 0.01
+                },
+                {
+                  "token": " crumbling",
+                  "id": 430,
+                  "logprob": -4.9618,
+                  "prob": 0.007
+                },
+                {
+                  "token": " damp",
+                  "id": 431,
+                  "logprob": -5.2983,
+                  "prob": 0.005
+                },
+                {
+                  "token": " granite",
+                  "id": 432,
+                  "logprob": -5.655,
+                  "prob": 0.0035
+                }
+              ]
+            },
+            {
+              "token": " walls.",
+              "alternatives": [
+                {
+                  "token": " walls.",
+                  "id": 440,
+                  "logprob": -0.4538,
+                  "prob": 0.6352
+                },
+                {
+                  "token": " base.",
+                  "id": 441,
+                  "logprob": -1.7226,
+                  "prob": 0.1786
+                },
+                {
+                  "token": " sides.",
+                  "id": 442,
+                  "logprob": -2.7411,
+                  "prob": 0.0645
+                },
+                {
+                  "token": " tower.",
+                  "id": 443,
+                  "logprob": -3.1773,
+                  "prob": 0.0417
+                },
+                {
+                  "token": " facade.",
+                  "id": 444,
+                  "logprob": -3.7381,
+                  "prob": 0.0238
+                },
+                {
+                  "token": " ribs.",
+                  "id": 445,
+                  "logprob": -4.2759,
+                  "prob": 0.0139
+                },
+                {
+                  "token": " skin.",
+                  "id": 446,
+                  "logprob": -4.6152,
+                  "prob": 0.0099
+                },
+                {
+                  "token": " shell.",
+                  "id": 447,
+                  "logprob": -4.9762,
+                  "prob": 0.0069
+                },
+                {
+                  "token": " masonry.",
+                  "id": 448,
+                  "logprob": -5.2983,
+                  "prob": 0.005
+                },
+                {
+                  "token": " frame.",
+                  "id": 449,
+                  "logprob": -5.655,
+                  "prob": 0.0035
+                },
+                {
+                  "token": " foundation.",
+                  "id": 450,
+                  "logprob": -6.2146,
+                  "prob": 0.002
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "peaked",
+      "label": "High confidence",
+      "badge": "Low H",
+      "description": "A nearly certain factual prompt (P_max ≈ 90.3%): min-p automatically raises the cutoff to prune unlikely drift.",
+      "system_prompt": "",
+      "prompt": "The capital of France is",
+      "suggested_sampling": {
+        "temp": 1.0,
+        "top_k": 0,
+        "top_p": 0.95,
+        "min_p_a": 0.05,
+        "min_p_b": 0.005,
+        "xtc_prob": 0.0,
+        "xtc_thresh": 0.1
+      },
+      "tokens": [
+        {
+          "token": " Paris",
+          "id": 500,
+          "logprob": -0.1024,
+          "prob": 0.9027
+        },
+        {
+          "token": " located",
+          "id": 501,
+          "logprob": -3.5899,
+          "prob": 0.0276
+        },
+        {
+          "token": " a",
+          "id": 502,
+          "logprob": -4.1799,
+          "prob": 0.0153
+        },
+        {
+          "token": " known",
+          "id": 503,
+          "logprob": -4.6356,
+          "prob": 0.0097
+        },
+        {
+          "token": " home",
+          "id": 504,
+          "logprob": -5.0056,
+          "prob": 0.0067
+        },
+        {
+          "token": " famous",
+          "id": 505,
+          "logprob": -5.2785,
+          "prob": 0.0051
+        },
+        {
+          "token": " one",
+          "id": 506,
+          "logprob": -5.5215,
+          "prob": 0.004
+        },
+        {
+          "token": " the",
+          "id": 507,
+          "logprob": -5.684,
+          "prob": 0.0034
+        },
+        {
+          "token": " situated",
+          "id": 508,
+          "logprob": -5.9522,
+          "prob": 0.0026
+        },
+        {
+          "token": " widely",
+          "id": 509,
+          "logprob": -6.2146,
+          "prob": 0.002
+        },
+        {
+          "token": " often",
+          "id": 510,
+          "logprob": -6.4378,
+          "prob": 0.0016
+        },
+        {
+          "token": " renowned",
+          "id": 511,
+          "logprob": -6.6454,
+          "prob": 0.0013
+        },
+        {
+          "token": " actually",
+          "id": 512,
+          "logprob": -6.8124,
+          "prob": 0.0011
+        },
+        {
+          "token": " historically",
+          "id": 513,
+          "logprob": -7.0131,
+          "prob": 0.0009
+        },
+        {
+          "token": " France",
+          "id": 514,
+          "logprob": -7.2644,
+          "prob": 0.0007
+        },
+        {
+          "token": " Lyon",
+          "id": 515,
+          "logprob": -7.824,
+          "prob": 0.0004
+        }
+      ],
+      "rollouts": [
+        {
+          "id": 1,
+          "basePrompt": "The capital of France is",
+          "systemPrompt": "",
+          "reasoning": "",
+          "done": true,
+          "error": null,
+          "stopped": false,
+          "stopRequested": false,
+          "isDemo": true,
+          "history": [
+            {
+              "token": " Paris",
+              "alternatives": [
+                {
+                  "token": " Paris",
+                  "id": 520,
+                  "logprob": -0.1013,
+                  "prob": 0.9037
+                },
+                {
+                  "token": " located",
+                  "id": 521,
+                  "logprob": -3.5863,
+                  "prob": 0.0277
+                },
+                {
+                  "token": " a",
+                  "id": 522,
+                  "logprob": -4.1799,
+                  "prob": 0.0153
+                },
+                {
+                  "token": " known",
+                  "id": 523,
+                  "logprob": -4.6356,
+                  "prob": 0.0097
+                },
+                {
+                  "token": " home",
+                  "id": 524,
+                  "logprob": -5.0056,
+                  "prob": 0.0067
+                },
+                {
+                  "token": " famous",
+                  "id": 525,
+                  "logprob": -5.2785,
+                  "prob": 0.0051
+                },
+                {
+                  "token": " one",
+                  "id": 526,
+                  "logprob": -5.5215,
+                  "prob": 0.004
+                },
+                {
+                  "token": " the",
+                  "id": 527,
+                  "logprob": -5.684,
+                  "prob": 0.0034
+                },
+                {
+                  "token": " situated",
+                  "id": 528,
+                  "logprob": -5.9522,
+                  "prob": 0.0026
+                },
+                {
+                  "token": " widely",
+                  "id": 529,
+                  "logprob": -6.2146,
+                  "prob": 0.002
+                },
+                {
+                  "token": " often",
+                  "id": 530,
+                  "logprob": -6.4378,
+                  "prob": 0.0016
+                },
+                {
+                  "token": " renowned",
+                  "id": 531,
+                  "logprob": -6.6454,
+                  "prob": 0.0013
+                },
+                {
+                  "token": " actually",
+                  "id": 532,
+                  "logprob": -6.8124,
+                  "prob": 0.0011
+                },
+                {
+                  "token": " historically",
+                  "id": 533,
+                  "logprob": -7.0131,
+                  "prob": 0.0009
+                }
+              ]
+            },
+            {
+              "token": ",",
+              "alternatives": [
+                {
+                  "token": ".",
+                  "id": 540,
+                  "logprob": -0.5924,
+                  "prob": 0.553
+                },
+                {
+                  "token": ",",
+                  "id": 541,
+                  "logprob": -1.0915,
+                  "prob": 0.3357
+                },
+                {
+                  "token": " —",
+                  "id": 542,
+                  "logprob": -3.4546,
+                  "prob": 0.0316
+                },
+                {
+                  "token": " and",
+                  "id": 543,
+                  "logprob": -3.7423,
+                  "prob": 0.0237
+                },
+                {
+                  "token": "!",
+                  "id": 544,
+                  "logprob": -4.2831,
+                  "prob": 0.0138
+                },
+                {
+                  "token": " (often",
+                  "id": 545,
+                  "logprob": -4.7217,
+                  "prob": 0.0089
+                },
+                {
+                  "token": ";",
+                  "id": 546,
+                  "logprob": -5.1328,
+                  "prob": 0.0059
+                },
+                {
+                  "token": " which",
+                  "id": 547,
+                  "logprob": -5.3185,
+                  "prob": 0.0049
+                },
+                {
+                  "token": " in",
+                  "id": 548,
+                  "logprob": -5.8091,
+                  "prob": 0.003
+                },
+                {
+                  "token": " located",
+                  "id": 549,
+                  "logprob": -6.2146,
+                  "prob": 0.002
+                },
+                {
+                  "token": " known",
+                  "id": 550,
+                  "logprob": -6.5023,
+                  "prob": 0.0015
+                },
+                {
+                  "token": " home",
+                  "id": 551,
+                  "logprob": -6.9078,
+                  "prob": 0.001
+                }
+              ]
+            },
+            {
+              "token": " known",
+              "alternatives": [
+                {
+                  "token": " known",
+                  "id": 560,
+                  "logprob": -0.8331,
+                  "prob": 0.4347
+                },
+                {
+                  "token": " famous",
+                  "id": 561,
+                  "logprob": -1.5726,
+                  "prob": 0.2075
+                },
+                {
+                  "token": " one",
+                  "id": 562,
+                  "logprob": -2.3147,
+                  "prob": 0.0988
+                },
+                {
+                  "token": " a",
+                  "id": 563,
+                  "logprob": -2.5383,
+                  "prob": 0.079
+                },
+                {
+                  "token": " located",
+                  "id": 564,
+                  "logprob": -2.9132,
+                  "prob": 0.0543
+                },
+                {
+                  "token": " home",
+                  "id": 565,
+                  "logprob": -3.1821,
+                  "prob": 0.0415
+                },
+                {
+                  "token": " the",
+                  "id": 566,
+                  "logprob": -3.5863,
+                  "prob": 0.0277
+                },
+                {
+                  "token": " renowned",
+                  "id": 567,
+                  "logprob": -4.0864,
+                  "prob": 0.0168
+                },
+                {
+                  "token": " nicknamed",
+                  "id": 568,
+                  "logprob": -4.519,
+                  "prob": 0.0109
+                },
+                {
+                  "token": " often",
+                  "id": 569,
+                  "logprob": -4.9762,
+                  "prob": 0.0069
+                },
+                {
+                  "token": " celebrated",
+                  "id": 570,
+                  "logprob": -5.5215,
+                  "prob": 0.004
+                },
+                {
+                  "token": " situated",
+                  "id": 571,
+                  "logprob": -5.8091,
+                  "prob": 0.003
+                }
+              ]
+            },
+            {
+              "token": " as",
+              "alternatives": [
+                {
+                  "token": " as",
+                  "id": 580,
+                  "logprob": -0.4912,
+                  "prob": 0.6119
+                },
+                {
+                  "token": " for",
+                  "id": 581,
+                  "logprob": -1.2859,
+                  "prob": 0.2764
+                },
+                {
+                  "token": " worldwide",
+                  "id": 582,
+                  "logprob": -3.3382,
+                  "prob": 0.0355
+                },
+                {
+                  "token": " globally",
+                  "id": 583,
+                  "logprob": -3.8304,
+                  "prob": 0.0217
+                },
+                {
+                  "token": " across",
+                  "id": 584,
+                  "logprob": -4.2831,
+                  "prob": 0.0138
+                },
+                {
+                  "token": " throughout",
+                  "id": 585,
+                  "logprob": -4.6152,
+                  "prob": 0.0099
+                },
+                {
+                  "token": " by",
+                  "id": 586,
+                  "logprob": -4.9762,
+                  "prob": 0.0069
+                },
+                {
+                  "token": " mainly",
+                  "id": 587,
+                  "logprob": -5.5468,
+                  "prob": 0.0039
+                },
+                {
+                  "token": " widely",
+                  "id": 588,
+                  "logprob": -5.8091,
+                  "prob": 0.003
+                },
+                {
+                  "token": " primarily",
+                  "id": 589,
+                  "logprob": -6.2146,
+                  "prob": 0.002
+                }
+              ]
+            },
+            {
+              "token": " the",
+              "alternatives": [
+                {
+                  "token": " the",
+                  "id": 600,
+                  "logprob": -0.1069,
+                  "prob": 0.8986
+                },
+                {
+                  "token": " \"the",
+                  "id": 601,
+                  "logprob": -3.2315,
+                  "prob": 0.0395
+                },
+                {
+                  "token": " one",
+                  "id": 602,
+                  "logprob": -4.1477,
+                  "prob": 0.0158
+                },
+                {
+                  "token": " a",
+                  "id": 603,
+                  "logprob": -4.519,
+                  "prob": 0.0109
+                },
+                {
+                  "token": " France",
+                  "id": 604,
+                  "logprob": -4.9762,
+                  "prob": 0.0069
+                },
+                {
+                  "token": " Europe",
+                  "id": 605,
+                  "logprob": -5.3185,
+                  "prob": 0.0049
+                },
+                {
+                  "token": " Ville",
+                  "id": 606,
+                  "logprob": -5.8091,
+                  "prob": 0.003
+                },
+                {
+                  "token": " La",
+                  "id": 607,
+                  "logprob": -5.9915,
+                  "prob": 0.0025
+                },
+                {
+                  "token": " an",
+                  "id": 608,
+                  "logprob": -6.2146,
+                  "prob": 0.002
+                },
+                {
+                  "token": " Paris",
+                  "id": 609,
+                  "logprob": -6.9078,
+                  "prob": 0.001
+                }
+              ]
+            },
+            {
+              "token": " City",
+              "alternatives": [
+                {
+                  "token": " City",
+                  "id": 620,
+                  "logprob": -0.1286,
+                  "prob": 0.8793
+                },
+                {
+                  "token": " \"City",
+                  "id": 621,
+                  "logprob": -3.1821,
+                  "prob": 0.0415
+                },
+                {
+                  "token": " capital",
+                  "id": 622,
+                  "logprob": -3.9221,
+                  "prob": 0.0198
+                },
+                {
+                  "token": " center",
+                  "id": 623,
+                  "logprob": -4.2831,
+                  "prob": 0.0138
+                },
+                {
+                  "token": " heart",
+                  "id": 624,
+                  "logprob": -4.6152,
+                  "prob": 0.0099
+                },
+                {
+                  "token": " cultural",
+                  "id": 625,
+                  "logprob": -4.9762,
+                  "prob": 0.0069
+                },
+                {
+                  "token": " global",
+                  "id": 626,
+                  "logprob": -5.3185,
+                  "prob": 0.0049
+                },
+                {
+                  "token": " fashion",
+                  "id": 627,
+                  "logprob": -5.5215,
+                  "prob": 0.004
+                },
+                {
+                  "token": " light",
+                  "id": 628,
+                  "logprob": -5.8091,
+                  "prob": 0.003
+                },
+                {
+                  "token": " world",
+                  "id": 629,
+                  "logprob": -6.2146,
+                  "prob": 0.002
+                }
+              ]
+            },
+            {
+              "token": " of",
+              "alternatives": [
+                {
+                  "token": " of",
+                  "id": 640,
+                  "logprob": -0.0539,
+                  "prob": 0.9475
+                },
+                {
+                  "token": " known",
+                  "id": 641,
+                  "logprob": -4.4397,
+                  "prob": 0.0118
+                },
+                {
+                  "token": " where",
+                  "id": 642,
+                  "logprob": -4.8409,
+                  "prob": 0.0079
+                },
+                {
+                  "token": " that",
+                  "id": 643,
+                  "logprob": -5.1328,
+                  "prob": 0.0059
+                },
+                {
+                  "token": " for",
+                  "id": 644,
+                  "logprob": -5.5468,
+                  "prob": 0.0039
+                },
+                {
+                  "token": " by",
+                  "id": 645,
+                  "logprob": -5.8091,
+                  "prob": 0.003
+                },
+                {
+                  "token": " with",
+                  "id": 646,
+                  "logprob": -6.2146,
+                  "prob": 0.002
+                },
+                {
+                  "token": " in",
+                  "id": 647,
+                  "logprob": -6.2146,
+                  "prob": 0.002
+                },
+                {
+                  "token": " and",
+                  "id": 648,
+                  "logprob": -6.9078,
+                  "prob": 0.001
+                }
+              ]
+            },
+            {
+              "token": " Light.",
+              "alternatives": [
+                {
+                  "token": " Light.",
+                  "id": 660,
+                  "logprob": -0.4286,
+                  "prob": 0.6514
+                },
+                {
+                  "token": " Lights.",
+                  "id": 661,
+                  "logprob": -1.4401,
+                  "prob": 0.2369
+                },
+                {
+                  "token": " Love.",
+                  "id": 662,
+                  "logprob": -3.0491,
+                  "prob": 0.0474
+                },
+                {
+                  "token": " Romance.",
+                  "id": 663,
+                  "logprob": -3.8304,
+                  "prob": 0.0217
+                },
+                {
+                  "token": " Art.",
+                  "id": 664,
+                  "logprob": -4.6152,
+                  "prob": 0.0099
+                },
+                {
+                  "token": " Fashion.",
+                  "id": 665,
+                  "logprob": -5.1328,
+                  "prob": 0.0059
+                },
+                {
+                  "token": " Dreams.",
+                  "id": 666,
+                  "logprob": -5.5468,
+                  "prob": 0.0039
+                },
+                {
+                  "token": " History.",
+                  "id": 667,
+                  "logprob": -5.8091,
+                  "prob": 0.003
+                },
+                {
+                  "token": " Light,",
+                  "id": 668,
+                  "logprob": -5.8091,
+                  "prob": 0.003
+                },
+                {
+                  "token": " Lights,",
+                  "id": 669,
+                  "logprob": -6.2146,
+                  "prob": 0.002
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "basePrompt": "The capital of France is",
+          "systemPrompt": "",
+          "reasoning": "",
+          "done": true,
+          "error": null,
+          "stopped": false,
+          "stopRequested": false,
+          "isDemo": true,
+          "history": [
+            {
+              "token": " located",
+              "alternatives": [
+                {
+                  "token": " Paris",
+                  "id": 680,
+                  "logprob": -0.1013,
+                  "prob": 0.9037
+                },
+                {
+                  "token": " located",
+                  "id": 681,
+                  "logprob": -3.5863,
+                  "prob": 0.0277
+                },
+                {
+                  "token": " a",
+                  "id": 682,
+                  "logprob": -4.1799,
+                  "prob": 0.0153
+                },
+                {
+                  "token": " known",
+                  "id": 683,
+                  "logprob": -4.6356,
+                  "prob": 0.0097
+                },
+                {
+                  "token": " home",
+                  "id": 684,
+                  "logprob": -5.0056,
+                  "prob": 0.0067
+                },
+                {
+                  "token": " famous",
+                  "id": 685,
+                  "logprob": -5.2785,
+                  "prob": 0.0051
+                },
+                {
+                  "token": " one",
+                  "id": 686,
+                  "logprob": -5.5215,
+                  "prob": 0.004
+                },
+                {
+                  "token": " the",
+                  "id": 687,
+                  "logprob": -5.684,
+                  "prob": 0.0034
+                },
+                {
+                  "token": " situated",
+                  "id": 688,
+                  "logprob": -5.9522,
+                  "prob": 0.0026
+                },
+                {
+                  "token": " widely",
+                  "id": 689,
+                  "logprob": -6.2146,
+                  "prob": 0.002
+                },
+                {
+                  "token": " often",
+                  "id": 690,
+                  "logprob": -6.4378,
+                  "prob": 0.0016
+                },
+                {
+                  "token": " renowned",
+                  "id": 691,
+                  "logprob": -6.6454,
+                  "prob": 0.0013
+                },
+                {
+                  "token": " actually",
+                  "id": 692,
+                  "logprob": -6.8124,
+                  "prob": 0.0011
+                },
+                {
+                  "token": " historically",
+                  "id": 693,
+                  "logprob": -7.0131,
+                  "prob": 0.0009
+                }
+              ]
+            },
+            {
+              "token": " in",
+              "alternatives": [
+                {
+                  "token": " in",
+                  "id": 700,
+                  "logprob": -0.1865,
+                  "prob": 0.8299
+                },
+                {
+                  "token": " on",
+                  "id": 701,
+                  "logprob": -2.6437,
+                  "prob": 0.0711
+                },
+                {
+                  "token": " along",
+                  "id": 702,
+                  "logprob": -3.3354,
+                  "prob": 0.0356
+                },
+                {
+                  "token": " near",
+                  "id": 703,
+                  "logprob": -4.1477,
+                  "prob": 0.0158
+                },
+                {
+                  "token": " at",
+                  "id": 704,
+                  "logprob": -4.519,
+                  "prob": 0.0109
+                },
+                {
+                  "token": " right",
+                  "id": 705,
+                  "logprob": -4.8409,
+                  "prob": 0.0079
+                },
+                {
+                  "token": " deep",
+                  "id": 706,
+                  "logprob": -5.3185,
+                  "prob": 0.0049
+                },
+                {
+                  "token": " within",
+                  "id": 707,
+                  "logprob": -5.5215,
+                  "prob": 0.004
+                },
+                {
+                  "token": " roughly",
+                  "id": 708,
+                  "logprob": -5.8091,
+                  "prob": 0.003
+                },
+                {
+                  "token": " squarely",
+                  "id": 709,
+                  "logprob": -6.2146,
+                  "prob": 0.002
+                }
+              ]
+            },
+            {
+              "token": " the",
+              "alternatives": [
+                {
+                  "token": " the",
+                  "id": 720,
+                  "logprob": -0.3397,
+                  "prob": 0.712
+                },
+                {
+                  "token": " northern",
+                  "id": 721,
+                  "logprob": -1.8439,
+                  "prob": 0.1582
+                },
+                {
+                  "token": " north-central",
+                  "id": 722,
+                  "logprob": -2.9681,
+                  "prob": 0.0514
+                },
+                {
+                  "token": " Île-de-France",
+                  "id": 723,
+                  "logprob": -3.7423,
+                  "prob": 0.0237
+                },
+                {
+                  "token": " central",
+                  "id": 724,
+                  "logprob": -4.1477,
+                  "prob": 0.0158
+                },
+                {
+                  "token": " a",
+                  "id": 725,
+                  "logprob": -4.6152,
+                  "prob": 0.0099
+                },
+                {
+                  "token": " north",
+                  "id": 726,
+                  "logprob": -4.9762,
+                  "prob": 0.0069
+                },
+                {
+                  "token": " France",
+                  "id": 727,
+                  "logprob": -5.5215,
+                  "prob": 0.004
+                },
+                {
+                  "token": " Seine",
+                  "id": 728,
+                  "logprob": -5.8091,
+                  "prob": 0.003
+                }
+              ]
+            },
+            {
+              "token": " northern",
+              "alternatives": [
+                {
+                  "token": " north-central",
+                  "id": 740,
+                  "logprob": -1.0297,
+                  "prob": 0.3571
+                },
+                {
+                  "token": " northern",
+                  "id": 741,
+                  "logprob": -1.0868,
+                  "prob": 0.3373
+                },
+                {
+                  "token": " heart",
+                  "id": 742,
+                  "logprob": -1.974,
+                  "prob": 0.1389
+                },
+                {
+                  "token": " center",
+                  "id": 743,
+                  "logprob": -2.6395,
+                  "prob": 0.0714
+                },
+                {
+                  "token": " north",
+                  "id": 744,
+                  "logprob": -3.3903,
+                  "prob": 0.0337
+                },
+                {
+                  "token": " Île-de-France",
+                  "id": 745,
+                  "logprob": -3.9221,
+                  "prob": 0.0198
+                },
+                {
+                  "token": " middle",
+                  "id": 746,
+                  "logprob": -4.3505,
+                  "prob": 0.0129
+                },
+                {
+                  "token": " banks",
+                  "id": 747,
+                  "logprob": -4.7217,
+                  "prob": 0.0089
+                },
+                {
+                  "token": " basin",
+                  "id": 748,
+                  "logprob": -5.2983,
+                  "prob": 0.005
+                }
+              ]
+            },
+            {
+              "token": " part",
+              "alternatives": [
+                {
+                  "token": " part",
+                  "id": 760,
+                  "logprob": -0.4563,
+                  "prob": 0.6336
+                },
+                {
+                  "token": " region",
+                  "id": 761,
+                  "logprob": -1.6708,
+                  "prob": 0.1881
+                },
+                {
+                  "token": " half",
+                  "id": 762,
+                  "logprob": -2.5614,
+                  "prob": 0.0772
+                },
+                {
+                  "token": " portion",
+                  "id": 763,
+                  "logprob": -3.3354,
+                  "prob": 0.0356
+                },
+                {
+                  "token": " area",
+                  "id": 764,
+                  "logprob": -3.9221,
+                  "prob": 0.0198
+                },
+                {
+                  "token": " reaches",
+                  "id": 765,
+                  "logprob": -4.4312,
+                  "prob": 0.0119
+                },
+                {
+                  "token": " corner",
+                  "id": 766,
+                  "logprob": -4.7217,
+                  "prob": 0.0089
+                },
+                {
+                  "token": " plains",
+                  "id": 767,
+                  "logprob": -5.1328,
+                  "prob": 0.0059
+                },
+                {
+                  "token": " valley",
+                  "id": 768,
+                  "logprob": -5.5215,
+                  "prob": 0.004
+                }
+              ]
+            },
+            {
+              "token": " of",
+              "alternatives": [
+                {
+                  "token": " of",
+                  "id": 780,
+                  "logprob": -0.07,
+                  "prob": 0.9324
+                },
+                {
+                  "token": " —",
+                  "id": 781,
+                  "logprob": -4.023,
+                  "prob": 0.0179
+                },
+                {
+                  "token": " near",
+                  "id": 782,
+                  "logprob": -4.4312,
+                  "prob": 0.0119
+                },
+                {
+                  "token": " along",
+                  "id": 783,
+                  "logprob": -4.8409,
+                  "prob": 0.0079
+                },
+                {
+                  "token": " where",
+                  "id": 784,
+                  "logprob": -5.116,
+                  "prob": 0.006
+                },
+                {
+                  "token": " known",
+                  "id": 785,
+                  "logprob": -5.5215,
+                  "prob": 0.004
+                },
+                {
+                  "token": " bordering",
+                  "id": 786,
+                  "logprob": -5.8091,
+                  "prob": 0.003
+                },
+                {
+                  "token": " around",
+                  "id": 787,
+                  "logprob": -6.2146,
+                  "prob": 0.002
+                }
+              ]
+            },
+            {
+              "token": " the",
+              "alternatives": [
+                {
+                  "token": " the",
+                  "id": 800,
+                  "logprob": -0.3957,
+                  "prob": 0.6732
+                },
+                {
+                  "token": " France:",
+                  "id": 801,
+                  "logprob": -1.7248,
+                  "prob": 0.1782
+                },
+                {
+                  "token": " France,",
+                  "id": 802,
+                  "logprob": -2.6986,
+                  "prob": 0.0673
+                },
+                {
+                  "token": " France.",
+                  "id": 803,
+                  "logprob": -3.3903,
+                  "prob": 0.0337
+                },
+                {
+                  "token": " mainland",
+                  "id": 804,
+                  "logprob": -4.2759,
+                  "prob": 0.0139
+                },
+                {
+                  "token": " Europe",
+                  "id": 805,
+                  "logprob": -4.7217,
+                  "prob": 0.0089
+                },
+                {
+                  "token": " that",
+                  "id": 806,
+                  "logprob": -5.1328,
+                  "prob": 0.0059
+                },
+                {
+                  "token": " metropolitan",
+                  "id": 807,
+                  "logprob": -5.5215,
+                  "prob": 0.004
+                }
+              ]
+            },
+            {
+              "token": " country:",
+              "alternatives": [
+                {
+                  "token": " country.",
+                  "id": 820,
+                  "logprob": -0.3316,
+                  "prob": 0.7178
+                },
+                {
+                  "token": " country:",
+                  "id": 821,
+                  "logprob": -2.0433,
+                  "prob": 0.1296
+                },
+                {
+                  "token": " country,",
+                  "id": 822,
+                  "logprob": -2.5536,
+                  "prob": 0.0778
+                },
+                {
+                  "token": " nation.",
+                  "id": 823,
+                  "logprob": -3.6535,
+                  "prob": 0.0259
+                },
+                {
+                  "token": " Republic.",
+                  "id": 824,
+                  "logprob": -4.1997,
+                  "prob": 0.015
+                },
+                {
+                  "token": " land.",
+                  "id": 825,
+                  "logprob": -4.7105,
+                  "prob": 0.009
+                },
+                {
+                  "token": " continent.",
+                  "id": 826,
+                  "logprob": -5.116,
+                  "prob": 0.006
+                },
+                {
+                  "token": " Île-de-France",
+                  "id": 827,
+                  "logprob": -5.5215,
+                  "prob": 0.004
+                }
+              ]
+            },
+            {
+              "token": " Paris.",
+              "alternatives": [
+                {
+                  "token": " Paris.",
+                  "id": 840,
+                  "logprob": -0.0826,
+                  "prob": 0.9207
+                },
+                {
+                  "token": " the",
+                  "id": 841,
+                  "logprob": -3.6613,
+                  "prob": 0.0257
+                },
+                {
+                  "token": " historic",
+                  "id": 842,
+                  "logprob": -4.2759,
+                  "prob": 0.0139
+                },
+                {
+                  "token": " vibrant",
+                  "id": 843,
+                  "logprob": -4.7217,
+                  "prob": 0.0089
+                },
+                {
+                  "token": " bustling",
+                  "id": 844,
+                  "logprob": -5.1328,
+                  "prob": 0.0059
+                },
+                {
+                  "token": " it",
+                  "id": 845,
+                  "logprob": -5.5215,
+                  "prob": 0.004
+                },
+                {
+                  "token": " known",
+                  "id": 846,
+                  "logprob": -5.8091,
+                  "prob": 0.003
+                },
+                {
+                  "token": " Paris,",
+                  "id": 847,
+                  "logprob": -5.8091,
+                  "prob": 0.003
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "flat",
+      "label": "Creative / flat",
+      "badge": "High H",
+      "description": "Many equally valid answers (P_max ≈ 10.6%): min-p scales down proportionally so creative options stay alive.",
+      "system_prompt": "",
+      "prompt": "For dinner tonight, I could make",
+      "suggested_sampling": {
+        "temp": 1.0,
+        "top_k": 0,
+        "top_p": 0.9,
+        "min_p_a": 0.15,
+        "min_p_b": 0.03,
+        "xtc_prob": 0.0,
+        "xtc_thresh": 0.1
+      },
+      "tokens": [
+        {
+          "token": " pasta",
+          "id": 900,
+          "logprob": -2.2434,
+          "prob": 0.1061
+        },
+        {
+          "token": " tacos",
+          "id": 901,
+          "logprob": -2.3126,
+          "prob": 0.099
+        },
+        {
+          "token": " soup",
+          "id": 902,
+          "logprob": -2.4091,
+          "prob": 0.0899
+        },
+        {
+          "token": " pizza",
+          "id": 903,
+          "logprob": -2.4781,
+          "prob": 0.0839
+        },
+        {
+          "token": " curry",
+          "id": 904,
+          "logprob": -2.5666,
+          "prob": 0.0768
+        },
+        {
+          "token": " salad",
+          "id": 905,
+          "logprob": -2.6636,
+          "prob": 0.0697
+        },
+        {
+          "token": " stir-fry",
+          "id": 906,
+          "logprob": -2.7551,
+          "prob": 0.0636
+        },
+        {
+          "token": " risotto",
+          "id": 907,
+          "logprob": -2.8717,
+          "prob": 0.0566
+        },
+        {
+          "token": " ramen",
+          "id": 908,
+          "logprob": -2.9858,
+          "prob": 0.0505
+        },
+        {
+          "token": " chili",
+          "id": 909,
+          "logprob": -3.09,
+          "prob": 0.0455
+        },
+        {
+          "token": " lasagna",
+          "id": 910,
+          "logprob": -3.2089,
+          "prob": 0.0404
+        },
+        {
+          "token": " burgers",
+          "id": 911,
+          "logprob": -3.3132,
+          "prob": 0.0364
+        },
+        {
+          "token": " salmon",
+          "id": 912,
+          "logprob": -3.4327,
+          "prob": 0.0323
+        },
+        {
+          "token": " gnocchi",
+          "id": 913,
+          "logprob": -3.5649,
+          "prob": 0.0283
+        },
+        {
+          "token": " paella",
+          "id": 914,
+          "logprob": -3.7214,
+          "prob": 0.0242
+        },
+        {
+          "token": " omelets",
+          "id": 915,
+          "logprob": -3.8538,
+          "prob": 0.0212
+        },
+        {
+          "token": " sandwiches",
+          "id": 916,
+          "logprob": -3.9528,
+          "prob": 0.0192
+        },
+        {
+          "token": " stew",
+          "id": 917,
+          "logprob": -4.1227,
+          "prob": 0.0162
+        },
+        {
+          "token": " dumplings",
+          "id": 918,
+          "logprob": -4.2616,
+          "prob": 0.0141
+        },
+        {
+          "token": " frittata",
+          "id": 919,
+          "logprob": -4.5008,
+          "prob": 0.0111
+        }
+      ],
+      "rollouts": [
+        {
+          "id": 1,
+          "basePrompt": "For dinner tonight, I could make",
+          "systemPrompt": "",
+          "reasoning": "",
+          "done": true,
+          "error": null,
+          "stopped": false,
+          "stopRequested": false,
+          "isDemo": true,
+          "history": [
+            {
+              "token": " pasta",
+              "alternatives": [
+                {
+                  "token": " pasta",
+                  "id": 920,
+                  "logprob": -2.1295,
+                  "prob": 0.1189
+                },
+                {
+                  "token": " tacos",
+                  "id": 921,
+                  "logprob": -2.1982,
+                  "prob": 0.111
+                },
+                {
+                  "token": " soup",
+                  "id": 922,
+                  "logprob": -2.2946,
+                  "prob": 0.1008
+                },
+                {
+                  "token": " pizza",
+                  "id": 923,
+                  "logprob": -2.3645,
+                  "prob": 0.094
+                },
+                {
+                  "token": " curry",
+                  "id": 924,
+                  "logprob": -2.4534,
+                  "prob": 0.086
+                },
+                {
+                  "token": " salad",
+                  "id": 925,
+                  "logprob": -2.5498,
+                  "prob": 0.0781
+                },
+                {
+                  "token": " stir-fry",
+                  "id": 926,
+                  "logprob": -2.6409,
+                  "prob": 0.0713
+                },
+                {
+                  "token": " risotto",
+                  "id": 927,
+                  "logprob": -2.7583,
+                  "prob": 0.0634
+                },
+                {
+                  "token": " ramen",
+                  "id": 928,
+                  "logprob": -2.8717,
+                  "prob": 0.0566
+                },
+                {
+                  "token": " chili",
+                  "id": 929,
+                  "logprob": -2.9779,
+                  "prob": 0.0509
+                },
+                {
+                  "token": " lasagna",
+                  "id": 930,
+                  "logprob": -3.0944,
+                  "prob": 0.0453
+                },
+                {
+                  "token": " burgers",
+                  "id": 931,
+                  "logprob": -3.1991,
+                  "prob": 0.0408
+                },
+                {
+                  "token": " salmon",
+                  "id": 932,
+                  "logprob": -3.3187,
+                  "prob": 0.0362
+                },
+                {
+                  "token": " gnocchi",
+                  "id": 933,
+                  "logprob": -3.4514,
+                  "prob": 0.0317
+                }
+              ]
+            },
+            {
+              "token": " with",
+              "alternatives": [
+                {
+                  "token": " with",
+                  "id": 940,
+                  "logprob": -0.6274,
+                  "prob": 0.534
+                },
+                {
+                  "token": " and",
+                  "id": 941,
+                  "logprob": -1.5717,
+                  "prob": 0.2077
+                },
+                {
+                  "token": " or",
+                  "id": 942,
+                  "logprob": -2.2182,
+                  "prob": 0.1088
+                },
+                {
+                  "token": ",",
+                  "id": 943,
+                  "logprob": -2.9114,
+                  "prob": 0.0544
+                },
+                {
+                  "token": " in",
+                  "id": 944,
+                  "logprob": -3.4546,
+                  "prob": 0.0316
+                },
+                {
+                  "token": " tonight",
+                  "id": 945,
+                  "logprob": -4.0286,
+                  "prob": 0.0178
+                },
+                {
+                  "token": " from",
+                  "id": 946,
+                  "logprob": -4.4312,
+                  "prob": 0.0119
+                },
+                {
+                  "token": " tossed",
+                  "id": 947,
+                  "logprob": -4.7217,
+                  "prob": 0.0089
+                },
+                {
+                  "token": " alla",
+                  "id": 948,
+                  "logprob": -5.1328,
+                  "prob": 0.0059
+                },
+                {
+                  "token": " topped",
+                  "id": 949,
+                  "logprob": -5.5215,
+                  "prob": 0.004
+                }
+              ]
+            },
+            {
+              "token": " roasted",
+              "alternatives": [
+                {
+                  "token": " garlic",
+                  "id": 960,
+                  "logprob": -1.5292,
+                  "prob": 0.2167
+                },
+                {
+                  "token": " fresh",
+                  "id": 961,
+                  "logprob": -1.7299,
+                  "prob": 0.1773
+                },
+                {
+                  "token": " roasted",
+                  "id": 962,
+                  "logprob": -1.9126,
+                  "prob": 0.1477
+                },
+                {
+                  "token": " tomato",
+                  "id": 963,
+                  "logprob": -2.1354,
+                  "prob": 0.1182
+                },
+                {
+                  "token": " creamy",
+                  "id": 964,
+                  "logprob": -2.4236,
+                  "prob": 0.0886
+                },
+                {
+                  "token": " lemon",
+                  "id": 965,
+                  "logprob": -2.6736,
+                  "prob": 0.069
+                },
+                {
+                  "token": " pesto",
+                  "id": 966,
+                  "logprob": -2.9151,
+                  "prob": 0.0542
+                },
+                {
+                  "token": " spicy",
+                  "id": 967,
+                  "logprob": -3.1845,
+                  "prob": 0.0414
+                },
+                {
+                  "token": " sautéed",
+                  "id": 968,
+                  "logprob": -3.5543,
+                  "prob": 0.0286
+                },
+                {
+                  "token": " cherry",
+                  "id": 969,
+                  "logprob": -3.8776,
+                  "prob": 0.0207
+                },
+                {
+                  "token": " mushrooms",
+                  "id": 970,
+                  "logprob": -4.2131,
+                  "prob": 0.0148
+                },
+                {
+                  "token": " zucchini",
+                  "id": 971,
+                  "logprob": -4.8409,
+                  "prob": 0.0079
+                }
+              ]
+            },
+            {
+              "token": " garlic",
+              "alternatives": [
+                {
+                  "token": " tomatoes",
+                  "id": 980,
+                  "logprob": -1.2859,
+                  "prob": 0.2764
+                },
+                {
+                  "token": " garlic",
+                  "id": 981,
+                  "logprob": -1.4401,
+                  "prob": 0.2369
+                },
+                {
+                  "token": " vegetables",
+                  "id": 982,
+                  "logprob": -1.8458,
+                  "prob": 0.1579
+                },
+                {
+                  "token": " mushrooms",
+                  "id": 983,
+                  "logprob": -2.2201,
+                  "prob": 0.1086
+                },
+                {
+                  "token": " peppers",
+                  "id": 984,
+                  "logprob": -2.6037,
+                  "prob": 0.074
+                },
+                {
+                  "token": " zucchini",
+                  "id": 985,
+                  "logprob": -3.0491,
+                  "prob": 0.0474
+                },
+                {
+                  "token": " squash",
+                  "id": 986,
+                  "logprob": -3.4546,
+                  "prob": 0.0316
+                },
+                {
+                  "token": " cherry",
+                  "id": 987,
+                  "logprob": -3.8304,
+                  "prob": 0.0217
+                },
+                {
+                  "token": " broccoli",
+                  "id": 988,
+                  "logprob": -4.2831,
+                  "prob": 0.0138
+                },
+                {
+                  "token": " eggplant",
+                  "id": 989,
+                  "logprob": -4.6152,
+                  "prob": 0.0099
+                },
+                {
+                  "token": " shallots",
+                  "id": 990,
+                  "logprob": -4.9762,
+                  "prob": 0.0069
+                }
+              ]
+            },
+            {
+              "token": " and",
+              "alternatives": [
+                {
+                  "token": " and",
+                  "id": 1000,
+                  "logprob": -0.4931,
+                  "prob": 0.6107
+                },
+                {
+                  "token": " oil",
+                  "id": 1001,
+                  "logprob": -1.9812,
+                  "prob": 0.1379
+                },
+                {
+                  "token": ",",
+                  "id": 1002,
+                  "logprob": -2.3177,
+                  "prob": 0.0985
+                },
+                {
+                  "token": " butter",
+                  "id": 1003,
+                  "logprob": -2.9151,
+                  "prob": 0.0542
+                },
+                {
+                  "token": " sauce",
+                  "id": 1004,
+                  "logprob": -3.3382,
+                  "prob": 0.0355
+                },
+                {
+                  "token": " cream",
+                  "id": 1005,
+                  "logprob": -3.8304,
+                  "prob": 0.0217
+                },
+                {
+                  "token": " herb",
+                  "id": 1006,
+                  "logprob": -4.2831,
+                  "prob": 0.0138
+                },
+                {
+                  "token": " parmesan",
+                  "id": 1007,
+                  "logprob": -4.8409,
+                  "prob": 0.0079
+                },
+                {
+                  "token": " chili",
+                  "id": 1008,
+                  "logprob": -5.3185,
+                  "prob": 0.0049
+                }
+              ]
+            },
+            {
+              "token": " basil.",
+              "alternatives": [
+                {
+                  "token": " basil.",
+                  "id": 1020,
+                  "logprob": -1.1842,
+                  "prob": 0.306
+                },
+                {
+                  "token": " parmesan.",
+                  "id": 1021,
+                  "logprob": -1.4401,
+                  "prob": 0.2369
+                },
+                {
+                  "token": " herbs.",
+                  "id": 1022,
+                  "logprob": -1.9791,
+                  "prob": 0.1382
+                },
+                {
+                  "token": " chili",
+                  "id": 1023,
+                  "logprob": -2.3666,
+                  "prob": 0.0938
+                },
+                {
+                  "token": " lemon.",
+                  "id": 1024,
+                  "logprob": -2.6437,
+                  "prob": 0.0711
+                },
+                {
+                  "token": " olive",
+                  "id": 1025,
+                  "logprob": -2.9701,
+                  "prob": 0.0513
+                },
+                {
+                  "token": " tomato",
+                  "id": 1026,
+                  "logprob": -3.2834,
+                  "prob": 0.0375
+                },
+                {
+                  "token": " spinach.",
+                  "id": 1027,
+                  "logprob": -3.701,
+                  "prob": 0.0247
+                },
+                {
+                  "token": " parsley.",
+                  "id": 1028,
+                  "logprob": -4.1477,
+                  "prob": 0.0158
+                },
+                {
+                  "token": " black",
+                  "id": 1029,
+                  "logprob": -4.6152,
+                  "prob": 0.0099
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "basePrompt": "For dinner tonight, I could make",
+          "systemPrompt": "",
+          "reasoning": "",
+          "done": true,
+          "error": null,
+          "stopped": false,
+          "stopRequested": false,
+          "isDemo": true,
+          "history": [
+            {
+              "token": " risotto",
+              "alternatives": [
+                {
+                  "token": " pasta",
+                  "id": 1040,
+                  "logprob": -2.1804,
+                  "prob": 0.113
+                },
+                {
+                  "token": " tacos",
+                  "id": 1041,
+                  "logprob": -2.249,
+                  "prob": 0.1055
+                },
+                {
+                  "token": " soup",
+                  "id": 1042,
+                  "logprob": -2.3455,
+                  "prob": 0.0958
+                },
+                {
+                  "token": " pizza",
+                  "id": 1043,
+                  "logprob": -2.4158,
+                  "prob": 0.0893
+                },
+                {
+                  "token": " curry",
+                  "id": 1044,
+                  "logprob": -2.5035,
+                  "prob": 0.0818
+                },
+                {
+                  "token": " salad",
+                  "id": 1045,
+                  "logprob": -2.5996,
+                  "prob": 0.0743
+                },
+                {
+                  "token": " stir-fry",
+                  "id": 1046,
+                  "logprob": -2.6912,
+                  "prob": 0.0678
+                },
+                {
+                  "token": " risotto",
+                  "id": 1047,
+                  "logprob": -2.8084,
+                  "prob": 0.0603
+                },
+                {
+                  "token": " ramen",
+                  "id": 1048,
+                  "logprob": -2.9225,
+                  "prob": 0.0538
+                },
+                {
+                  "token": " chili",
+                  "id": 1049,
+                  "logprob": -3.0283,
+                  "prob": 0.0484
+                },
+                {
+                  "token": " lasagna",
+                  "id": 1050,
+                  "logprob": -3.1442,
+                  "prob": 0.0431
+                },
+                {
+                  "token": " burgers",
+                  "id": 1051,
+                  "logprob": -3.2493,
+                  "prob": 0.0388
+                },
+                {
+                  "token": " salmon",
+                  "id": 1052,
+                  "logprob": -3.3697,
+                  "prob": 0.0344
+                },
+                {
+                  "token": " gnocchi",
+                  "id": 1053,
+                  "logprob": -3.5032,
+                  "prob": 0.0301
+                },
+                {
+                  "token": " paella",
+                  "id": 1054,
+                  "logprob": -3.6574,
+                  "prob": 0.0258
+                },
+                {
+                  "token": " omelets",
+                  "id": 1055,
+                  "logprob": -3.7898,
+                  "prob": 0.0226
+                }
+              ]
+            },
+            {
+              "token": " with",
+              "alternatives": [
+                {
+                  "token": " with",
+                  "id": 1060,
+                  "logprob": -0.5598,
+                  "prob": 0.5713
+                },
+                {
+                  "token": " or",
+                  "id": 1061,
+                  "logprob": -1.8477,
+                  "prob": 0.1576
+                },
+                {
+                  "token": " and",
+                  "id": 1062,
+                  "logprob": -2.2219,
+                  "prob": 0.1084
+                },
+                {
+                  "token": ",",
+                  "id": 1063,
+                  "logprob": -2.863,
+                  "prob": 0.0571
+                },
+                {
+                  "token": " made",
+                  "id": 1064,
+                  "logprob": -3.4578,
+                  "prob": 0.0315
+                },
+                {
+                  "token": " using",
+                  "id": 1065,
+                  "logprob": -3.8304,
+                  "prob": 0.0217
+                },
+                {
+                  "token": " simmered",
+                  "id": 1066,
+                  "logprob": -4.2831,
+                  "prob": 0.0138
+                },
+                {
+                  "token": " infused",
+                  "id": 1067,
+                  "logprob": -4.6254,
+                  "prob": 0.0098
+                },
+                {
+                  "token": " topped",
+                  "id": 1068,
+                  "logprob": -4.8409,
+                  "prob": 0.0079
+                },
+                {
+                  "token": " tonight.",
+                  "id": 1069,
+                  "logprob": -5.1328,
+                  "prob": 0.0059
+                }
+              ]
+            },
+            {
+              "token": " saffron",
+              "alternatives": [
+                {
+                  "token": " mushrooms",
+                  "id": 1080,
+                  "logprob": -1.0918,
+                  "prob": 0.3356
+                },
+                {
+                  "token": " asparagus",
+                  "id": 1081,
+                  "logprob": -1.8458,
+                  "prob": 0.1579
+                },
+                {
+                  "token": " lemon",
+                  "id": 1082,
+                  "logprob": -2.2201,
+                  "prob": 0.1086
+                },
+                {
+                  "token": " peas",
+                  "id": 1083,
+                  "logprob": -2.4214,
+                  "prob": 0.0888
+                },
+                {
+                  "token": " butternut",
+                  "id": 1084,
+                  "logprob": -2.6037,
+                  "prob": 0.074
+                },
+                {
+                  "token": " shrimp",
+                  "id": 1085,
+                  "logprob": -2.7936,
+                  "prob": 0.0612
+                },
+                {
+                  "token": " saffron",
+                  "id": 1086,
+                  "logprob": -3.0491,
+                  "prob": 0.0474
+                },
+                {
+                  "token": " parmesan",
+                  "id": 1087,
+                  "logprob": -3.2834,
+                  "prob": 0.0375
+                },
+                {
+                  "token": " truffle",
+                  "id": 1088,
+                  "logprob": -3.5899,
+                  "prob": 0.0276
+                },
+                {
+                  "token": " roasted",
+                  "id": 1089,
+                  "logprob": -3.8776,
+                  "prob": 0.0207
+                },
+                {
+                  "token": " fresh",
+                  "id": 1090,
+                  "logprob": -4.1477,
+                  "prob": 0.0158
+                },
+                {
+                  "token": " zucchini",
+                  "id": 1091,
+                  "logprob": -4.6152,
+                  "prob": 0.0099
+                }
+              ]
+            },
+            {
+              "token": " and",
+              "alternatives": [
+                {
+                  "token": " and",
+                  "id": 1100,
+                  "logprob": -0.5579,
+                  "prob": 0.5724
+                },
+                {
+                  "token": ",",
+                  "id": 1101,
+                  "logprob": -1.5274,
+                  "prob": 0.2171
+                },
+                {
+                  "token": " broth",
+                  "id": 1102,
+                  "logprob": -2.6037,
+                  "prob": 0.074
+                },
+                {
+                  "token": " butter",
+                  "id": 1103,
+                  "logprob": -3.1821,
+                  "prob": 0.0415
+                },
+                {
+                  "token": " stock",
+                  "id": 1104,
+                  "logprob": -3.52,
+                  "prob": 0.0296
+                },
+                {
+                  "token": " finished",
+                  "id": 1105,
+                  "logprob": -3.9271,
+                  "prob": 0.0197
+                },
+                {
+                  "token": " topped",
+                  "id": 1106,
+                  "logprob": -4.2831,
+                  "prob": 0.0138
+                },
+                {
+                  "token": " infused",
+                  "id": 1107,
+                  "logprob": -4.6152,
+                  "prob": 0.0099
+                },
+                {
+                  "token": " served",
+                  "id": 1108,
+                  "logprob": -4.9762,
+                  "prob": 0.0069
+                }
+              ]
+            },
+            {
+              "token": " crispy",
+              "alternatives": [
+                {
+                  "token": " parmesan.",
+                  "id": 1120,
+                  "logprob": -1.2448,
+                  "prob": 0.288
+                },
+                {
+                  "token": " white",
+                  "id": 1121,
+                  "logprob": -1.779,
+                  "prob": 0.1688
+                },
+                {
+                  "token": " roasted",
+                  "id": 1122,
+                  "logprob": -1.9733,
+                  "prob": 0.139
+                },
+                {
+                  "token": " fresh",
+                  "id": 1123,
+                  "logprob": -2.2146,
+                  "prob": 0.1092
+                },
+                {
+                  "token": " peas.",
+                  "id": 1124,
+                  "logprob": -2.5084,
+                  "prob": 0.0814
+                },
+                {
+                  "token": " grilled",
+                  "id": 1125,
+                  "logprob": -2.8201,
+                  "prob": 0.0596
+                },
+                {
+                  "token": " seared",
+                  "id": 1126,
+                  "logprob": -3.0857,
+                  "prob": 0.0457
+                },
+                {
+                  "token": " butter.",
+                  "id": 1127,
+                  "logprob": -3.3581,
+                  "prob": 0.0348
+                },
+                {
+                  "token": " herbs.",
+                  "id": 1128,
+                  "logprob": -3.6574,
+                  "prob": 0.0258
+                },
+                {
+                  "token": " crispy",
+                  "id": 1129,
+                  "logprob": -3.868,
+                  "prob": 0.0209
+                },
+                {
+                  "token": " lemon",
+                  "id": 1130,
+                  "logprob": -4.4312,
+                  "prob": 0.0119
+                }
+              ]
+            },
+            {
+              "token": " sage.",
+              "alternatives": [
+                {
+                  "token": " sage.",
+                  "id": 1140,
+                  "logprob": -0.9806,
+                  "prob": 0.3751
+                },
+                {
+                  "token": " prosciutto.",
+                  "id": 1141,
+                  "logprob": -1.5274,
+                  "prob": 0.2171
+                },
+                {
+                  "token": " pancetta.",
+                  "id": 1142,
+                  "logprob": -1.9791,
+                  "prob": 0.1382
+                },
+                {
+                  "token": " shallots.",
+                  "id": 1143,
+                  "logprob": -2.3666,
+                  "prob": 0.0938
+                },
+                {
+                  "token": " mushrooms.",
+                  "id": 1144,
+                  "logprob": -2.7016,
+                  "prob": 0.0671
+                },
+                {
+                  "token": " shrimp.",
+                  "id": 1145,
+                  "logprob": -3.1821,
+                  "prob": 0.0415
+                },
+                {
+                  "token": " zucchini.",
+                  "id": 1146,
+                  "logprob": -3.6613,
+                  "prob": 0.0257
+                },
+                {
+                  "token": " rosemary.",
+                  "id": 1147,
+                  "logprob": -4.1477,
+                  "prob": 0.0158
+                },
+                {
+                  "token": " bacon.",
+                  "id": 1148,
+                  "logprob": -4.519,
+                  "prob": 0.0109
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "code",
+      "label": "Python code",
+      "badge": "Code",
+      "description": "Syntax constrains choices tightly — see how min-p guards against risky tokens while still allowing idioms.",
+      "system_prompt": "Write clean, idiomatic Python.",
+      "prompt": "def fibonacci(n):\n    if n <= 1:\n        return",
+      "suggested_sampling": {
+        "temp": 0.8,
+        "top_k": 0,
+        "top_p": 0.95,
+        "min_p_a": 0.08,
+        "min_p_b": 0.01,
+        "xtc_prob": 0.0,
+        "xtc_thresh": 0.1
+      },
+      "tokens": [
+        {
+          "token": " n",
+          "id": 1200,
+          "logprob": -0.3947,
+          "prob": 0.6739
+        },
+        {
+          "token": " 0",
+          "id": 1201,
+          "logprob": -2.1464,
+          "prob": 0.1169
+        },
+        {
+          "token": " 1",
+          "id": 1202,
+          "logprob": -2.373,
+          "prob": 0.0932
+        },
+        {
+          "token": " max",
+          "id": 1203,
+          "logprob": -3.7381,
+          "prob": 0.0238
+        },
+        {
+          "token": " None",
+          "id": 1204,
+          "logprob": -4.0009,
+          "prob": 0.0183
+        },
+        {
+          "token": " [",
+          "id": 1205,
+          "logprob": -4.3125,
+          "prob": 0.0134
+        },
+        {
+          "token": " (",
+          "id": 1206,
+          "logprob": -4.5952,
+          "prob": 0.0101
+        },
+        {
+          "token": " int",
+          "id": 1207,
+          "logprob": -4.8283,
+          "prob": 0.008
+        },
+        {
+          "token": " abs",
+          "id": 1208,
+          "logprob": -5.0672,
+          "prob": 0.0063
+        },
+        {
+          "token": " n,",
+          "id": 1209,
+          "logprob": -5.2591,
+          "prob": 0.0052
+        },
+        {
+          "token": " False",
+          "id": 1210,
+          "logprob": -5.4262,
+          "prob": 0.0044
+        },
+        {
+          "token": " 0,",
+          "id": 1211,
+          "logprob": -5.6268,
+          "prob": 0.0036
+        },
+        {
+          "token": " 1,",
+          "id": 1212,
+          "logprob": -5.843,
+          "prob": 0.0029
+        },
+        {
+          "token": " ValueError",
+          "id": 1213,
+          "logprob": -6.1193,
+          "prob": 0.0022
+        },
+        {
+          "token": " a",
+          "id": 1214,
+          "logprob": -6.3771,
+          "prob": 0.0017
+        },
+        {
+          "token": " self",
+          "id": 1215,
+          "logprob": -6.7254,
+          "prob": 0.0012
+        }
+      ],
+      "rollouts": [
+        {
+          "id": 1,
+          "basePrompt": "def fibonacci(n):\n    if n <= 1:\n        return",
+          "systemPrompt": "",
+          "reasoning": "",
+          "done": true,
+          "error": null,
+          "stopped": false,
+          "stopRequested": false,
+          "isDemo": true,
+          "history": [
+            {
+              "token": " n",
+              "alternatives": [
+                {
+                  "token": " n",
+                  "id": 1220,
+                  "logprob": -0.3917,
+                  "prob": 0.6759
+                },
+                {
+                  "token": " 0",
+                  "id": 1221,
+                  "logprob": -2.143,
+                  "prob": 0.1173
+                },
+                {
+                  "token": " 1",
+                  "id": 1222,
+                  "logprob": -2.3709,
+                  "prob": 0.0934
+                },
+                {
+                  "token": " max",
+                  "id": 1223,
+                  "logprob": -3.7339,
+                  "prob": 0.0239
+                },
+                {
+                  "token": " None",
+                  "id": 1224,
+                  "logprob": -3.9954,
+                  "prob": 0.0184
+                },
+                {
+                  "token": " [",
+                  "id": 1225,
+                  "logprob": -4.3125,
+                  "prob": 0.0134
+                },
+                {
+                  "token": " (",
+                  "id": 1226,
+                  "logprob": -4.5952,
+                  "prob": 0.0101
+                },
+                {
+                  "token": " int",
+                  "id": 1227,
+                  "logprob": -4.8159,
+                  "prob": 0.0081
+                },
+                {
+                  "token": " abs",
+                  "id": 1228,
+                  "logprob": -5.0515,
+                  "prob": 0.0064
+                },
+                {
+                  "token": " n,",
+                  "id": 1229,
+                  "logprob": -5.2591,
+                  "prob": 0.0052
+                },
+                {
+                  "token": " False",
+                  "id": 1230,
+                  "logprob": -5.4262,
+                  "prob": 0.0044
+                },
+                {
+                  "token": " 0,",
+                  "id": 1231,
+                  "logprob": -5.6268,
+                  "prob": 0.0036
+                },
+                {
+                  "token": " 1,",
+                  "id": 1232,
+                  "logprob": -5.843,
+                  "prob": 0.0029
+                },
+                {
+                  "token": " ValueError",
+                  "id": 1233,
+                  "logprob": -6.1193,
+                  "prob": 0.0022
+                }
+              ]
+            },
+            {
+              "token": "\n    return",
+              "alternatives": [
+                {
+                  "token": "\n    return",
+                  "id": 1240,
+                  "logprob": -0.2886,
+                  "prob": 0.7493
+                },
+                {
+                  "token": "\n    else:\n        return",
+                  "id": 1241,
+                  "logprob": -2.221,
+                  "prob": 0.1085
+                },
+                {
+                  "token": "\n    a",
+                  "id": 1242,
+                  "logprob": -3.1145,
+                  "prob": 0.0444
+                },
+                {
+                  "token": "\n\n    return",
+                  "id": 1243,
+                  "logprob": -3.4546,
+                  "prob": 0.0316
+                },
+                {
+                  "token": "\n    # recursive",
+                  "id": 1244,
+                  "logprob": -3.9271,
+                  "prob": 0.0197
+                },
+                {
+                  "token": "\n    if",
+                  "id": 1245,
+                  "logprob": -4.2831,
+                  "prob": 0.0138
+                },
+                {
+                  "token": "\n    fib",
+                  "id": 1246,
+                  "logprob": -4.7217,
+                  "prob": 0.0089
+                },
+                {
+                  "token": "\n    prev",
+                  "id": 1247,
+                  "logprob": -5.3185,
+                  "prob": 0.0049
+                },
+                {
+                  "token": "\n    result",
+                  "id": 1248,
+                  "logprob": -5.5468,
+                  "prob": 0.0039
+                }
+              ]
+            },
+            {
+              "token": " fibonacci",
+              "alternatives": [
+                {
+                  "token": " fibonacci",
+                  "id": 1260,
+                  "logprob": -0.1429,
+                  "prob": 0.8668
+                },
+                {
+                  "token": " (fibonacci",
+                  "id": 1261,
+                  "logprob": -3.1168,
+                  "prob": 0.0443
+                },
+                {
+                  "token": " memo",
+                  "id": 1262,
+                  "logprob": -3.7465,
+                  "prob": 0.0236
+                },
+                {
+                  "token": " fib",
+                  "id": 1263,
+                  "logprob": -4.1477,
+                  "prob": 0.0158
+                },
+                {
+                  "token": " n",
+                  "id": 1264,
+                  "logprob": -4.4397,
+                  "prob": 0.0118
+                },
+                {
+                  "token": " self",
+                  "id": 1265,
+                  "logprob": -4.7217,
+                  "prob": 0.0089
+                },
+                {
+                  "token": " _fib",
+                  "id": 1266,
+                  "logprob": -4.9762,
+                  "prob": 0.0069
+                },
+                {
+                  "token": " cache",
+                  "id": 1267,
+                  "logprob": -5.5468,
+                  "prob": 0.0039
+                },
+                {
+                  "token": " sum",
+                  "id": 1268,
+                  "logprob": -5.8091,
+                  "prob": 0.003
+                }
+              ]
+            },
+            {
+              "token": "(n - 1)",
+              "alternatives": [
+                {
+                  "token": "(n - 1)",
+                  "id": 1280,
+                  "logprob": -0.3416,
+                  "prob": 0.7106
+                },
+                {
+                  "token": "(n-1)",
+                  "id": 1281,
+                  "logprob": -1.5736,
+                  "prob": 0.2073
+                },
+                {
+                  "token": "(n - 2)",
+                  "id": 1282,
+                  "logprob": -3.52,
+                  "prob": 0.0296
+                },
+                {
+                  "token": "(n-2)",
+                  "id": 1283,
+                  "logprob": -4.1477,
+                  "prob": 0.0158
+                },
+                {
+                  "token": "(n - 1,",
+                  "id": 1284,
+                  "logprob": -4.6152,
+                  "prob": 0.0099
+                },
+                {
+                  "token": "(n)",
+                  "id": 1285,
+                  "logprob": -5.1328,
+                  "prob": 0.0059
+                },
+                {
+                  "token": "(n + 1)",
+                  "id": 1286,
+                  "logprob": -5.5468,
+                  "prob": 0.0039
+                },
+                {
+                  "token": "(m",
+                  "id": 1287,
+                  "logprob": -6.2146,
+                  "prob": 0.002
+                }
+              ]
+            },
+            {
+              "token": " +",
+              "alternatives": [
+                {
+                  "token": " +",
+                  "id": 1300,
+                  "logprob": -0.077,
+                  "prob": 0.9259
+                },
+                {
+                  "token": " -",
+                  "id": 1301,
+                  "logprob": -4.1477,
+                  "prob": 0.0158
+                },
+                {
+                  "token": ",",
+                  "id": 1302,
+                  "logprob": -4.2831,
+                  "prob": 0.0138
+                },
+                {
+                  "token": "*",
+                  "id": 1303,
+                  "logprob": -4.6254,
+                  "prob": 0.0098
+                },
+                {
+                  "token": "\n",
+                  "id": 1304,
+                  "logprob": -4.8409,
+                  "prob": 0.0079
+                },
+                {
+                  "token": " #",
+                  "id": 1305,
+                  "logprob": -5.3185,
+                  "prob": 0.0049
+                },
+                {
+                  "token": " + ",
+                  "id": 1306,
+                  "logprob": -5.5468,
+                  "prob": 0.0039
+                },
+                {
+                  "token": ")",
+                  "id": 1307,
+                  "logprob": -5.8091,
+                  "prob": 0.003
+                }
+              ]
+            },
+            {
+              "token": " fibonacci(n - 2)",
+              "alternatives": [
+                {
+                  "token": " fibonacci(n - 2)",
+                  "id": 1320,
+                  "logprob": -0.1659,
+                  "prob": 0.8471
+                },
+                {
+                  "token": " fibonacci(n-2)",
+                  "id": 1321,
+                  "logprob": -2.6465,
+                  "prob": 0.0709
+                },
+                {
+                  "token": " fib(n - 2)",
+                  "id": 1322,
+                  "logprob": -3.6652,
+                  "prob": 0.0256
+                },
+                {
+                  "token": " fibonacci(n - 1)",
+                  "id": 1323,
+                  "logprob": -4.1477,
+                  "prob": 0.0158
+                },
+                {
+                  "token": " cache[n - 2]",
+                  "id": 1324,
+                  "logprob": -4.6254,
+                  "prob": 0.0098
+                },
+                {
+                  "token": " memo[n - 2]",
+                  "id": 1325,
+                  "logprob": -4.8409,
+                  "prob": 0.0079
+                },
+                {
+                  "token": " self.fib(n - 2)",
+                  "id": 1326,
+                  "logprob": -5.3185,
+                  "prob": 0.0049
+                },
+                {
+                  "token": " 1",
+                  "id": 1327,
+                  "logprob": -5.8091,
+                  "prob": 0.003
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "basePrompt": "def fibonacci(n):\n    if n <= 1:\n        return",
+          "systemPrompt": "",
+          "reasoning": "",
+          "done": true,
+          "error": null,
+          "stopped": false,
+          "stopRequested": false,
+          "isDemo": true,
+          "history": [
+            {
+              "token": " max",
+              "alternatives": [
+                {
+                  "token": " n",
+                  "id": 1340,
+                  "logprob": -0.3917,
+                  "prob": 0.6759
+                },
+                {
+                  "token": " 0",
+                  "id": 1341,
+                  "logprob": -2.143,
+                  "prob": 0.1173
+                },
+                {
+                  "token": " 1",
+                  "id": 1342,
+                  "logprob": -2.3709,
+                  "prob": 0.0934
+                },
+                {
+                  "token": " max",
+                  "id": 1343,
+                  "logprob": -3.7339,
+                  "prob": 0.0239
+                },
+                {
+                  "token": " None",
+                  "id": 1344,
+                  "logprob": -3.9954,
+                  "prob": 0.0184
+                },
+                {
+                  "token": " [",
+                  "id": 1345,
+                  "logprob": -4.3125,
+                  "prob": 0.0134
+                },
+                {
+                  "token": " (",
+                  "id": 1346,
+                  "logprob": -4.5952,
+                  "prob": 0.0101
+                },
+                {
+                  "token": " int",
+                  "id": 1347,
+                  "logprob": -4.8159,
+                  "prob": 0.0081
+                },
+                {
+                  "token": " abs",
+                  "id": 1348,
+                  "logprob": -5.0515,
+                  "prob": 0.0064
+                },
+                {
+                  "token": " n,",
+                  "id": 1349,
+                  "logprob": -5.2591,
+                  "prob": 0.0052
+                },
+                {
+                  "token": " False",
+                  "id": 1350,
+                  "logprob": -5.4262,
+                  "prob": 0.0044
+                },
+                {
+                  "token": " 0,",
+                  "id": 1351,
+                  "logprob": -5.6268,
+                  "prob": 0.0036
+                },
+                {
+                  "token": " 1,",
+                  "id": 1352,
+                  "logprob": -5.843,
+                  "prob": 0.0029
+                },
+                {
+                  "token": " ValueError",
+                  "id": 1353,
+                  "logprob": -6.1193,
+                  "prob": 0.0022
+                }
+              ]
+            },
+            {
+              "token": "(0,",
+              "alternatives": [
+                {
+                  "token": "(0,",
+                  "id": 1360,
+                  "logprob": -0.2896,
+                  "prob": 0.7486
+                },
+                {
+                  "token": "(n,",
+                  "id": 1361,
+                  "logprob": -1.8477,
+                  "prob": 0.1576
+                },
+                {
+                  "token": "(1,",
+                  "id": 1362,
+                  "logprob": -3.3962,
+                  "prob": 0.0335
+                },
+                {
+                  "token": "( 0,",
+                  "id": 1363,
+                  "logprob": -4.0342,
+                  "prob": 0.0177
+                },
+                {
+                  "token": "([0,",
+                  "id": 1364,
+                  "logprob": -4.6254,
+                  "prob": 0.0098
+                },
+                {
+                  "token": "(int",
+                  "id": 1365,
+                  "logprob": -4.8409,
+                  "prob": 0.0079
+                },
+                {
+                  "token": "(a,",
+                  "id": 1366,
+                  "logprob": -5.1328,
+                  "prob": 0.0059
+                },
+                {
+                  "token": "(-n,",
+                  "id": 1367,
+                  "logprob": -5.5468,
+                  "prob": 0.0039
+                }
+              ]
+            },
+            {
+              "token": " n)",
+              "alternatives": [
+                {
+                  "token": " n)",
+                  "id": 1380,
+                  "logprob": -0.1895,
+                  "prob": 0.8274
+                },
+                {
+                  "token": " 1)",
+                  "id": 1381,
+                  "logprob": -2.5408,
+                  "prob": 0.0788
+                },
+                {
+                  "token": " int(n))",
+                  "id": 1382,
+                  "logprob": -3.4578,
+                  "prob": 0.0315
+                },
+                {
+                  "token": " n",
+                  "id": 1383,
+                  "logprob": -4.0342,
+                  "prob": 0.0177
+                },
+                {
+                  "token": " n - 0)",
+                  "id": 1384,
+                  "logprob": -4.4397,
+                  "prob": 0.0118
+                },
+                {
+                  "token": " abs(n))",
+                  "id": 1385,
+                  "logprob": -4.7217,
+                  "prob": 0.0089
+                },
+                {
+                  "token": " n) ",
+                  "id": 1386,
+                  "logprob": -5.3185,
+                  "prob": 0.0049
+                },
+                {
+                  "token": " n),",
+                  "id": 1387,
+                  "logprob": -5.5468,
+                  "prob": 0.0039
+                }
+              ]
+            },
+            {
+              "token": "\n    a,",
+              "alternatives": [
+                {
+                  "token": "\n    return",
+                  "id": 1400,
+                  "logprob": -0.4931,
+                  "prob": 0.6107
+                },
+                {
+                  "token": "\n    a,",
+                  "id": 1401,
+                  "logprob": -1.4422,
+                  "prob": 0.2364
+                },
+                {
+                  "token": "\n    prev,",
+                  "id": 1402,
+                  "logprob": -2.9151,
+                  "prob": 0.0542
+                },
+                {
+                  "token": "\n    dp",
+                  "id": 1403,
+                  "logprob": -3.3382,
+                  "prob": 0.0355
+                },
+                {
+                  "token": "\n    memo",
+                  "id": 1404,
+                  "logprob": -3.9271,
+                  "prob": 0.0197
+                },
+                {
+                  "token": "\n    curr",
+                  "id": 1405,
+                  "logprob": -4.3583,
+                  "prob": 0.0128
+                },
+                {
+                  "token": "\n    seq",
+                  "id": 1406,
+                  "logprob": -4.7217,
+                  "prob": 0.0089
+                },
+                {
+                  "token": "\n    else:",
+                  "id": 1407,
+                  "logprob": -4.9762,
+                  "prob": 0.0069
+                }
+              ]
+            },
+            {
+              "token": " b = 0, 1",
+              "alternatives": [
+                {
+                  "token": " b = 0, 1",
+                  "id": 1420,
+                  "logprob": -0.1895,
+                  "prob": 0.8274
+                },
+                {
+                  "token": " b = 1, 1",
+                  "id": 1421,
+                  "logprob": -2.3687,
+                  "prob": 0.0936
+                },
+                {
+                  "token": " b = (0, 1)",
+                  "id": 1422,
+                  "logprob": -3.5899,
+                  "prob": 0.0276
+                },
+                {
+                  "token": " b = 0, 1;",
+                  "id": 1423,
+                  "logprob": -4.2131,
+                  "prob": 0.0148
+                },
+                {
+                  "token": " prev = 0, 1",
+                  "id": 1424,
+                  "logprob": -4.7217,
+                  "prob": 0.0089
+                },
+                {
+                  "token": " next_val = 0, 1",
+                  "id": 1425,
+                  "logprob": -5.1328,
+                  "prob": 0.0059
+                },
+                {
+                  "token": " c = 0, 1",
+                  "id": 1426,
+                  "logprob": -5.5468,
+                  "prob": 0.0039
+                },
+                {
+                  "token": " curr = 0, 1",
+                  "id": 1427,
+                  "logprob": -5.8091,
+                  "prob": 0.003
+                }
+              ]
+            },
+            {
+              "token": "\n    for _ in range(n):\n        a, b = b, a + b\n    return a",
+              "alternatives": [
+                {
+                  "token": "\n    for _ in range(n):\n        a, b = b, a + b\n    return a",
+                  "id": 1440,
+                  "logprob": -0.3978,
+                  "prob": 0.6718
+                },
+                {
+                  "token": "\n    for _ in range(2, n + 1):\n        a, b = b, a + b\n    return b",
+                  "id": 1441,
+                  "logprob": -1.8445,
+                  "prob": 0.1581
+                },
+                {
+                  "token": "\n    for i in range(n):\n        a, b = b, a + b\n    return a",
+                  "id": 1442,
+                  "logprob": -2.5383,
+                  "prob": 0.079
+                },
+                {
+                  "token": "\n    while n > 0:\n        a, b = b, a + b\n        n -= 1\n    return a",
+                  "id": 1443,
+                  "logprob": -3.1821,
+                  "prob": 0.0415
+                },
+                {
+                  "token": "\n    return b",
+                  "id": 1444,
+                  "logprob": -3.9221,
+                  "prob": 0.0198
+                },
+                {
+                  "token": "\n    return a + b",
+                  "id": 1445,
+                  "logprob": -4.6152,
+                  "prob": 0.0099
+                },
+                {
+                  "token": "\n    return max(a, b)",
+                  "id": 1446,
+                  "logprob": -5.3185,
+                  "prob": 0.0049
+                }
+              ]
             }
           ]
         }

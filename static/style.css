@@ -370,3 +370,216 @@ input, select, textarea {
   border-radius: 4px;
   font-size: 11px;
 }
+
+/* Ensure HTML hidden attribute always wins over flex/grid display rules */
+[hidden] { display: none !important; }
+
+/* Static Demo Mode */
+.demo-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(34, 184, 207, 0.14);
+  border: 1px solid rgba(34, 184, 207, 0.5);
+  color: var(--cyan);
+  letter-spacing: 0.02em;
+}
+
+.demo-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.topbar-link {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.topbar-link:hover {
+  color: var(--text);
+  border-color: var(--border);
+  background: var(--card-2);
+}
+
+.btn-sm {
+  padding: 4px 10px;
+  font-size: 12px;
+}
+
+body.demo-mode:not(.show-connection) #detectBar,
+body.demo-mode:not(.show-connection) #connBar {
+  display: none;
+}
+
+body.demo-mode .backend-only {
+  display: none !important;
+}
+
+/* Scenario / Preset Bar */
+.demo-bar {
+  background: #111723;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+}
+
+.demo-bar-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.demo-bar-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--cyan);
+}
+
+.preset-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.preset-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.12s ease, background-color 0.12s ease;
+}
+
+.preset-btn:hover {
+  border-color: rgba(34, 184, 207, 0.55);
+  background: var(--card-2);
+}
+
+.preset-btn.active {
+  border-color: var(--cyan);
+  background: rgba(34, 184, 207, 0.14);
+  color: #e6fbff;
+}
+
+.preset-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--card-2);
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+
+.preset-btn.active .preset-badge {
+  border-color: rgba(34, 184, 207, 0.45);
+  color: var(--cyan);
+}
+
+.preset-desc {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+/* Rollout step inspection context bar */
+.inspect-context-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  border-radius: 9px;
+  background: #111827;
+  border: 1px solid rgba(34, 184, 207, 0.35);
+}
+
+.inspect-context-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.inspect-context-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--cyan);
+}
+
+.inspect-context-sub {
+  font-size: 12px;
+  color: var(--muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.step-nav-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Highlight active step in rollout and chosen token in A/B panels */
+.gen-tok.active-step {
+  background-color: rgba(34, 184, 207, 0.32);
+  box-shadow: 0 0 0 2px var(--cyan);
+  color: #f0fdff;
+}
+
+.gen-tok.cut-by-a.active-step {
+  background-color: rgba(47, 191, 113, 0.42);
+  box-shadow: 0 0 0 2px var(--cyan);
+}
+
+.token-row.chosen-step-token {
+  border-color: var(--accent);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.chosen-pip {
+  display: inline-block;
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--accent);
+  background: rgba(92, 124, 250, 0.16);
+  border: 1px solid rgba(92, 124, 250, 0.45);
+  border-radius: 4px;
+  padding: 0 4px;
+  margin-left: 5px;
+  vertical-align: middle;
+}
+
+.tt-reason {
+  color: var(--green);
+  font-weight: 600;
+}
+
+.tt-hint {
+  margin-top: 4px;
+  font-size: 10px;
+  color: var(--cyan);
+}
+
