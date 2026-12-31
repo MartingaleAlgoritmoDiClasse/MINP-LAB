@@ -1,0 +1,3310 @@
+===== ALBERATURA PROGETTO =====
+.gitignore
+LICENSE
+README.md
+app.py
+.github/
+  workflows/
+    ci.yml
+providers/
+  __init__.py
+  base.py
+  llama_cpp.py
+  ollama.py
+  openai_compat.py
+static/
+  app.js
+  demo_data.json
+  index.html
+  style.css
+tests/
+  test_evaluate_distribution.mjs
+  test_providers.py
+
+===== .gitignore =====
+__pycache__/
+*.py[cod]
+.pytest_cache/
+tests/__pycache__/
+
+.ipynb_checkpoints/
+static/.ipynb_checkpoints/
+
+
+===== LICENSE =====
+MIT License
+
+Copyright (c) 2026 MinP-Lab contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+===== README.md =====
+# MinP-Lab
+
+A lightweight, **zero-dependency** local web UI to inspect LLM next-token probabilities and compare `min-p`, `temperature`, `top_k`, `top_p`, and `xtc` thresholds side by side.
+
+> **Scope:** MinP-Lab is a single-user, **local-first**, proxy-friendly research tool. It is not designed to be exposed directly to the public Internet or used as a multi-tenant server.
+
+## Features
+
+- **Zero dependencies:** Python standard library backend (`app.py`) + vanilla HTML/CSS/JS frontend (`static/`). No build step required.
+- **Multi-backend architecture:** Pluggable provider adapters under `providers/`:
+  - **llama.cpp (`llama-server`):** Native `/completion` support with `samplers`, `repeat_penalty`, `xtc`, and full `top_n` probabilities.
+  - **Ollama:** Native `/api/generate` support with `raw: true`, automatic `top_logprobs` clamp (`20`), and thinking/reasoning output.
+  - **OpenAI-compat (Beta):** Adapter for OpenAI-compatible servers (`providers/openai_compat.py`), with `top_logprobs` capped at `20` and strict-API-safe parameter filtering.
+- **Real-time A/B min-p comparison:** Fetches the token distribution once per step and recomputes sliders, **Entropy ($H$)**, and **Perplexity ($2^H$)** instantaneously in the browser.
+- **Post-generation inspection & fork:** Multiple rollouts with per-token hover tooltips, `cut by A` highlighting, `% cut by A`, `avg logp`, and click-to-fork.
+- **Proxy-friendly by design:** Relative API paths (`api/...`) and JSON polling instead of SSE, so it works out of the box behind buffering reverse proxies (e.g. Jupyter / Google Cloud Workbench).
+- **Cooperative stop & server limits:** Server-side stream cancellation (`/api/stop`), job TTL cleanup, concurrent job cap, and input clamping exposed via `GET /api/config`.
+
+## Quick Start
+
+Requires **Python 3.9+**.
+
+```bash
+python3 app.py
+```
+
+Open `http://127.0.0.1:8091` in your browser.
+
+## Configuration (Environment Variables)
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `HOST` | `127.0.0.1` | Bind address for the HTTP server |
+| `PORT` | `8091` | Listening port |
+| `LLAMA_CPP_URL` | `http://127.0.0.1:8089` | Default `llama-server` URL for auto-detection |
+| `OLLAMA_URL` | `http://127.0.0.1:11434` | Default Ollama URL for auto-detection |
+| `OPENAI_COMPAT_URL` | `http://127.0.0.1:8089/v1` | Default URL for the OpenAI-compatible provider (Beta) |
+| `MAX_TOP_N` | `100` | Server-side clamp for `top_n` |
+| `MAX_MAX_TOKENS` | `512` | Server-side clamp for `max_tokens` |
+| `MAX_CONCURRENT_JOBS` | `2` | Maximum simultaneous active generation jobs |
+| `MAX_STORED_JOBS` | `20` | Maximum completed jobs kept in memory |
+| `JOB_TTL_SECONDS` | `1800` | Time-to-live for completed jobs |
+| `CHECK_ORIGIN` | `0` | Set to `1` to enforce same-origin / allowlist checks on `POST` requests |
+| `ALLOWED_ORIGINS` | `""` | Comma-separated list of allowed `Origin` URLs for `POST` requests |
+
+## Project Structure
+
+```text
+.
+├── app.py                              # Local HTTP server & job manager (stdlib only)
+├── providers/
+│   ├── __init__.py                     # Provider registry & factory
+│   ├── base.py                         # Abstract BaseProvider & shared helpers
+│   ├── llama_cpp.py                    # llama.cpp (llama-server) adapter
+│   ├── ollama.py                       # Ollama adapter
+│   └── openai_compat.py                # OpenAI-compatible adapter (Beta)
+├── static/
+│   ├── index.html                      # Single-page UI & glossary
+│   ├── style.css                       # Styling
+│   ├── app.js                          # Distribution math, A/B panels & polling
+│   └── demo_data.json                  # Sample distribution & rollouts for offline demo
+├── tests/
+│   ├── test_providers.py               # Python unit & smoke tests
+│   └── test_evaluate_distribution.mjs  # JS tests for evaluateDistribution()
+├── .github/workflows/ci.yml            # CI (Python 3.9+ & Node 22)
+├── LICENSE
+└── README.md
+```
+
+## Backend Notes
+
+- **Prompt formatting:** `_format_prompt()` prepends `system_prompt` directly without injecting chat turn markers (`### System:` / `### Assistant:`), so raw completion/generate endpoints continue the prompt instead of treating it as a closed turn.
+- **Sampler order (`llama_cpp.py`):** `generate_stream()` sends `samplers: ["penalties", "temperature", "top_k", "top_p", "min_p"]` (appending `"xtc"` when `xtc_probability > 0`), applying repetition penalties before truncation filters.
+- **OpenAI-compat (Beta):** `providers/openai_compat.py` caps `top_logprobs` at `20` and omits unsupported parameters (`min_p`, `top_k`, `repeat_penalty`, `xtc`) to prevent HTTP 400 errors on strict APIs.
+- **Capabilities:** `GET /api/config` exposes server limits and per-provider `capabilities()` so the UI adjusts hints and constraints dynamically.
+
+## Development & Tests
+
+Run the Python test suite:
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+Check syntax and run the JavaScript tests (Node 22+):
+
+```bash
+node --check static/app.js
+node --test tests/test_evaluate_distribution.mjs
+```
+
+## Security Model
+
+- Binds to `127.0.0.1` by default.
+- The frontend avoids `innerHTML` and renders model output exclusively via `createElement` and `textContent`.
+- Arbitrary `base_url` values are accepted by design so you can point MinP-Lab at local ports, SSH tunnels, or trusted relays. Avoid exposing this server directly to untrusted networks or setting `HOST=0.0.0.0` without a protective proxy/authentication layer.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
+
+
+===== app.py =====
+"""MinP-Lab local HTTP server."""
+
+import json
+import os
+import threading
+import time
+import uuid
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from typing import Any, Dict, Optional
+from urllib.parse import parse_qs, urlparse
+
+from providers import get_provider
+
+STATIC_DIR = os.path.join(os.path.dirname(__file__), "static")
+JOBS: Dict[str, Dict[str, Any]] = {}
+JOBS_LOCK = threading.Lock()
+
+HOST = os.environ.get("HOST", "127.0.0.1")
+MAX_TOP_N = int(os.environ.get("MAX_TOP_N", "100"))
+MAX_MAX_TOKENS = int(os.environ.get("MAX_MAX_TOKENS", "512"))
+MAX_CONCURRENT_JOBS = int(os.environ.get("MAX_CONCURRENT_JOBS", "2"))
+MAX_STORED_JOBS = int(os.environ.get("MAX_STORED_JOBS", "20"))
+JOB_TTL_SECONDS = int(os.environ.get("JOB_TTL_SECONDS", "1800"))
+CHECK_ORIGIN = os.environ.get("CHECK_ORIGIN", "0") == "1"
+ALLOWED_ORIGINS = {
+    o.strip().rstrip("/")
+    for o in os.environ.get("ALLOWED_ORIGINS", "").split(",")
+    if o.strip()
+}
+
+DEFAULT_TARGETS = {
+    "llama_cpp": os.environ.get("LLAMA_CPP_URL", "http://127.0.0.1:8089"),
+    "ollama": os.environ.get("OLLAMA_URL", "http://127.0.0.1:11434"),
+    "openai_compat": os.environ.get("OPENAI_COMPAT_URL", "http://127.0.0.1:8089/v1"),
+}
+
+
+def _count_active_jobs_locked() -> int:
+    return sum(1 for j in JOBS.values() if not j.get("done"))
+
+
+def _clamp_int(value: Any, default: int, min_value: int, max_value: int) -> int:
+    try:
+        parsed = int(value)
+    except (TypeError, ValueError):
+        return default
+    return max(min_value, min(parsed, max_value))
+
+
+def _cleanup_jobs_locked() -> None:
+    now = time.time()
+    for job_id, job in list(JOBS.items()):
+        if job.get("done") and now - float(job.get("updated_at", now)) > JOB_TTL_SECONDS:
+            JOBS.pop(job_id, None)
+
+    completed = [
+        (job_id, float(job.get("updated_at", 0)))
+        for job_id, job in JOBS.items()
+        if job.get("done")
+    ]
+    if len(completed) <= MAX_STORED_JOBS:
+        return
+
+    completed.sort(key=lambda item: item[1], reverse=True)
+    for job_id, _ in completed[MAX_STORED_JOBS:]:
+        JOBS.pop(job_id, None)
+
+
+def _public_job_view(job: Dict[str, Any]) -> Dict[str, Any]:
+    return {
+        "reasoning": job.get("reasoning", ""),
+        "content": job.get("content", ""),
+        "history": job.get("history", []),
+        "done": bool(job.get("done")),
+        "error": job.get("error"),
+        "stop_requested": bool(job.get("stop_requested")),
+        "stopped": bool(job.get("stopped")),
+    }
+
+
+class AppHandler(SimpleHTTPRequestHandler):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, directory=STATIC_DIR, **kwargs)
+
+    def _send_json(self, code: int, payload: Dict[str, Any]) -> None:
+        raw = json.dumps(payload).encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(raw)))
+        self.end_headers()
+        self.wfile.write(raw)
+
+    def _read_json(self) -> Dict[str, Any]:
+        length = int(self.headers.get("Content-Length", "0"))
+        return json.loads(self.rfile.read(length).decode("utf-8")) if length else {}
+
+    def _read_json_or_400(self) -> Optional[Dict[str, Any]]:
+        try:
+            return self._read_json()
+        except (ValueError, json.JSONDecodeError):
+            self._send_json(400, {"error": "invalid JSON body"})
+            return None
+
+    def _check_origin_or_403(self) -> bool:
+        if not CHECK_ORIGIN and not ALLOWED_ORIGINS:
+            return True
+        origin = (self.headers.get("Origin") or "").rstrip("/")
+        if not origin:
+            return True
+        if ALLOWED_ORIGINS and origin in ALLOWED_ORIGINS:
+            return True
+        host = (self.headers.get("Host") or "").strip()
+        origin_host = urlparse(origin).netloc
+        if host and origin_host == host:
+            return True
+        self._send_json(403, {"error": "forbidden origin"})
+        return False
+
+    def _extract_token(self) -> str:
+        auth = self.headers.get("Authorization", "")
+        return auth[7:].strip() if auth.lower().startswith("bearer ") else ""
+
+    def _make_provider(self, name: str, base_url: str, api_key: str = ""):
+        return get_provider(name, base_url, api_key or self._extract_token())
+
+    def do_GET(self):
+        parsed = urlparse(self.path)
+        qs = parse_qs(parsed.query)
+
+        if parsed.path == "/api/detect":
+            results = {}
+            api_key = self._extract_token()
+            for name, url in DEFAULT_TARGETS.items():
+                try:
+                    models = get_provider(name, url, api_key).list_models(timeout=2)
+                    results[name] = {"online": True, "url": url, "models": models, "error": None}
+                except Exception as e:
+                    results[name] = {"online": False, "url": url, "models": [], "error": str(e)}
+            return self._send_json(200, {"providers": results})
+
+        if parsed.path == "/api/models":
+            provider_name = qs.get("provider", ["llama_cpp"])[0]
+            default_url = DEFAULT_TARGETS.get(provider_name, DEFAULT_TARGETS["llama_cpp"])
+            base_url = qs.get("base_url", [default_url])[0]
+            try:
+                provider = self._make_provider(provider_name, base_url)
+                models = provider.list_models()
+                return self._send_json(200, {"provider": provider_name, "models": models})
+            except Exception as e:
+                return self._send_json(502, {"error": str(e)})
+
+        if parsed.path == "/api/config":
+            providers_cfg = {}
+            for name, url in DEFAULT_TARGETS.items():
+                try:
+                    provider = get_provider(name, url, self._extract_token())
+                    providers_cfg[name] = {
+                        "default_url": url,
+                        **provider.capabilities(),
+                    }
+                except Exception as e:
+                    providers_cfg[name] = {
+                        "default_url": url,
+                        "error": str(e),
+                    }
+            return self._send_json(200, {
+                "limits": {
+                    "max_top_n": MAX_TOP_N,
+                    "max_max_tokens": MAX_MAX_TOKENS,
+                    "max_concurrent_jobs": MAX_CONCURRENT_JOBS,
+                    "max_stored_jobs": MAX_STORED_JOBS,
+                    "job_ttl_seconds": JOB_TTL_SECONDS,
+                },
+                "providers": providers_cfg,
+            })
+
+        if parsed.path == "/api/status":
+            job_id = qs.get("job_id", [""])[0]
+            with JOBS_LOCK:
+                _cleanup_jobs_locked()
+                job = JOBS.get(job_id)
+                view = _public_job_view(job) if job else None
+            if not view:
+                return self._send_json(404, {"error": "job not found"})
+            return self._send_json(200, view)
+
+        return super().do_GET()
+
+    def do_POST(self):
+        if not self._check_origin_or_403():
+            return
+        parsed = urlparse(self.path)
+
+        if parsed.path == "/api/next_token":
+            body = self._read_json_or_400()
+            if body is None:
+                return
+            try:
+                top_n = _clamp_int(body.get("top_n", 100), 100, 1, MAX_TOP_N)
+                provider_name = body.get("provider", "llama_cpp")
+                default_url = DEFAULT_TARGETS.get(provider_name, DEFAULT_TARGETS["llama_cpp"])
+                provider = self._make_provider(
+                    provider_name,
+                    body.get("base_url", default_url),
+                    body.get("api_key", ""),
+                )
+                tokens = provider.next_token_probs(
+                    model=body.get("model", ""),
+                    prompt=body.get("prompt", ""),
+                    top_n=top_n,
+                    system_prompt=body.get("system_prompt", ""),
+                )
+                return self._send_json(200, {"prompt": body.get("prompt", ""), "tokens": tokens})
+            except Exception as e:
+                return self._send_json(502, {"error": str(e)})
+
+        if parsed.path == "/api/stop":
+            body = self._read_json_or_400()
+            if body is None:
+                return
+            job_id = body.get("job_id", "")
+            with JOBS_LOCK:
+                _cleanup_jobs_locked()
+                job = JOBS.get(job_id)
+                if not job:
+                    return self._send_json(404, {"error": "job not found"})
+                job["stop_event"].set()
+                stop_handler = job.get("stop_handler")
+                if stop_handler:
+                    try:
+                        stop_handler()
+                    except Exception:
+                        pass
+                job["stop_requested"] = True
+                job["updated_at"] = time.time()
+            return self._send_json(200, {"job_id": job_id, "stopping": True})
+
+        if parsed.path == "/api/generate":
+            body = self._read_json_or_400()
+            if body is None:
+                return
+            max_tokens = _clamp_int(body.get("max_tokens", 128), 128, 1, MAX_MAX_TOKENS)
+            top_n = _clamp_int(body.get("top_n", 20), 20, 1, MAX_TOP_N)
+            job_id = str(uuid.uuid4())
+            stop_event = threading.Event()
+            api_key = body.get("api_key") or self._extract_token()
+
+            with JOBS_LOCK:
+                _cleanup_jobs_locked()
+                if _count_active_jobs_locked() >= MAX_CONCURRENT_JOBS:
+                    return self._send_json(429, {"error": f"Too many active jobs (max {MAX_CONCURRENT_JOBS})"})
+                JOBS[job_id] = {
+                    "reasoning": "",
+                    "content": "",
+                    "history": [],
+                    "done": False,
+                    "error": None,
+                    "stop_requested": False,
+                    "stopped": False,
+                    "stop_event": stop_event,
+                    "stop_handler": None,
+                    "updated_at": time.time(),
+                }
+
+            def register_cancel(cancel: Any) -> None:
+                with JOBS_LOCK:
+                    if job_id in JOBS:
+                        JOBS[job_id]["stop_handler"] = cancel
+
+            def on_update(delta: Dict[str, Any]) -> None:
+                with JOBS_LOCK:
+                    job = JOBS.get(job_id)
+                    if not job:
+                        return
+                    job["content"] += delta.get("content", "")
+                    job["reasoning"] += delta.get("reasoning", "")
+                    if delta.get("content") or delta.get("alternatives"):
+                        job["history"].append({
+                            "token": delta.get("content", ""),
+                            "alternatives": delta.get("alternatives", []),
+                        })
+                    job["updated_at"] = time.time()
+
+            def worker() -> None:
+                try:
+                    provider_name = body.get("provider", "llama_cpp")
+                    default_url = DEFAULT_TARGETS.get(provider_name, DEFAULT_TARGETS["llama_cpp"])
+                    provider = get_provider(
+                        provider_name,
+                        body.get("base_url", default_url),
+                        api_key,
+                    )
+                    provider.generate_stream(
+                        model=body.get("model", ""),
+                        prompt=body.get("prompt", ""),
+                        max_tokens=max_tokens,
+                        sampling=body.get("sampling", {}),
+                        on_update=on_update,
+                        top_n=top_n,
+                        system_prompt=body.get("system_prompt", ""),
+                        should_stop=stop_event.is_set,
+                        register_cancel=register_cancel,
+                    )
+                except Exception as e:
+                    if not stop_event.is_set():
+                        with JOBS_LOCK:
+                            job = JOBS.get(job_id)
+                            if job:
+                                job["error"] = str(e)
+                                job["updated_at"] = time.time()
+                finally:
+                    with JOBS_LOCK:
+                        job = JOBS.get(job_id)
+                        if job:
+                            job["done"] = True
+                            job["stopped"] = stop_event.is_set()
+                            job["stop_handler"] = None
+                            job["updated_at"] = time.time()
+                            _cleanup_jobs_locked()
+
+            threading.Thread(target=worker, daemon=True).start()
+            return self._send_json(200, {"job_id": job_id})
+
+        return self._send_json(404, {"error": "endpoint not found"})
+
+
+if __name__ == "__main__":
+    port = int(os.environ.get("PORT", "8091"))
+    server = ThreadingHTTPServer((HOST, port), AppHandler)
+    print(f"MinP-Lab running at http://{HOST}:{port}")
+    server.serve_forever()
+
+
+===== .github\workflows\ci.yml =====
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  python-tests:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.9", "3.11", "3.13"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Compile Python files
+        run: python -m py_compile app.py providers/*.py tests/*.py
+
+      - name: Run Python smoke tests
+        run: python -m unittest discover -s tests -v
+
+  js-tests:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Check JS syntax
+        run: node --check static/app.js
+
+      - name: Run JS unit tests
+        run: node --test tests/test_evaluate_distribution.mjs
+
+
+===== providers\__init__.py =====
+"""Provider registry.
+
+This module maps the provider identifier used by the frontend/API to the
+concrete adapter class implementing the shared ``BaseProvider`` interface.
+"""
+
+from .base import BaseProvider
+from .llama_cpp import LlamaCppProvider
+from .ollama import OllamaProvider
+from .openai_compat import OpenAICompatProvider
+
+REGISTRY = {
+    "llama_cpp": LlamaCppProvider,
+    "ollama": OllamaProvider,
+    "openai_compat": OpenAICompatProvider,
+}
+
+
+def get_provider(name: str, base_url: str, api_key: str = "") -> BaseProvider:
+    """Instantiate the provider adapter matching the requested backend name."""
+    cls = REGISTRY.get(name)
+    if not cls:
+        raise ValueError(f"Unsupported provider: {name}")
+    return cls(base_url=base_url, api_key=api_key or None)
+
+
+===== providers\base.py =====
+"""Abstract provider contracts used by MinP-Lab.
+
+Providers expose a common surface to the rest of the app while hiding backend
+specific HTTP details (llama.cpp vs Ollama and capability differences such as
+XTC or max top-logprobs).
+"""
+
+import json
+import urllib.request
+from abc import ABC, abstractmethod
+from typing import Any, Callable, Dict, List, Optional
+
+
+class BaseProvider(ABC):
+    """Common interface implemented by every supported backend provider."""
+
+    def __init__(self, base_url: str, api_key: Optional[str] = None):
+        self.base_url = base_url.rstrip("/")
+        self.api_key = api_key
+
+    def _headers(self) -> Dict[str, str]:
+        headers = {"Content-Type": "application/json"}
+        if self.api_key:
+            headers["Authorization"] = f"Bearer {self.api_key}"
+        return headers
+
+    def _get_json(self, path: str, timeout: int = 30) -> Dict[str, Any]:
+        req = urllib.request.Request(
+            f"{self.base_url}{path}",
+            headers=self._headers(),
+            method="GET",
+        )
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+
+    def _post_json(self, path: str, payload: Dict[str, Any], timeout: int = 180) -> Dict[str, Any]:
+        req = urllib.request.Request(
+            f"{self.base_url}{path}",
+            data=json.dumps(payload).encode("utf-8"),
+            headers=self._headers(),
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+
+    def _format_prompt(self, prompt: str, system_prompt: str = "") -> str:
+        """Prepend an optional system prompt without chat turn markers.
+
+        MinP-Lab uses raw completion/generate endpoints for next-token
+        inspection and continuation. Adding turn delimiters like
+        ``### Assistant:`` causes the model to treat the prompt as a completed
+        user message instead of continuing it.
+        """
+        user_prompt = prompt or ""
+        system_prompt = (system_prompt or "").strip()
+        if not system_prompt:
+            return user_prompt
+        return f"{system_prompt}\n\n{user_prompt}"
+
+    def capabilities(self) -> Dict[str, Any]:
+        """Describe backend capabilities relevant to the frontend."""
+        return {
+            "supports_native_chat": False,
+            "chat_fallback_to_raw": True,
+            "supports_native_xtc": False,
+            "max_top_logprobs": None,
+        }
+
+    @abstractmethod
+    def list_models(self, timeout: int = 30) -> List[Dict[str, Any]]:
+        """Returns [{'id': str, 'loaded': bool}, ...]."""
+
+    @abstractmethod
+    def next_token_probs(
+        self, model: str, prompt: str, top_n: int = 100, system_prompt: str = ""
+    ) -> List[Dict[str, Any]]:
+        """Returns [{'token': str, 'id': int|None, 'logprob': float, 'prob': float}, ...]."""
+
+    @abstractmethod
+    def generate_stream(
+        self,
+        model: str,
+        prompt: str,
+        max_tokens: int,
+        sampling: Dict[str, Any],
+        on_update: Callable[[Dict[str, Any]], None],
+        top_n: int = 20,
+        system_prompt: str = "",
+        should_stop: Optional[Callable[[], bool]] = None,
+        register_cancel: Optional[Callable[[Callable[[], None]], None]] = None,
+    ) -> None:
+        """Calls on_update(delta_dict) as token/logprob/reasoning updates arrive."""
+
+
+===== providers\llama_cpp.py =====
+"""Adapter for llama.cpp's llama-server HTTP API."""
+
+import json
+import math
+import urllib.request
+from typing import Any, Callable, Dict, List, Optional
+
+from .base import BaseProvider
+
+
+def _normalize_token(t: Dict[str, Any]) -> Dict[str, Any]:
+    logprob = t.get("logprob")
+    prob = t.get("prob")
+    if prob is None and logprob is not None:
+        prob = math.exp(logprob)
+    if logprob is None and prob is not None and prob > 0:
+        logprob = math.log(prob)
+    return {
+        "token": t.get("token", t.get("tok_str", "")),
+        "id": t.get("id"),
+        "logprob": logprob if logprob is not None else -99.0,
+        "prob": prob if prob is not None else 0.0,
+    }
+
+
+class LlamaCppProvider(BaseProvider):
+    def capabilities(self) -> Dict[str, Any]:
+        caps = super().capabilities()
+        caps.update({
+            "supports_native_chat": False,
+            "chat_fallback_to_raw": True,
+            "supports_native_xtc": True,
+            "max_top_logprobs": None,
+        })
+        return caps
+
+    def list_models(self, timeout: int = 30) -> List[Dict[str, Any]]:
+        data = self._get_json("/v1/models", timeout=timeout)
+        return [{"id": item.get("id", ""), "loaded": True} for item in data.get("data", [])]
+
+    def next_token_probs(
+        self, model: str, prompt: str, top_n: int = 100, system_prompt: str = ""
+    ) -> List[Dict[str, Any]]:
+        payload = {
+            "model": model,
+            "prompt": self._format_prompt(prompt, system_prompt),
+            "n_predict": 1,
+            "temperature": 1.0,
+            "top_k": 0,
+            "top_p": 1.0,
+            "min_p": 0.0,
+            "n_probs": top_n,
+            "samplers": ["temperature", "top_p", "min_p"],
+            "stream": False,
+        }
+        data = self._post_json("/completion", payload)
+        probs_block = data.get("completion_probabilities", [])
+        if not probs_block:
+            return []
+
+        raw_tokens = probs_block[0].get("top_logprobs") or probs_block[0].get("probs", [])
+        normalized = [_normalize_token(t) for t in raw_tokens]
+        normalized.sort(key=lambda x: x["prob"], reverse=True)
+        return normalized
+
+    def generate_stream(
+        self,
+        model: str,
+        prompt: str,
+        max_tokens: int,
+        sampling: Dict[str, Any],
+        on_update: Callable[[Dict[str, Any]], None],
+        top_n: int = 20,
+        system_prompt: str = "",
+        should_stop: Optional[Callable[[], bool]] = None,
+        register_cancel: Optional[Callable[[Callable[[], None]], None]] = None,
+    ) -> None:
+        samplers = ["penalties", "temperature", "top_k", "top_p", "min_p"]
+        xtc_prob = float(sampling.get("xtc_probability", 0.0))
+        if xtc_prob > 0:
+            samplers.append("xtc")
+
+        payload = {
+            "model": model,
+            "prompt": self._format_prompt(prompt, system_prompt),
+            "n_predict": max_tokens,
+            "temperature": float(sampling.get("temperature", 1.0)),
+            "top_k": int(sampling.get("top_k", 0)),
+            "top_p": float(sampling.get("top_p", 1.0)),
+            "min_p": float(sampling.get("min_p", 0.05)),
+            "repeat_penalty": float(sampling.get("repeat_penalty", 1.0)),
+            "repeat_last_n": int(sampling.get("repeat_last_n", 64)),
+            "xtc_probability": xtc_prob,
+            "xtc_threshold": float(sampling.get("xtc_threshold", 0.1)),
+            "samplers": samplers,
+            "n_probs": top_n,
+            "stream": True,
+        }
+        if sampling.get("seed") is not None:
+            payload["seed"] = int(sampling["seed"])
+
+        req = urllib.request.Request(
+            f"{self.base_url}/completion",
+            data=json.dumps(payload).encode("utf-8"),
+            headers=self._headers(),
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=600) as resp:
+            if register_cancel:
+                register_cancel(resp.close)
+            for raw_line in resp:
+                if should_stop and should_stop():
+                    resp.close()
+                    break
+                line = raw_line.decode("utf-8").strip()
+                if not line.startswith("data:"):
+                    continue
+                body = line[5:].strip()
+                if body == "[DONE]":
+                    break
+                chunk = json.loads(body)
+                probs_block = chunk.get("completion_probabilities", [])
+                alts = []
+                if probs_block:
+                    raw = probs_block[0].get("top_logprobs") or probs_block[0].get("probs", [])
+                    alts = [_normalize_token(t) for t in raw]
+                on_update({
+                    "content": chunk.get("content", ""),
+                    "reasoning": chunk.get("reasoning_content", ""),
+                    "alternatives": alts,
+                })
+
+
+===== providers\ollama.py =====
+"""Adapter for Ollama's HTTP API."""
+
+import json
+import math
+import urllib.request
+from typing import Any, Callable, Dict, List, Optional
+
+from .base import BaseProvider
+
+
+class OllamaProvider(BaseProvider):
+    def capabilities(self) -> Dict[str, Any]:
+        caps = super().capabilities()
+        caps.update({
+            "supports_native_chat": False,
+            "chat_fallback_to_raw": True,
+            "supports_native_xtc": False,
+            "max_top_logprobs": 20,
+        })
+        return caps
+
+    def list_models(self, timeout: int = 30) -> List[Dict[str, Any]]:
+        data = self._get_json("/api/tags", timeout=timeout)
+        return [{"id": m.get("name", ""), "loaded": True} for m in data.get("models", [])]
+
+    def next_token_probs(
+        self, model: str, prompt: str, top_n: int = 100, system_prompt: str = ""
+    ) -> List[Dict[str, Any]]:
+        payload = {
+            "model": model,
+            "prompt": self._format_prompt(prompt, system_prompt),
+            "raw": True,
+            "stream": False,
+            "logprobs": True,
+            "top_logprobs": min(top_n, 20),
+            "options": {
+                "num_predict": 1,
+                "temperature": 1.0,
+                "top_k": 0,
+                "top_p": 1.0,
+                "min_p": 0.0,
+            },
+        }
+        data = self._post_json("/api/generate", payload)
+        logprobs = data.get("logprobs", [])
+        if not logprobs:
+            return []
+        normalized = [
+            {
+                "token": t.get("token", ""),
+                "id": None,
+                "logprob": (lp := t.get("logprob", -99.0)),
+                "prob": math.exp(lp),
+            }
+            for t in logprobs[0].get("top_logprobs", [])
+        ]
+        normalized.sort(key=lambda x: x["prob"], reverse=True)
+        return normalized
+
+    def generate_stream(
+        self,
+        model: str,
+        prompt: str,
+        max_tokens: int,
+        sampling: Dict[str, Any],
+        on_update: Callable[[Dict[str, Any]], None],
+        top_n: int = 20,
+        system_prompt: str = "",
+        should_stop: Optional[Callable[[], bool]] = None,
+        register_cancel: Optional[Callable[[Callable[[], None]], None]] = None,
+    ) -> None:
+        options: Dict[str, Any] = {
+            "num_predict": max_tokens,
+            "temperature": float(sampling.get("temperature", 1.0)),
+            "top_k": int(sampling.get("top_k", 0)),
+            "top_p": float(sampling.get("top_p", 1.0)),
+            "min_p": float(sampling.get("min_p", 0.05)),
+            "repeat_penalty": float(sampling.get("repeat_penalty", 1.0)),
+            "repeat_last_n": int(sampling.get("repeat_last_n", 64)),
+        }
+        if sampling.get("seed") is not None:
+            options["seed"] = int(sampling["seed"])
+
+        payload = {
+            "model": model,
+            "prompt": self._format_prompt(prompt, system_prompt),
+            "raw": True,
+            "stream": True,
+            "logprobs": True,
+            "top_logprobs": min(top_n, 20),
+            "options": options,
+        }
+        req = urllib.request.Request(
+            f"{self.base_url}/api/generate",
+            data=json.dumps(payload).encode("utf-8"),
+            headers=self._headers(),
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=600) as resp:
+            if register_cancel:
+                register_cancel(resp.close)
+            for raw_line in resp:
+                if should_stop and should_stop():
+                    resp.close()
+                    break
+                line = raw_line.decode("utf-8").strip()
+                if not line:
+                    continue
+                chunk = json.loads(line)
+                lp_list = chunk.get("logprobs", [])
+                alts = [
+                    {
+                        "token": t.get("token", ""),
+                        "prob": math.exp(lp := t.get("logprob", -99.0)),
+                        "logprob": lp,
+                    }
+                    for t in (lp_list[0].get("top_logprobs", []) if lp_list else [])
+                ]
+                on_update({
+                    "content": chunk.get("response", ""),
+                    "reasoning": chunk.get("thinking", ""),
+                    "alternatives": alts,
+                })
+
+
+===== providers\openai_compat.py =====
+"""Adapter for OpenAI-compatible HTTP APIs (BETA).
+
+Status: BETA
+------------
+Intended for OpenAI-compatible ``/v1`` endpoints (e.g. llama-server ``/v1``,
+Ollama ``/v1``, vLLM, LM Studio, OpenRouter).
+
+Notes & limitations:
+- Expects ``base_url`` to include the version prefix (e.g.
+  ``http://127.0.0.1:8080/v1`` or ``https://openrouter.ai/api/v1``).
+- Sends only standard OpenAI sampling parameters (``temperature``, ``top_p``,
+  optional ``seed``). ``min_p``, ``top_k``, ``repeat_penalty``, and ``xtc`` are
+  intentionally omitted so strict APIs do not reject requests with HTTP 400;
+  they remain UI-only previews.
+- ``top_logprobs`` is capped at 20. Some cloud APIs reject or omit logprobs
+  entirely (this adapter surfaces a clear error when ``logprobs`` are missing).
+"""
+
+import json
+import math
+import urllib.request
+from typing import Any, Callable, Dict, List, Optional
+
+from .base import BaseProvider
+
+
+def _normalize_token(t: Dict[str, Any]) -> Dict[str, Any]:
+    logprob = t.get("logprob")
+    prob = t.get("prob")
+    if prob is None and logprob is not None:
+        prob = math.exp(logprob)
+    if logprob is None and prob is not None and prob > 0:
+        logprob = math.log(prob)
+    return {
+        "token": t.get("token", ""),
+        "id": None,
+        "logprob": logprob if logprob is not None else -99.0,
+        "prob": prob if prob is not None else 0.0,
+    }
+
+
+def _build_messages(prompt: str, system_prompt: str = "") -> List[Dict[str, str]]:
+    messages: List[Dict[str, str]] = []
+    sys_text = (system_prompt or "").strip()
+    if sys_text:
+        messages.append({"role": "system", "content": sys_text})
+    messages.append({"role": "user", "content": prompt or ""})
+    return messages
+
+
+class OpenAICompatProvider(BaseProvider):
+    """BETA adapter for OpenAI-compatible ``/v1`` inference servers."""
+
+    def capabilities(self) -> Dict[str, Any]:
+        caps = super().capabilities()
+        caps.update({
+            "supports_native_chat": True,
+            "chat_fallback_to_raw": False,
+            "supports_native_xtc": False,
+            "max_top_logprobs": 20,
+            "beta": True,
+        })
+        return caps
+
+    def list_models(self, timeout: int = 30) -> List[Dict[str, Any]]:
+        data = self._get_json("/models", timeout=timeout)
+        return [
+            {"id": item.get("id", ""), "loaded": True}
+            for item in data.get("data", [])
+        ]
+
+    def next_token_probs(
+        self, model: str, prompt: str, top_n: int = 100, system_prompt: str = ""
+    ) -> List[Dict[str, Any]]:
+        payload: Dict[str, Any] = {
+            "model": model,
+            "messages": _build_messages(prompt, system_prompt),
+            "max_tokens": 1,
+            "temperature": 1.0,
+            "top_p": 1.0,
+            "logprobs": True,
+            "top_logprobs": min(top_n, 20),
+            "stream": False,
+        }
+        data = self._post_json("/chat/completions", payload)
+        choices = data.get("choices") or []
+        if not choices:
+            return []
+
+        content_lp = (choices[0].get("logprobs") or {}).get("content") or []
+        if not content_lp:
+            raise RuntimeError(
+                "This OpenAI-compatible endpoint did not return logprobs."
+            )
+
+        raw_tokens = content_lp[0].get("top_logprobs") or []
+        normalized = [_normalize_token(t) for t in raw_tokens]
+        normalized.sort(key=lambda x: x["prob"], reverse=True)
+        return normalized
+
+    def generate_stream(
+        self,
+        model: str,
+        prompt: str,
+        max_tokens: int,
+        sampling: Dict[str, Any],
+        on_update: Callable[[Dict[str, Any]], None],
+        top_n: int = 20,
+        system_prompt: str = "",
+        should_stop: Optional[Callable[[], bool]] = None,
+        register_cancel: Optional[Callable[[Callable[[], None]], None]] = None,
+    ) -> None:
+        payload: Dict[str, Any] = {
+            "model": model,
+            "messages": _build_messages(prompt, system_prompt),
+            "max_tokens": max_tokens,
+            "temperature": float(sampling.get("temperature", 1.0)),
+            "top_p": float(sampling.get("top_p", 1.0)),
+            "logprobs": True,
+            "top_logprobs": min(top_n, 20),
+            "stream": True,
+        }
+        if sampling.get("seed") is not None:
+            payload["seed"] = int(sampling["seed"])
+
+        req = urllib.request.Request(
+            f"{self.base_url}/chat/completions",
+            data=json.dumps(payload).encode("utf-8"),
+            headers=self._headers(),
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=600) as resp:
+            if register_cancel:
+                register_cancel(resp.close)
+            for raw_line in resp:
+                if should_stop and should_stop():
+                    resp.close()
+                    break
+                line = raw_line.decode("utf-8").strip()
+                if not line.startswith("data:"):
+                    continue
+                body = line[5:].strip()
+                if body == "[DONE]":
+                    break
+                chunk = json.loads(body)
+                choices = chunk.get("choices") or []
+                if not choices:
+                    continue
+                choice = choices[0]
+                delta = choice.get("delta") or {}
+                content_lp = (choice.get("logprobs") or {}).get("content") or []
+                alts: List[Dict[str, Any]] = []
+                if content_lp:
+                    raw = content_lp[0].get("top_logprobs") or []
+                    alts = [_normalize_token(t) for t in raw]
+
+                content = delta.get("content") or ""
+                reasoning = delta.get("reasoning_content") or ""
+                if content or reasoning or alts:
+                    on_update({
+                        "content": content,
+                        "reasoning": reasoning,
+                        "alternatives": alts,
+                    })
+
+
+===== static\app.js =====
+// Frontend controller for MinP-Lab.
+
+const el = (id) => document.getElementById(id);
+
+let rawTokens = [];
+let detectedProviders = {};
+let rollouts = [];
+let stopRequested = false;
+let activeJobId = null;
+let appConfig = null;
+
+function formatToken(tok) {
+  return JSON.stringify(tok).slice(1, -1);
+}
+
+function tokenToPromptText(token) {
+  return (token || "")
+    .replace(/<0x0A>/g, "\n")
+    .replace(/<0x09>/g, "\t")
+    .replace(/Ċ/g, "\n")
+    .replace(/^[Ġ▁]+/, " ");
+}
+
+function clearNode(node) {
+  while (node.firstChild) node.removeChild(node.firstChild);
+}
+
+function setPlaceholder(container, text) {
+  clearNode(container);
+  const placeholder = document.createElement("div");
+  placeholder.className = "placeholder";
+  placeholder.textContent = text;
+  container.appendChild(placeholder);
+}
+
+function appendTextSpan(parent, className, text) {
+  const span = document.createElement("span");
+  span.className = className;
+  span.textContent = text;
+  parent.appendChild(span);
+  return span;
+}
+
+function buildTooltip(tt, step, info) {
+  clearNode(tt);
+
+  const title = document.createElement("div");
+  title.className = "tt-title";
+  title.textContent = info.rank ? `${ordinal(info.rank)} most likely` : `>${info.alts.length}th most likely`;
+  if (info.cutByA) {
+    title.appendChild(document.createTextNode(" · "));
+    appendTextSpan(title, "tt-cut", "cut by A");
+  }
+  tt.appendChild(title);
+
+  info.alts.slice(0, 5).forEach((alt, index) => {
+    const row = document.createElement("div");
+    row.className = `tt-row${alt.token === step.token ? " tt-chosen" : ""}`;
+    appendTextSpan(row, "tt-rank", String(index + 1));
+    appendTextSpan(row, "tt-tok", formatToken(alt.token));
+    appendTextSpan(row, "tt-prob", `${(alt.prob * 100).toFixed(2)}%`);
+    tt.appendChild(row);
+  });
+
+  if (info.rank && info.rank > 5) {
+    const divider = document.createElement("div");
+    divider.className = "tt-divider";
+    tt.appendChild(divider);
+
+    const chosenRow = document.createElement("div");
+    chosenRow.className = "tt-row tt-chosen";
+    appendTextSpan(chosenRow, "tt-rank", String(info.rank));
+    appendTextSpan(chosenRow, "tt-tok", formatToken(step.token));
+    appendTextSpan(chosenRow, "tt-prob", `${(info.chosenProb * 100).toFixed(2)}%`);
+    tt.appendChild(chosenRow);
+  }
+
+  const foot = document.createElement("div");
+  foot.className = "tt-foot";
+  foot.textContent = `min-p A threshold: ${(info.thresholdA * 100).toFixed(2)}%`;
+  tt.appendChild(foot);
+}
+
+async function requestStop(jobId) {
+  const res = await fetch("api/stop", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ job_id: jobId }),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "Failed to stop job");
+  return data;
+}
+
+function getConn() {
+  return {
+    provider: el("provider").value,
+    base_url: el("baseUrl").value.trim(),
+    api_key: el("apiKey").value.trim(),
+    model: el("modelSelect").value,
+  };
+}
+
+function getPromptParts() {
+  // Keep system and user text separate; providers decide whether to use native
+  // chat endpoints or a raw completion fallback.
+  return {
+    system_prompt: el("systemPromptInput")?.value.trim() || "",
+    prompt: el("promptInput").value,
+  };
+}
+
+function providerCapabilities(providerName) {
+  return appConfig?.providers?.[providerName] || {};
+}
+
+async function loadConfig() {
+  try {
+    const res = await fetch("api/config");
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Failed to load config");
+    appConfig = data;
+
+    const maxTokensInput = el("maxTokens");
+    if (maxTokensInput && data.limits?.max_max_tokens) {
+      maxTokensInput.max = String(data.limits.max_max_tokens);
+      if ((parseInt(maxTokensInput.value, 10) || 0) > data.limits.max_max_tokens) {
+        maxTokensInput.value = String(data.limits.max_max_tokens);
+      }
+    }
+
+    const providerName = el("provider")?.value;
+    if (providerName) applyProviderHint(providerName);
+  } catch {
+    appConfig = null;
+  }
+}
+
+function getSampling(minPValue) {
+  const seedRaw = el("seed").value.trim();
+  return {
+    temperature: parseFloat(el("temp").value),
+    top_k: parseInt(el("topK").value, 10),
+    top_p: parseFloat(el("topP").value),
+    min_p: minPValue,
+    repeat_penalty: parseFloat(el("repeatPenalty").value),
+    repeat_last_n: parseInt(el("repeatLastN").value, 10),
+    xtc_probability: parseFloat(el("xtcProb").value),
+    xtc_threshold: parseFloat(el("xtcThresh").value),
+    seed: seedRaw === "" ? null : parseInt(seedRaw, 10),
+  };
+}
+
+function evaluateDistribution(tokens, temp, topK, topP, minP, xtcProb, xtcThresh) {
+  if (!tokens.length) return { items: [], pMax: 0, cutoff: 0, entropy: 0, perplexity: 1 };
+
+  let scaled;
+  if (temp <= 0) {
+    scaled = tokens.map((t, i) => ({ ...t, sProb: i === 0 ? 1 : 0 }));
+  } else {
+    const logits = tokens.map((t) => (t.logprob ?? Math.log(Math.max(t.prob, 1e-12))) / temp);
+    const maxLogit = Math.max(...logits);
+    const exps = logits.map((l) => Math.exp(l - maxLogit));
+    const sumExp = exps.reduce((a, b) => a + b, 0);
+    scaled = tokens.map((t, i) => ({ ...t, sProb: exps[i] / sumExp }));
+  }
+
+  scaled.sort((a, b) => b.sProb - a.sProb);
+  const pMax = scaled[0]?.sProb || 0;
+  const minPCutoff = minP * pMax;
+
+  let entropy = 0;
+  for (const t of scaled) {
+    if (t.sProb > 0) entropy -= t.sProb * Math.log2(t.sProb);
+  }
+  const perplexity = Math.pow(2, entropy);
+
+  let cum = 0;
+  const items = scaled.map((t, idx) => {
+    const passTopK = topK <= 0 || idx < topK;
+    const passTopP = cum < topP || idx === 0;
+    cum += t.sProb;
+    const passMinP = t.sProb >= minPCutoff;
+    const kept = passTopK && passTopP && passMinP;
+    const reason = kept ? "KEPT" : (!passMinP ? "MIN-P" : (!passTopK ? "TOP-K" : "TOP-P"));
+    return { ...t, kept, reason, xtcCut: false };
+  });
+
+  if (xtcProb > 0) {
+    const above = items.filter((it) => it.kept && it.sProb >= xtcThresh);
+    if (above.length >= 2) {
+      for (let i = 0; i < above.length - 1; i++) {
+        above[i].kept = false;
+        above[i].xtcCut = true;
+        above[i].reason = "XTC";
+      }
+    }
+  }
+
+  return { items, pMax, cutoff: minPCutoff, entropy, perplexity };
+}
+
+function renderPanel(containerId, metaId, evalResult, otherKeptSet) {
+  const container = el(containerId);
+  clearNode(container);
+  const keptCount = evalResult.items.filter((i) => i.kept).length;
+  const metaEl = el(metaId);
+  metaEl.textContent =
+    `Kept: ${keptCount}/${evalResult.items.length}` +
+    ` | threshold: ${(evalResult.cutoff * 100).toFixed(2)}%` +
+    ` | H: ${evalResult.entropy.toFixed(2)} b` +
+    ` | PPL: ${evalResult.perplexity.toFixed(1)}`;
+  metaEl.title = "Lower bound computed on the returned top-N tokens (up to 100 on llama-server, 20 on Ollama and OpenAI-compat).";
+
+  const maxBar = Math.max(evalResult.pMax, 0.01);
+  for (const item of evalResult.items.slice(0, 60)) {
+    const row = document.createElement("div");
+    const onlyInThis = item.kept && otherKeptSet && !otherKeptSet.has(item.token);
+    row.className = "token-row" +
+      (onlyInThis ? " kept-only-b" : "") +
+      (!item.kept && !item.xtcCut ? " pruned" : "") +
+      (item.xtcCut ? " xtc-cut" : "");
+
+    const label = document.createElement("span");
+    label.className = "tok-label";
+    label.title = formatToken(item.token);
+    label.textContent = formatToken(item.token);
+
+    const barWrap = document.createElement("div");
+    barWrap.className = "bar-wrap";
+    const barFill = document.createElement("div");
+    barFill.className = "bar-fill";
+    barFill.style.width = `${Math.max(1, (item.sProb / maxBar) * 100)}%`;
+    barWrap.appendChild(barFill);
+
+    row.appendChild(label);
+    row.appendChild(barWrap);
+    appendTextSpan(row, "tok-pct", `${(item.sProb * 100).toFixed(2)}%`);
+    appendTextSpan(row, "tok-tag", onlyInThis ? "+INCLUDED" : item.reason);
+
+    row.addEventListener("click", () => {
+      const promptInput = el("promptInput");
+      promptInput.value += tokenToPromptText(item.token);
+      inspectNextToken();
+    });
+    container.appendChild(row);
+  }
+}
+
+function ordinal(n) {
+  const s = ["th", "st", "nd", "rd"];
+  const v = n % 100;
+  return n + (s[(v - 20) % 100] || s[v] || s[0]);
+}
+
+function analyzeStep(step, minPA) {
+  const alts = (step.alternatives || []).slice().sort((a, b) => b.prob - a.prob);
+  if (!alts.length) return { rank: null, chosenProb: null, cutByA: false, alts: [] };
+
+  const thresholdA = minPA * (alts[0].prob || 0);
+  const idx = alts.findIndex((a) => a.token === step.token);
+  const chosenProb = idx >= 0 ? alts[idx].prob : null;
+  return {
+    rank: idx >= 0 ? idx + 1 : null,
+    chosenProb,
+    cutByA: chosenProb !== null && chosenProb < thresholdA,
+    alts,
+    thresholdA,
+  };
+}
+
+function renderRollouts() {
+  const container = el("rolloutsContainer");
+  if (!rollouts.length) {
+    setPlaceholder(container, 'Click "Generate N rollouts" to create multiple stacked continuations (#1, #2, #3...) from the same prompt.');
+    return;
+  }
+
+  const minPA = parseFloat(el("minPA").value);
+  clearNode(container);
+
+  rollouts.forEach((r) => {
+    const card = document.createElement("div");
+    card.className = "rollout-card";
+
+    let cutCount = 0;
+    let logprobSum = 0;
+    let logprobCount = 0;
+    const textWrap = document.createElement("div");
+    textWrap.className = "rollout-text";
+    appendTextSpan(textWrap, "rollout-prompt-prefix", r.basePrompt);
+
+    let forkPrefix = r.basePrompt;
+    (r.history || []).forEach((step) => {
+      const info = analyzeStep(step, minPA);
+      if (info.cutByA) cutCount++;
+      if (info.chosenProb !== null) {
+        logprobSum += Math.log(Math.max(info.chosenProb, 1e-12));
+        logprobCount++;
+      }
+
+      const span = appendTextSpan(textWrap, "gen-tok" + (info.cutByA ? " cut-by-a" : ""), step.token);
+      const currentFork = forkPrefix;
+      forkPrefix += step.token;
+
+      span.addEventListener("mouseenter", (e) => {
+        if (!info.alts.length) return;
+        const tt = el("tooltip");
+        buildTooltip(tt, step, info);
+        tt.style.left = `${Math.min(window.innerWidth - 265, e.clientX + 12)}px`;
+        tt.style.top = `${Math.min(window.innerHeight - 210, e.clientY + 12)}px`;
+        tt.hidden = false;
+      });
+      span.addEventListener("mouseleave", () => { el("tooltip").hidden = true; });
+      span.addEventListener("click", () => {
+        el("tooltip").hidden = true;
+        el("promptInput").value = currentFork;
+        inspectNextToken();
+      });
+    });
+
+    const head = document.createElement("div");
+    head.className = "rollout-head";
+    appendTextSpan(head, "rollout-num", `#${r.id}`);
+    const tokenCount = (r.history || []).length;
+    appendTextSpan(head, "", `• ${tokenCount} ${tokenCount === 1 ? "token" : "tokens"}`);
+    if (logprobCount > 0) {
+      const avgLp = logprobSum / logprobCount;
+      appendTextSpan(head, "", `• avg logp: ${avgLp.toFixed(2)}`);
+    }
+    const statusText = r.done
+      ? (r.error ? `• Error: ${r.error}` : (r.stopped ? "• Stopped" : "• Completed"))
+      : (r.stopRequested ? "• Stopping..." : "• Generating...");
+    appendTextSpan(head, "", statusText);
+    if (cutCount > 0 && tokenCount > 0) {
+      const cutPct = (cutCount / tokenCount) * 100;
+      appendTextSpan(head, "rollout-cut-badge", `${cutCount} cut by A (${cutPct.toFixed(1)}%)`);
+    }
+    card.appendChild(head);
+
+    if (r.reasoning) {
+      const det = document.createElement("details");
+      det.className = "reasoning-box";
+      const summary = document.createElement("summary");
+      summary.textContent = "Reasoning (reasoning_content)";
+      const pre = document.createElement("pre");
+      pre.textContent = r.reasoning;
+      det.appendChild(summary);
+      det.appendChild(pre);
+      card.appendChild(det);
+    }
+
+    card.appendChild(textWrap);
+    container.appendChild(card);
+  });
+}
+
+function recomputeViews() {
+  const temp = parseFloat(el("temp").value);
+  const topK = parseInt(el("topK").value, 10);
+  const topP = parseFloat(el("topP").value);
+  const minPA = parseFloat(el("minPA").value);
+  const minPB = parseFloat(el("minPB").value);
+  const xtcProb = parseFloat(el("xtcProb").value);
+  const xtcThresh = parseFloat(el("xtcThresh").value);
+
+  el("tempVal").textContent = temp.toFixed(2);
+  el("topKVal").textContent = topK;
+  el("topPVal").textContent = topP.toFixed(2);
+  el("minPAVal").textContent = minPA.toFixed(3);
+  el("minPBVal").textContent = minPB.toFixed(3);
+  el("panelATitle").textContent = minPA.toFixed(3);
+  el("panelBTitle").textContent = minPB.toFixed(3);
+  el("repeatPenaltyVal").textContent = parseFloat(el("repeatPenalty").value).toFixed(2);
+  el("repeatLastNVal").textContent = el("repeatLastN").value;
+  el("xtcProbVal").textContent = xtcProb.toFixed(2);
+  el("xtcThreshVal").textContent = xtcThresh.toFixed(2);
+
+  if (rawTokens.length) {
+    const resA = evaluateDistribution(rawTokens, temp, topK, topP, minPA, xtcProb, xtcThresh);
+    const resB = evaluateDistribution(rawTokens, temp, topK, topP, minPB, xtcProb, xtcThresh);
+    const keptA = new Set(resA.items.filter((i) => i.kept).map((i) => i.token));
+    renderPanel("panelABars", "panelAMeta", resA, null);
+    renderPanel("panelBBars", "panelBMeta", resB, keptA);
+  }
+  if (rollouts.length) renderRollouts();
+}
+
+function populateModels(models) {
+  const sel = el("modelSelect");
+  clearNode(sel);
+  const items = models && models.length ? models : [{ id: "", label: "-- no models --" }];
+  for (const m of items) {
+    const opt = document.createElement("option");
+    opt.value = m.id;
+    opt.textContent = m.label || m.id;
+    sel.appendChild(opt);
+  }
+}
+
+function applyProviderHint(providerName) {
+  const caps = providerCapabilities(providerName);
+  const chatLabel = caps.supports_native_chat
+    ? "native chat generation enabled"
+    : "raw completion generation only";
+  const xtcLabel = caps.supports_native_xtc
+    ? "XTC is sent natively"
+    : "XTC is simulated in the UI only (not sent during generation)";
+  el("xtcHint").textContent = `${providerName}: ${chatLabel}; ${xtcLabel}`;
+}
+
+function selectProvider(providerName, url, models) {
+  el("provider").value = providerName;
+  el("baseUrl").value = url;
+  applyProviderHint(providerName);
+  populateModels(models);
+}
+
+function updatePill(id, label, info) {
+  const pill = el(id);
+  if (!pill) return;
+  const online = info && info.online;
+  pill.className = `status-pill ${online ? "online" : "offline"}`;
+  pill.textContent = online ? `${label}: ONLINE (${info.models.length} mod.)` : `${label}: offline`;
+}
+
+async function detectBackends() {
+  try {
+    const res = await fetch("api/detect");
+    const data = await res.json();
+    detectedProviders = data.providers || {};
+
+    const llama = detectedProviders.llama_cpp;
+    const ollama = detectedProviders.ollama;
+    const openai = detectedProviders.openai_compat;
+    updatePill("pillLlama", "llama-server", llama);
+    updatePill("pillOllama", "Ollama", ollama);
+    updatePill("pillOpenAI", "OpenAI-compat", openai);
+
+    if (llama && llama.online) {
+      selectProvider("llama_cpp", llama.url, llama.models);
+      el("statusMsg").textContent = `Detected llama-server (${llama.models.length} models).`;
+    } else if (ollama && ollama.online) {
+      selectProvider("ollama", ollama.url, ollama.models);
+      el("statusMsg").textContent = `Detected Ollama (${ollama.models.length} models).`;
+    } else if (openai && openai.online) {
+      selectProvider("openai_compat", openai.url, openai.models);
+      el("statusMsg").textContent = `Detected OpenAI-compat (${openai.models.length} models).`;
+    } else {
+      el("statusMsg").textContent = "No local backend detected on the default ports (8089 / 11434).";
+    }
+  } catch {
+    el("statusMsg").textContent = "Automatic detection is unavailable.";
+  }
+}
+
+async function loadDemoData() {
+  el("statusMsg").textContent = "Loading demo data...";
+  try {
+    const res = await fetch("demo_data.json");
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    el("promptInput").value = data.prompt || "";
+    if (el("systemPromptInput")) el("systemPromptInput").value = data.system_prompt || "";
+    rawTokens = data.tokens || [];
+    rollouts = (data.rollouts || []).map((r) => ({ ...r }));
+    recomputeViews();
+    el("statusMsg").textContent = `Demo loaded (${rawTokens.length} tokens, ${rollouts.length} rollouts).`;
+  } catch (err) {
+    el("statusMsg").textContent = `Demo error: ${err.message}`;
+  }
+}
+
+async function loadModels() {
+  const conn = getConn();
+  el("statusMsg").textContent = "Loading models...";
+  try {
+    const headers = conn.api_key ? { Authorization: `Bearer ${conn.api_key}` } : {};
+    const url = `api/models?provider=${encodeURIComponent(conn.provider)}&base_url=${encodeURIComponent(conn.base_url)}`;
+    const res = await fetch(url, { headers });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Failed to load models");
+    populateModels(data.models || []);
+    el("statusMsg").textContent = `${data.models.length} models found.`;
+  } catch (err) {
+    el("statusMsg").textContent = `Error: ${err.message}`;
+  }
+}
+
+async function inspectNextToken() {
+  const conn = getConn();
+  const promptParts = getPromptParts();
+  el("statusMsg").textContent = "Inspecting next token...";
+  try {
+    const res = await fetch("api/next_token", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...conn, ...promptParts, top_n: 100 }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Inspection failed");
+    rawTokens = data.tokens || [];
+    recomputeViews();
+    el("statusMsg").textContent = `Received ${rawTokens.length} candidate tokens.`;
+  } catch (err) {
+    el("statusMsg").textContent = `Error: ${err.message}`;
+  }
+}
+
+async function runSingleRollout(rolloutObj, conn, maxTokens, sampling) {
+  const res = await fetch("api/generate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      ...conn,
+      prompt: rolloutObj.basePrompt,
+      system_prompt: rolloutObj.systemPrompt,
+      max_tokens: maxTokens,
+      top_n: 20,
+      sampling,
+    }),
+  });
+  const { job_id, error } = await res.json();
+  if (!res.ok) throw new Error(error || "Failed to start job");
+
+  activeJobId = job_id;
+  if (stopRequested) {
+    rolloutObj.stopRequested = true;
+    requestStop(job_id).catch(() => {});
+  }
+
+  return new Promise((resolve) => {
+    const timer = setInterval(async () => {
+      try {
+        const sRes = await fetch(`api/status?job_id=${encodeURIComponent(job_id)}`);
+        const job = await sRes.json();
+        rolloutObj.reasoning = job.reasoning || "";
+        rolloutObj.history = job.history || [];
+        rolloutObj.done = !!job.done;
+        rolloutObj.error = job.error || null;
+        rolloutObj.stopRequested = !!job.stop_requested;
+        rolloutObj.stopped = !!job.stopped;
+        renderRollouts();
+        if (job.done) {
+          clearInterval(timer);
+          if (activeJobId === job_id) activeJobId = null;
+          resolve();
+        }
+      } catch (err) {
+        clearInterval(timer);
+        if (activeJobId === job_id) activeJobId = null;
+        rolloutObj.done = true;
+        rolloutObj.error = err.message;
+        renderRollouts();
+        resolve();
+      }
+    }, 200);
+  });
+}
+
+async function generateRollouts() {
+  stopRequested = false;
+  const conn = getConn();
+  const promptParts = getPromptParts();
+  const maxTokens = parseInt(el("maxTokens").value, 10) || 64;
+  const num = Math.max(1, Math.min(10, parseInt(el("numRollouts").value, 10) || 3));
+  const minPB = parseFloat(el("minPB").value);
+
+  el("generateBtn").disabled = true;
+  if (el("stopGenBtn")) el("stopGenBtn").hidden = false;
+
+  for (let i = 0; i < num; i++) {
+    if (stopRequested) break;
+    const sampling = getSampling(minPB);
+    if (sampling.seed !== null) sampling.seed += i;
+
+    const r = {
+      id: rollouts.length + 1,
+      basePrompt: promptParts.prompt,
+      systemPrompt: promptParts.system_prompt,
+      reasoning: "",
+      history: [],
+      done: false,
+      stopRequested: false,
+      stopped: false,
+      error: null,
+    };
+    rollouts.push(r);
+    el("statusMsg").textContent = `Generating rollout #${r.id} (${i + 1}/${num})...`;
+    renderRollouts();
+    try {
+      await runSingleRollout(r, conn, maxTokens, sampling);
+    } catch (err) {
+      r.done = true;
+      r.error = err.message;
+      renderRollouts();
+    }
+  }
+
+  activeJobId = null;
+  el("generateBtn").disabled = false;
+  if (el("stopGenBtn")) el("stopGenBtn").hidden = true;
+  el("statusMsg").textContent = stopRequested ? "Generation stopped." : `Completed ${num} rollouts.`;
+}
+
+el("provider").addEventListener("change", (e) => {
+  const providerName = e.target.value;
+  const defaultUrl = appConfig?.providers?.[providerName]?.default_url;
+  if (defaultUrl) {
+    el("baseUrl").value = defaultUrl;
+  }
+  applyProviderHint(providerName);
+});
+
+el("pillLlama").addEventListener("click", () => {
+  const info = detectedProviders.llama_cpp;
+  if (info) selectProvider("llama_cpp", info.url, info.models);
+});
+
+el("pillOllama").addEventListener("click", () => {
+  const info = detectedProviders.ollama;
+  if (info) selectProvider("ollama", info.url, info.models);
+});
+
+el("pillOpenAI")?.addEventListener("click", () => {
+  const info = detectedProviders.openai_compat;
+  if (info) selectProvider("openai_compat", info.url, info.models);
+});
+
+["temp", "topK", "topP", "minPA", "minPB", "repeatPenalty", "repeatLastN", "xtcProb", "xtcThresh"].forEach((id) => {
+  el(id).addEventListener("input", recomputeViews);
+});
+
+el("loadModelsBtn").addEventListener("click", loadModels);
+el("inspectBtn").addEventListener("click", inspectNextToken);
+el("generateBtn").addEventListener("click", generateRollouts);
+el("loadDemoBtn")?.addEventListener("click", loadDemoData);
+
+if (el("stopGenBtn")) {
+  el("stopGenBtn").addEventListener("click", async () => {
+    stopRequested = true;
+    const current = rollouts[rollouts.length - 1];
+    if (current && !current.done) {
+      current.stopRequested = true;
+      renderRollouts();
+    }
+    if (activeJobId) {
+      try {
+        await requestStop(activeJobId);
+      } catch (err) {
+        el("statusMsg").textContent = `Error stopping job: ${err.message}`;
+      }
+    }
+  });
+}
+
+if (el("clearRolloutsBtn")) {
+  el("clearRolloutsBtn").addEventListener("click", () => {
+    rollouts = [];
+    renderRollouts();
+    el("statusMsg").textContent = "Rollouts cleared.";
+  });
+}
+
+recomputeViews();
+loadConfig().finally(detectBackends);
+
+
+===== static\demo_data.json =====
+{
+  "prompt": "The old lighthouse stood on the cliff and",
+  "system_prompt": "",
+  "tokens": [
+    {
+      "token": " watched",
+      "id": 101,
+      "logprob": -1.12,
+      "prob": 0.3263
+    },
+    {
+      "token": " looked",
+      "id": 102,
+      "logprob": -1.48,
+      "prob": 0.2276
+    },
+    {
+      "token": " glowed",
+      "id": 103,
+      "logprob": -2.15,
+      "prob": 0.1165
+    },
+    {
+      "token": " cast",
+      "id": 104,
+      "logprob": -2.51,
+      "prob": 0.0813
+    },
+    {
+      "token": " faced",
+      "id": 105,
+      "logprob": -2.92,
+      "prob": 0.0539
+    },
+    {
+      "token": " stood",
+      "id": 106,
+      "logprob": -3.18,
+      "prob": 0.0416
+    },
+    {
+      "token": " waited",
+      "id": 107,
+      "logprob": -3.45,
+      "prob": 0.0317
+    },
+    {
+      "token": " leaned",
+      "id": 108,
+      "logprob": -3.72,
+      "prob": 0.0242
+    },
+    {
+      "token": " loomed",
+      "id": 109,
+      "logprob": -3.98,
+      "prob": 0.0187
+    },
+    {
+      "token": " stared",
+      "id": 110,
+      "logprob": -4.25,
+      "prob": 0.0143
+    },
+    {
+      "token": " blinked",
+      "id": 111,
+      "logprob": -4.55,
+      "prob": 0.0106
+    },
+    {
+      "token": " swept",
+      "id": 112,
+      "logprob": -4.82,
+      "prob": 0.0081
+    },
+    {
+      "token": " groaned",
+      "id": 113,
+      "logprob": -5.1,
+      "prob": 0.0061
+    },
+    {
+      "token": " shone",
+      "id": 114,
+      "logprob": -5.38,
+      "prob": 0.0046
+    },
+    {
+      "token": " kept",
+      "id": 115,
+      "logprob": -5.65,
+      "prob": 0.0035
+    },
+    {
+      "token": " shuddered",
+      "id": 116,
+      "logprob": -5.95,
+      "prob": 0.0026
+    },
+    {
+      "token": " hummed",
+      "id": 117,
+      "logprob": -6.3,
+      "prob": 0.0018
+    },
+    {
+      "token": " weathered",
+      "id": 118,
+      "logprob": -6.65,
+      "prob": 0.0013
+    },
+    {
+      "token": " tilted",
+      "id": 119,
+      "logprob": -7.1,
+      "prob": 0.0008
+    },
+    {
+      "token": " whispered",
+      "id": 120,
+      "logprob": -7.5,
+      "prob": 0.0006
+    }
+  ],
+  "rollouts": [
+    {
+      "id": 1,
+      "basePrompt": "The old lighthouse stood on the cliff and",
+      "systemPrompt": "",
+      "reasoning": "",
+      "done": true,
+      "error": null,
+      "stopped": false,
+      "stopRequested": false,
+      "history": [
+        {
+          "token": " watched",
+          "alternatives": [
+            {
+              "token": " watched",
+              "logprob": -1.12,
+              "prob": 0.3263
+            },
+            {
+              "token": " looked",
+              "logprob": -1.48,
+              "prob": 0.2276
+            },
+            {
+              "token": " glowed",
+              "logprob": -2.15,
+              "prob": 0.1165
+            }
+          ]
+        },
+        {
+          "token": " the",
+          "alternatives": [
+            {
+              "token": " the",
+              "logprob": -0.35,
+              "prob": 0.7047
+            },
+            {
+              "token": " over",
+              "logprob": -1.65,
+              "prob": 0.192
+            },
+            {
+              "token": " silently",
+              "logprob": -3.1,
+              "prob": 0.045
+            }
+          ]
+        },
+        {
+          "token": " storm",
+          "alternatives": [
+            {
+              "token": " sea",
+              "logprob": -0.92,
+              "prob": 0.3985
+            },
+            {
+              "token": " waves",
+              "logprob": -1.25,
+              "prob": 0.2865
+            },
+            {
+              "token": " storm",
+              "logprob": -2.05,
+              "prob": 0.1287
+            }
+          ]
+        },
+        {
+          "token": " roll",
+          "alternatives": [
+            {
+              "token": " roll",
+              "logprob": -1.3,
+              "prob": 0.2725
+            },
+            {
+              "token": " approach",
+              "logprob": -1.45,
+              "prob": 0.2346
+            },
+            {
+              "token": " break",
+              "logprob": -2.2,
+              "prob": 0.1108
+            }
+          ]
+        },
+        {
+          "token": " in.",
+          "alternatives": [
+            {
+              "token": " in.",
+              "logprob": -0.55,
+              "prob": 0.5769
+            },
+            {
+              "token": " closer.",
+              "logprob": -1.55,
+              "prob": 0.2122
+            },
+            {
+              "token": " across",
+              "logprob": -2.4,
+              "prob": 0.0907
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "basePrompt": "The old lighthouse stood on the cliff and",
+      "systemPrompt": "",
+      "reasoning": "",
+      "done": true,
+      "error": null,
+      "stopped": false,
+      "stopRequested": false,
+      "history": [
+        {
+          "token": " shuddered",
+          "alternatives": [
+            {
+              "token": " watched",
+              "logprob": -1.12,
+              "prob": 0.3263
+            },
+            {
+              "token": " looked",
+              "logprob": -1.48,
+              "prob": 0.2276
+            },
+            {
+              "token": " shuddered",
+              "logprob": -5.95,
+              "prob": 0.0026
+            }
+          ]
+        },
+        {
+          "token": " as",
+          "alternatives": [
+            {
+              "token": " as",
+              "logprob": -0.7,
+              "prob": 0.4966
+            },
+            {
+              "token": " under",
+              "logprob": -1.35,
+              "prob": 0.2592
+            },
+            {
+              "token": " against",
+              "logprob": -2.1,
+              "prob": 0.1225
+            }
+          ]
+        },
+        {
+          "token": " salt",
+          "alternatives": [
+            {
+              "token": " wind",
+              "logprob": -0.95,
+              "prob": 0.3867
+            },
+            {
+              "token": " waves",
+              "logprob": -1.3,
+              "prob": 0.2725
+            },
+            {
+              "token": " salt",
+              "logprob": -3.8,
+              "prob": 0.0224
+            }
+          ]
+        },
+        {
+          "token": " spray",
+          "alternatives": [
+            {
+              "token": " spray",
+              "logprob": -0.45,
+              "prob": 0.6376
+            },
+            {
+              "token": " hammered",
+              "logprob": -1.8,
+              "prob": 0.1653
+            },
+            {
+              "token": " stung",
+              "logprob": -3.2,
+              "prob": 0.0408
+            }
+          ]
+        },
+        {
+          "token": " lashed",
+          "alternatives": [
+            {
+              "token": " hit",
+              "logprob": -0.9,
+              "prob": 0.4066
+            },
+            {
+              "token": " lashed",
+              "logprob": -1.6,
+              "prob": 0.2019
+            },
+            {
+              "token": " struck",
+              "logprob": -1.85,
+              "prob": 0.1572
+            }
+          ]
+        },
+        {
+          "token": " its",
+          "alternatives": [
+            {
+              "token": " its",
+              "logprob": -0.25,
+              "prob": 0.7788
+            },
+            {
+              "token": " the",
+              "logprob": -1.7,
+              "prob": 0.1827
+            }
+          ]
+        },
+        {
+          "token": " stone",
+          "alternatives": [
+            {
+              "token": " stone",
+              "logprob": -0.8,
+              "prob": 0.4493
+            },
+            {
+              "token": " weathered",
+              "logprob": -1.4,
+              "prob": 0.2466
+            },
+            {
+              "token": " glass.",
+              "logprob": -2.35,
+              "prob": 0.0954
+            }
+          ]
+        },
+        {
+          "token": " walls.",
+          "alternatives": [
+            {
+              "token": " walls.",
+              "logprob": -0.4,
+              "prob": 0.6703
+            },
+            {
+              "token": " base.",
+              "logprob": -1.55,
+              "prob": 0.2122
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+
+
+===== static\index.html =====
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MinP-Lab</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!--
+    Main MinP-Lab UI layout.
+
+    Sections:
+    - top bar: provider detection, connection settings, model selection
+    - prompt card: input prompt plus rollout actions
+    - controls: sampling sliders and glossary
+    - comparison panels: A/B min-p visualization
+    - rollout output: stacked generated continuations
+  -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot"></span>
+      <h1>MinP-Lab</h1>
+      <span class="badge">v1.0</span>
+    </div>
+    <div class="detect-bar" id="detectBar">
+      <span class="status-pill" id="pillLlama">llama-server: ...</span>
+      <span class="status-pill" id="pillOllama">Ollama: ...</span>
+      <span class="status-pill" id="pillOpenAI">OpenAI-compat: ...</span>
+    </div>
+    <div class="conn-bar">
+      <select id="provider">
+        <option value="llama_cpp">llama-server</option>
+        <option value="ollama">Ollama</option>
+        <option value="openai_compat">OpenAI-compat (Beta)</option>
+      </select>
+      <input id="baseUrl" type="text" value="http://127.0.0.1:8089" placeholder="Base URL" />
+      <input id="apiKey" type="password" placeholder="API Key / Bearer (optional)" />
+      <button id="loadModelsBtn" class="btn secondary">Models</button>
+      <select id="modelSelect">
+        <option value="">-- select model --</option>
+      </select>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card prompt-card">
+      <div class="system-prompt-wrap">
+        <label for="systemPromptInput">System prompt <span class="opt-tag">(optional)</span></label>
+        <textarea id="systemPromptInput" rows="2" placeholder="E.g. You are an expert creative writer. Write in fluent, vivid English."></textarea>
+      </div>
+
+      <label for="promptInput">Prompt</label>
+      <textarea id="promptInput" rows="3" placeholder="E.g. The old lighthouse stood on the cliff and">The old lighthouse stood on the cliff and</textarea>
+      <div class="prompt-actions">
+        <button id="inspectBtn" class="btn primary">Inspect next token</button>
+        <div class="gen-controls">
+          <label class="inline-label">Max token:
+            <input id="maxTokens" type="number" value="64" min="1" max="512" />
+          </label>
+          <label class="inline-label">Rollout:
+            <input id="numRollouts" type="number" value="3" min="1" max="10" />
+          </label>
+          <button id="generateBtn" class="btn accent">Generate N rollouts</button>
+          <button id="stopGenBtn" class="btn secondary" hidden>Stop</button>
+          <button id="clearRolloutsBtn" class="btn secondary">Clear</button>
+          <button id="loadDemoBtn" class="btn secondary">Load Demo</button>
+        </div>
+        <span id="statusMsg" class="status-msg"></span>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="sliders-grid">
+        <div class="slider-group">
+          <div class="slider-head"><span>Temperature</span><strong id="tempVal">1.00</strong></div>
+          <input id="temp" type="range" min="0" max="2" step="0.05" value="1.0" />
+        </div>
+        <div class="slider-group">
+          <div class="slider-head"><span>Top-K (0 = off)</span><strong id="topKVal">0</strong></div>
+          <input id="topK" type="range" min="0" max="100" step="1" value="0" />
+        </div>
+        <div class="slider-group">
+          <div class="slider-head"><span>Top-P</span><strong id="topPVal">1.00</strong></div>
+          <input id="topP" type="range" min="0.05" max="1" step="0.01" value="1.0" />
+        </div>
+        <div class="slider-group">
+          <div class="slider-head"><span>min-p A (Strict)</span><strong id="minPAVal">0.050</strong></div>
+          <input id="minPA" type="range" min="0" max="0.3" step="0.001" value="0.05" />
+        </div>
+        <div class="slider-group">
+          <div class="slider-head"><span>min-p B (Permissive)</span><strong id="minPBVal">0.005</strong></div>
+          <input id="minPB" type="range" min="0" max="0.3" step="0.001" value="0.005" />
+        </div>
+      </div>
+
+      <details class="advanced">
+        <summary>Advanced parameters (Seed, Repeat Penalty, XTC)</summary>
+        <div class="sliders-grid adv-grid">
+          <div class="slider-group">
+            <div class="slider-head"><span>Seed (empty = random)</span></div>
+            <input id="seed" type="number" placeholder="e.g. 42" />
+          </div>
+          <div class="slider-group">
+            <div class="slider-head"><span>Repeat Penalty</span><strong id="repeatPenaltyVal">1.00</strong></div>
+            <input id="repeatPenalty" type="range" min="1.0" max="1.5" step="0.01" value="1.0" />
+          </div>
+          <div class="slider-group">
+            <div class="slider-head"><span>Repeat Last N</span><strong id="repeatLastNVal">64</strong></div>
+            <input id="repeatLastN" type="range" min="0" max="512" step="16" value="64" />
+          </div>
+          <div class="slider-group">
+            <div class="slider-head">
+              <span>XTC Probability</span>
+              <strong id="xtcProbVal">0.00</strong>
+            </div>
+            <input id="xtcProb" type="range" min="0" max="1" step="0.05" value="0.0" />
+            <small id="xtcHint" class="hint">Enabled on llama-server; UI-only preview on Ollama and OpenAI-compat (Beta)</small>
+          </div>
+          <div class="slider-group">
+            <div class="slider-head"><span>XTC Threshold</span><strong id="xtcThreshVal">0.10</strong></div>
+            <input id="xtcThresh" type="range" min="0.0" max="0.5" step="0.01" value="0.10" />
+          </div>
+        </div>
+      </details>
+
+      <details class="glossary">
+        <summary>? Sampling parameter glossary</summary>
+        <div class="glossary-grid">
+          <div class="glossary-item">
+            <strong>Temperature</strong>
+            <p>Scales model confidence. Low values (<code>0.0–0.3</code>) make output more deterministic and repetitive; <code>1.0</code> is neutral; higher values (<code>1.2–2.0</code>) increase creativity and the risk of mistakes.</p>
+          </div>
+          <div class="glossary-item">
+            <strong>Top-K</strong>
+            <p>Limits selection to the top <em>K</em> most probable tokens overall. When set to <code>0</code>, it is disabled and other filters apply normally.</p>
+          </div>
+          <div class="glossary-item">
+            <strong>Top-P (Nucleus Sampling)</strong>
+            <p>Keeps only the smallest token subset whose cumulative probability reaches threshold <em>P</em> (e.g. <code>0.90</code> = 90%), trimming the long tail.</p>
+          </div>
+          <div class="glossary-item">
+            <strong>min-p A (Strict) vs B (Permissive)</strong>
+            <p>Prunes all tokens with probability lower than <code>min_p × P_max</code>, where <code>P_max</code> is the most likely token. <strong>B</strong> drives actual rollout generation; tokens allowed by B but pruned by <strong>A</strong> are highlighted in <strong>green (cut by A)</strong>.</p>
+          </div>
+          <div class="glossary-item">
+            <strong>Seed</strong>
+            <p>Fixes the random seed so runs are reproducible and slider changes can be compared exactly. Empty = random.</p>
+          </div>
+          <div class="glossary-item">
+            <strong>Repeat Penalty &amp; Last N</strong>
+            <p>Penalizes tokens that appeared in the last <em>N</em> context tokens to reduce loops or repetitive phrases (<code>1.00</code> = no penalty).</p>
+          </div>
+          <div class="glossary-item">
+            <strong>XTC (Exclude Top Choices)</strong>
+              <p>With probability <code>xtc_probability</code>, excludes the most obvious tokens above <code>xtc_threshold</code> (except the last one) to force less predictable choices. The UI panels always show a <strong>deterministic preview</strong> when <code>xtc_probability &gt; 0</code>. It is sent natively only to <code>llama-server</code>; on <strong>Ollama</strong> and <strong>OpenAI-compat (Beta)</strong> it is UI-only and not sent during generation.</p>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <section class="compare-grid">
+      <div class="card panel">
+        <div class="panel-head">
+          <h2>Panel A — min-p: <span id="panelATitle">0.050</span></h2>
+          <span id="panelAMeta" class="meta">Waiting for inspection...</span>
+        </div>
+        <div id="panelABars" class="token-list"></div>
+      </div>
+
+      <div class="card panel">
+        <div class="panel-head">
+          <h2>Panel B — min-p: <span id="panelBTitle">0.005</span></h2>
+          <span id="panelBMeta" class="meta">Waiting for inspection...</span>
+        </div>
+        <div id="panelBBars" class="token-list"></div>
+      </div>
+    </section>
+
+    <p class="hint">
+      Note: Entropy (H, in bits) and Perplexity (PPL = 2<sup>H</sup>) are lower-bound estimates
+      computed over the returned top-N tokens (up to 100 on llama-server, max 20 on Ollama and OpenAI-compat).
+    </p>
+
+    <section class="card output-card">
+      <div class="panel-head">
+        <h2>Alternative rollouts</h2>
+        <span class="meta">Green tokens are <strong>cut by A</strong> • Hover to inspect alternatives • Click to fork</span>
+      </div>
+
+      <div id="rolloutsContainer" class="rollouts-container">
+        <div class="placeholder">Click "Generate N rollouts" to create multiple stacked continuations (#1, #2, #3...) from the same prompt.</div>
+      </div>
+    </section>
+  </main>
+
+  <div id="tooltip" class="tooltip" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
+
+
+===== static\style.css =====
+:root {
+  --bg: #0f141d;
+  --card: #161d2b;
+  --card-2: #1c2536;
+  --border: #2a3548;
+  --text: #e6ecf5;
+  --muted: #8b9bb4;
+  --cyan: #22b8cf;
+  --green: #2fbf71;
+  --accent: #5c7cfa;
+  --danger: #f06565;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+}
+
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 20px;
+  background: #0c1018;
+  border-bottom: 1px solid var(--border);
+}
+
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand h1 { font-size: 16px; margin: 0; }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--cyan); }
+.badge {
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--card-2);
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+
+.detect-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.status-pill {
+  font-size: 11px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--card-2);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  cursor: pointer;
+}
+.status-pill.online { border-color: rgba(47, 191, 113, 0.6); color: var(--green); }
+.status-pill.offline { border-color: rgba(240, 101, 101, 0.45); color: var(--muted); }
+
+.conn-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+input, select, textarea {
+  background: #0d121b;
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 13px;
+}
+#baseUrl { width: 200px; }
+#apiKey { width: 170px; }
+#modelSelect { max-width: 260px; }
+
+.container {
+  max-width: 1320px;
+  margin: 18px auto;
+  padding: 0 18px 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+}
+
+.prompt-card label { display: block; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+.prompt-card textarea { width: 100%; resize: vertical; font-family: inherit; line-height: 1.45; }
+.prompt-actions {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.gen-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.inline-label { color: var(--muted); font-size: 13px; display: flex; align-items: center; gap: 6px; }
+.inline-label input { width: 64px; }
+.status-msg { color: var(--muted); font-size: 12px; margin-left: auto; }
+
+.btn {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 7px 14px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--text);
+  background: var(--card-2);
+}
+.btn:hover { filter: brightness(1.12); }
+.btn.primary { background: var(--cyan); color: #071318; border-color: var(--cyan); }
+.btn.accent { background: var(--accent); color: #fff; border-color: var(--accent); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.sliders-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 14px;
+}
+.slider-group input[type="range"] { width: 100%; margin-top: 6px; padding: 0; accent-color: var(--cyan); }
+.slider-head { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+.slider-head strong { color: var(--text); font-variant-numeric: tabular-nums; }
+.hint { display: block; font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+.advanced { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 10px; }
+.advanced summary { cursor: pointer; color: var(--muted); font-size: 13px; font-weight: 600; }
+.adv-grid { margin-top: 12px; }
+
+.compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 900px) { .compare-grid { grid-template-columns: 1fr; } }
+
+.panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.panel-head h2 { margin: 0; font-size: 15px; }
+.meta { color: var(--muted); font-size: 12px; }
+
+.token-list { display: flex; flex-direction: column; gap: 5px; max-height: 400px; overflow-y: auto; }
+.token-row {
+  display: grid;
+  grid-template-columns: 115px 1fr 56px 96px;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  background: #111723;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+}
+.token-row:hover { border-color: var(--cyan); }
+.token-row.kept-only-b { background: rgba(47, 191, 113, 0.14); border-color: rgba(47, 191, 113, 0.45); }
+.token-row.pruned { opacity: 0.45; }
+.token-row.xtc-cut { opacity: 0.4; text-decoration: line-through; }
+
+.tok-label { white-space: pre; overflow: hidden; text-overflow: ellipsis; }
+.bar-wrap { height: 10px; background: #0a0e16; border-radius: 999px; overflow: hidden; }
+.bar-fill { height: 100%; background: var(--cyan); }
+.token-row.kept-only-b .bar-fill { background: var(--green); }
+.token-row.pruned .bar-fill { background: #4a5568; }
+.tok-pct { text-align: right; color: var(--text); font-variant-numeric: tabular-nums; }
+.tok-tag { text-align: right; font-size: 10px; font-weight: 700; color: var(--muted); }
+.token-row.kept-only-b .tok-tag { color: var(--green); }
+.token-row.xtc-cut .tok-tag { color: var(--danger); }
+
+/* Rollout Cards impilate */
+.rollouts-container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.rollout-card {
+  background: #0d121b;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+.rollout-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.rollout-num {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.rollout-cut-badge {
+  color: var(--green);
+  background: rgba(47, 191, 113, 0.14);
+  border: 1px solid rgba(47, 191, 113, 0.35);
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.rollout-text {
+  display: block;
+  white-space: pre-wrap;
+  line-height: 1.75;
+  font-size: 14px;
+  color: var(--text);
+  font-family: inherit;
+}
+
+.rollout-prompt-prefix {
+  color: #cdd6f4;
+  font-weight: 600;
+}
+
+.gen-tok {
+  display: inline;
+  padding: 0;
+  margin: 0;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: background-color 0.1s ease;
+}
+
+.gen-tok:hover {
+  background-color: rgba(34, 184, 207, 0.28);
+  box-shadow: 0 0 0 1px rgba(34, 184, 207, 0.55);
+}
+
+.gen-tok.cut-by-a {
+  background-color: rgba(47, 191, 113, 0.26);
+  color: #a7f3d0;
+  border-bottom: 2px solid var(--green);
+}
+
+.gen-tok.cut-by-a:hover {
+  background-color: rgba(47, 191, 113, 0.42);
+}
+
+.reasoning-box {
+  background: #101520;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 10px;
+  margin-bottom: 8px;
+}
+.reasoning-box summary { cursor: pointer; color: var(--muted); font-size: 12px; font-weight: 600; }
+.reasoning-box pre { white-space: pre-wrap; margin: 6px 0 0; font-size: 12px; color: #a9b8d0; }
+
+.placeholder { color: var(--muted); padding: 12px 4px; }
+
+.tooltip {
+  position: fixed;
+  z-index: 999;
+  background: #0b0f17;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  width: 250px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+  pointer-events: none;
+  font-size: 12px;
+}
+
+.tt-title {
+  font-weight: 700;
+  font-size: 13px;
+  margin-bottom: 8px;
+  color: var(--text);
+}
+
+.tt-title .tt-cut {
+  color: var(--green);
+}
+
+.tt-row {
+  display: grid;
+  grid-template-columns: 24px 1fr 52px;
+  gap: 6px;
+  align-items: center;
+  padding: 3px 4px;
+  border-radius: 4px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.tt-rank { color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+.tt-tok { white-space: pre; overflow: hidden; text-overflow: ellipsis; color: var(--text); }
+.tt-prob { text-align: right; font-variant-numeric: tabular-nums; color: var(--text); }
+
+.tt-row.tt-chosen {
+  background: rgba(47, 191, 113, 0.18);
+  border: 1px solid rgba(47, 191, 113, 0.45);
+}
+
+.tt-divider {
+  border-top: 1px solid var(--border);
+  margin: 5px 0;
+}
+
+.tt-foot {
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.system-prompt-wrap {
+  margin-bottom: 10px;
+}
+
+.opt-tag {
+  font-weight: 400;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.glossary {
+  margin-top: 10px;
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+}
+
+.glossary summary {
+  cursor: pointer;
+  color: var(--cyan);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.glossary-grid {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px;
+}
+
+.glossary-item {
+  background: #111723;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.glossary-item > strong {
+  display: block;
+  color: var(--text);
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+
+.glossary-item p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.glossary-item code {
+  color: var(--cyan);
+  background: rgba(34, 184, 207, 0.1);
+  padding: 1px 4px;
+  border-radius: 4px;
+  font-size: 11px;
+}
+
+
+===== tests\test_evaluate_distribution.mjs =====
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import test from "node:test";
+import vm from "node:vm";
+
+function loadAppFunctions() {
+  const appPath = path.resolve(import.meta.dirname, "..", "static", "app.js");
+  const source = fs.readFileSync(appPath, "utf8");
+
+  const makeEl = () => ({
+    value: "0",
+    textContent: "",
+    title: "",
+    className: "",
+    hidden: false,
+    disabled: false,
+    style: {},
+    firstChild: null,
+    addEventListener() {},
+    appendChild() {},
+    removeChild() {},
+  });
+
+  const context = {
+    document: {
+      getElementById: () => makeEl(),
+      createElement: () => makeEl(),
+      createTextNode: (text) => ({ textContent: text }),
+    },
+    window: { innerWidth: 1280, innerHeight: 720 },
+    fetch: () => Promise.resolve({ ok: false, json: async () => ({}) }),
+    setInterval,
+    clearInterval,
+    console,
+    Math,
+    JSON,
+    Set,
+    Promise,
+    parseFloat,
+    parseInt,
+    encodeURIComponent,
+  };
+
+  vm.createContext(context);
+  vm.runInContext(source, context, { filename: appPath });
+  return {
+    evaluateDistribution: context.evaluateDistribution,
+    analyzeStep: context.analyzeStep,
+    tokenToPromptText: context.tokenToPromptText,
+  };
+}
+
+const { evaluateDistribution } = loadAppFunctions();
+
+test("empty distribution returns defaults", () => {
+  const res = evaluateDistribution([], 1.0, 0, 1.0, 0.05, 0.0, 0.1);
+  assert.deepEqual(res, {
+    items: [],
+    pMax: 0,
+    cutoff: 0,
+    entropy: 0,
+    perplexity: 1,
+  });
+});
+
+test("temperature 0 puts all mass on first token", () => {
+  const tokens = [
+    { token: "a", prob: 0.6, logprob: Math.log(0.6) },
+    { token: "b", prob: 0.4, logprob: Math.log(0.4) },
+  ];
+  const res = evaluateDistribution(tokens, 0, 0, 1.0, 0.05, 0.0, 0.1);
+  assert.equal(res.items[0].sProb, 1);
+  assert.equal(res.items[1].sProb, 0);
+  assert.equal(res.items[0].kept, true);
+  assert.equal(res.items[1].kept, false);
+  assert.equal(res.items[1].reason, "MIN-P");
+  assert.ok(Math.abs(res.entropy) < 1e-9);
+  assert.ok(Math.abs(res.perplexity - 1) < 1e-9);
+});
+
+test("uniform 4-token distribution has entropy 2 bits and perplexity 4", () => {
+  const lp = Math.log(0.25);
+  const tokens = [
+    { token: "a", prob: 0.25, logprob: lp },
+    { token: "b", prob: 0.25, logprob: lp },
+    { token: "c", prob: 0.25, logprob: lp },
+    { token: "d", prob: 0.25, logprob: lp },
+  ];
+  const res = evaluateDistribution(tokens, 1.0, 0, 1.0, 0.0, 0.0, 0.1);
+  assert.ok(Math.abs(res.entropy - 2) < 1e-9);
+  assert.ok(Math.abs(res.perplexity - 4) < 1e-9);
+});
+
+test("temperature scaling keeps probabilities normalized", () => {
+  const tokens = [
+    { token: "a", prob: 0.7, logprob: Math.log(0.7) },
+    { token: "b", prob: 0.2, logprob: Math.log(0.2) },
+    { token: "c", prob: 0.1, logprob: Math.log(0.1) },
+  ];
+  const res = evaluateDistribution(tokens, 0.5, 0, 1.0, 0.0, 0.0, 0.1);
+  const sum = res.items.reduce((acc, item) => acc + item.sProb, 0);
+  assert.ok(Math.abs(sum - 1) < 1e-9);
+  assert.ok(res.items[0].sProb > 0.7);
+});
+
+test("top_k, top_p and min_p reasons are assigned correctly", () => {
+  const tokens = [
+    { token: "a", prob: 0.5, logprob: Math.log(0.5) },
+    { token: "b", prob: 0.3, logprob: Math.log(0.3) },
+    { token: "c", prob: 0.15, logprob: Math.log(0.15) },
+    { token: "d", prob: 0.05, logprob: Math.log(0.05) },
+  ];
+
+  // min_p = 0.2 -> cutoff = 0.2 * 0.5 = 0.1 -> "d" pruned by MIN-P
+  const byMinP = evaluateDistribution(tokens, 1.0, 0, 1.0, 0.2, 0.0, 0.1);
+  assert.equal(byMinP.items[3].kept, false);
+  assert.equal(byMinP.items[3].reason, "MIN-P");
+
+  // top_k = 2 -> "c" pruned by TOP-K
+  const byTopK = evaluateDistribution(tokens, 1.0, 2, 1.0, 0.0, 0.0, 0.1);
+  assert.equal(byTopK.items[2].kept, false);
+  assert.equal(byTopK.items[2].reason, "TOP-K");
+
+  // top_p = 0.6 -> "a" (0.5) kept, "b" (cum=0.5 < 0.6) kept, "c" (cum=0.8 >= 0.6) pruned by TOP-P
+  const byTopP = evaluateDistribution(tokens, 1.0, 0, 0.6, 0.0, 0.0, 0.1);
+  assert.equal(byTopP.items[0].kept, true);
+  assert.equal(byTopP.items[1].kept, true);
+  assert.equal(byTopP.items[2].kept, false);
+  assert.equal(byTopP.items[2].reason, "TOP-P");
+});
+
+test("XTC preview excludes all above-threshold tokens except the last one", () => {
+  const tokens = [
+    { token: "a", prob: 0.5, logprob: Math.log(0.5) },
+    { token: "b", prob: 0.3, logprob: Math.log(0.3) },
+    { token: "c", prob: 0.15, logprob: Math.log(0.15) },
+    { token: "d", prob: 0.05, logprob: Math.log(0.05) },
+  ];
+  const res = evaluateDistribution(tokens, 1.0, 0, 1.0, 0.0, 0.5, 0.2);
+  assert.equal(res.items[0].kept, false);
+  assert.equal(res.items[0].xtcCut, true);
+  assert.equal(res.items[0].reason, "XTC");
+  assert.equal(res.items[1].kept, true);
+  assert.equal(res.items[1].xtcCut, false);
+});
+
+
+===== tests\test_providers.py =====
+import json
+import math
+import threading
+import unittest
+import urllib.error
+import urllib.request
+from unittest.mock import patch
+
+import app
+
+from providers import get_provider
+from providers.llama_cpp import LlamaCppProvider
+from providers.ollama import OllamaProvider
+from providers.openai_compat import OpenAICompatProvider
+
+
+class FakeHTTPResponse:
+    """Minimal fake urllib response used by provider tests."""
+
+    def __init__(self, *, body=None, lines=None):
+        self._body = body.encode("utf-8") if isinstance(body, str) else (body or b"")
+        self._lines = [
+            line if isinstance(line, bytes) else line.encode("utf-8")
+            for line in (lines or [])
+        ]
+        self.closed = False
+
+    def read(self):
+        return self._body
+
+    def close(self):
+        self.closed = True
+
+    def __iter__(self):
+        return iter(self._lines)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc, tb):
+        return False
+
+
+class ProviderSmokeTests(unittest.TestCase):
+    """Focused tests for backend adapters without starting a real HTTP server."""
+
+    def test_get_provider_registry(self):
+        self.assertIsInstance(get_provider("llama_cpp", "http://127.0.0.1:8089"), LlamaCppProvider)
+        self.assertIsInstance(get_provider("ollama", "http://127.0.0.1:11434"), OllamaProvider)
+        self.assertIsInstance(
+            get_provider("openai_compat", "http://127.0.0.1:8089/v1"), OpenAICompatProvider
+        )
+        with self.assertRaises(ValueError):
+            get_provider("unknown", "http://127.0.0.1:9999")
+
+    def test_llama_next_token_probs_normalizes_and_sorts(self):
+        payload = {
+            "completion_probabilities": [
+                {
+                    "top_logprobs": [
+                        {"token": "low", "logprob": -2.0},
+                        {"token": "high", "prob": 0.8},
+                        {"tok_str": "mid", "id": 7, "prob": 0.5},
+                    ]
+                }
+            ]
+        }
+
+        with patch(
+            "providers.llama_cpp.urllib.request.urlopen",
+            return_value=FakeHTTPResponse(body=json.dumps(payload)),
+        ):
+            provider = LlamaCppProvider("http://127.0.0.1:8089")
+            tokens = provider.next_token_probs(model="demo", prompt="ciao", top_n=3)
+
+        self.assertEqual([token["token"] for token in tokens], ["high", "mid", "low"])
+        self.assertAlmostEqual(tokens[0]["logprob"], math.log(0.8), places=6)
+        self.assertAlmostEqual(tokens[2]["prob"], math.exp(-2.0), places=6)
+        self.assertEqual(tokens[1]["id"], 7)
+
+    def test_llama_generate_stream_builds_xtc_payload_and_parses_sse(self):
+        captured = {}
+        response = FakeHTTPResponse(lines=[
+            'data: {"content":"Hi","reasoning_content":"think","completion_probabilities":[{"top_logprobs":[{"token":"Hi","logprob":-0.1}]}]}\n',
+            'data: [DONE]\n',
+        ])
+
+        def fake_urlopen(req, timeout=0):
+            captured["url"] = req.full_url
+            captured["timeout"] = timeout
+            captured["payload"] = json.loads(req.data.decode("utf-8"))
+            return response
+
+        updates = []
+        cancel_handlers = []
+
+        with patch("providers.llama_cpp.urllib.request.urlopen", side_effect=fake_urlopen):
+            provider = LlamaCppProvider("http://127.0.0.1:8089")
+            provider.generate_stream(
+                model="demo",
+                prompt="prompt",
+                max_tokens=42,
+                sampling={
+                    "temperature": 0.7,
+                    "top_k": 12,
+                    "top_p": 0.91,
+                    "min_p": 0.05,
+                    "repeat_penalty": 1.1,
+                    "repeat_last_n": 32,
+                    "xtc_probability": 0.25,
+                    "xtc_threshold": 0.2,
+                    "seed": 123,
+                },
+                on_update=updates.append,
+                top_n=7,
+                register_cancel=cancel_handlers.append,
+            )
+
+        self.assertEqual(captured["url"], "http://127.0.0.1:8089/completion")
+        self.assertEqual(
+            captured["payload"]["samplers"],
+            ["penalties", "temperature", "top_k", "top_p", "min_p", "xtc"],
+        )
+        self.assertEqual(captured["payload"]["n_probs"], 7)
+        self.assertEqual(captured["payload"]["n_predict"], 42)
+        self.assertEqual(captured["payload"]["seed"], 123)
+        self.assertEqual(len(updates), 1)
+        self.assertEqual(updates[0]["content"], "Hi")
+        self.assertEqual(updates[0]["reasoning"], "think")
+        self.assertAlmostEqual(updates[0]["alternatives"][0]["prob"], math.exp(-0.1), places=6)
+        self.assertEqual(len(cancel_handlers), 1)
+        self.assertFalse(response.closed)
+        cancel_handlers[0]()
+        self.assertTrue(response.closed)
+
+    def test_ollama_generate_stream_clamps_top_logprobs_and_parses_chunks(self):
+        captured = {}
+        response = FakeHTTPResponse(lines=[
+            '{"response":"A","thinking":"B","logprobs":[{"top_logprobs":[{"token":"A","logprob":-0.2},{"token":"B","logprob":-1.5}]}]}\n',
+        ])
+
+        def fake_urlopen(req, timeout=0):
+            captured["url"] = req.full_url
+            captured["timeout"] = timeout
+            captured["payload"] = json.loads(req.data.decode("utf-8"))
+            return response
+
+        updates = []
+        cancel_handlers = []
+
+        with patch("providers.ollama.urllib.request.urlopen", side_effect=fake_urlopen):
+            provider = OllamaProvider("http://127.0.0.1:11434")
+            provider.generate_stream(
+                model="demo",
+                prompt="prompt",
+                max_tokens=24,
+                sampling={"temperature": 0.8, "top_k": 20, "top_p": 0.95, "min_p": 0.02},
+                on_update=updates.append,
+                top_n=99,
+                register_cancel=cancel_handlers.append,
+            )
+
+        self.assertEqual(captured["url"], "http://127.0.0.1:11434/api/generate")
+        self.assertEqual(captured["payload"]["top_logprobs"], 20)
+        self.assertEqual(captured["payload"]["options"]["num_predict"], 24)
+        self.assertEqual(len(updates), 1)
+        self.assertEqual(updates[0]["content"], "A")
+        self.assertEqual(updates[0]["reasoning"], "B")
+        self.assertEqual(len(updates[0]["alternatives"]), 2)
+        self.assertAlmostEqual(updates[0]["alternatives"][0]["prob"], math.exp(-0.2), places=6)
+        self.assertEqual(len(cancel_handlers), 1)
+        self.assertFalse(response.closed)
+        cancel_handlers[0]()
+        self.assertTrue(response.closed)
+
+    def test_llama_prepends_system_prompt_without_chat_markers(self):
+        captured = {}
+        payload = {"completion_probabilities": []}
+
+        def fake_urlopen(req, timeout=0):
+            captured["payload"] = json.loads(req.data.decode("utf-8"))
+            return FakeHTTPResponse(body=json.dumps(payload))
+
+        with patch("providers.llama_cpp.urllib.request.urlopen", side_effect=fake_urlopen):
+            provider = LlamaCppProvider("http://127.0.0.1:8089")
+            provider.next_token_probs(
+                model="demo",
+                prompt="Write a short tale.",
+                system_prompt="You are a fantasy writer.",
+                top_n=5,
+            )
+
+        self.assertEqual(
+            captured["payload"]["prompt"],
+            "You are a fantasy writer.\n\nWrite a short tale.",
+        )
+
+    def test_ollama_prepends_system_prompt_without_chat_markers(self):
+        captured = {}
+
+        def fake_urlopen(req, timeout=0):
+            captured["payload"] = json.loads(req.data.decode("utf-8"))
+            return FakeHTTPResponse(body=json.dumps({"logprobs": []}))
+
+        with patch("providers.ollama.urllib.request.urlopen", side_effect=fake_urlopen):
+            provider = OllamaProvider("http://127.0.0.1:11434")
+            provider.next_token_probs(
+                model="demo",
+                prompt="Write a short tale.",
+                system_prompt="You are a fantasy writer.",
+                top_n=5,
+            )
+
+        self.assertEqual(
+            captured["payload"]["prompt"],
+            "You are a fantasy writer.\n\nWrite a short tale.",
+        )
+
+    def test_openai_compat_capabilities(self):
+        provider = OpenAICompatProvider("http://127.0.0.1:8000/v1")
+        caps = provider.capabilities()
+        self.assertTrue(caps["supports_native_chat"])
+        self.assertFalse(caps["supports_native_xtc"])
+        self.assertEqual(caps["max_top_logprobs"], 20)
+        self.assertTrue(caps.get("beta"))
+
+    def test_openai_compat_list_models(self):
+        provider = OpenAICompatProvider("http://127.0.0.1:8000/v1")
+        fake_body = json.dumps({"data": [{"id": "model-a"}, {"id": "model-b"}]})
+
+        with patch(
+            "providers.openai_compat.urllib.request.urlopen",
+            return_value=FakeHTTPResponse(body=fake_body),
+        ):
+            models = provider.list_models()
+
+        self.assertEqual(
+            models,
+            [{"id": "model-a", "loaded": True}, {"id": "model-b", "loaded": True}],
+        )
+
+    def test_openai_compat_next_token_caps_top_logprobs_and_filters_params(self):
+        provider = OpenAICompatProvider("http://127.0.0.1:8000/v1")
+        captured = {}
+
+        def fake_urlopen(req, timeout=180):
+            captured["url"] = req.full_url
+            captured["payload"] = json.loads(req.data.decode("utf-8"))
+            resp_data = {
+                "choices": [
+                    {
+                        "logprobs": {
+                            "content": [
+                                {
+                                    "top_logprobs": [
+                                        {"token": "the", "logprob": -0.2},
+                                        {"token": "a", "logprob": -1.5},
+                                    ]
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+            return FakeHTTPResponse(body=json.dumps(resp_data))
+
+        with patch("providers.openai_compat.urllib.request.urlopen", side_effect=fake_urlopen):
+            tokens = provider.next_token_probs("model-a", "Hello", top_n=100)
+
+        payload = captured["payload"]
+        self.assertEqual(captured["url"], "http://127.0.0.1:8000/v1/chat/completions")
+        self.assertIs(payload.get("logprobs"), True)
+        self.assertEqual(payload.get("top_logprobs"), 20)
+        for unsupported in ("min_p", "top_k", "repeat_penalty", "xtc_probability", "xtc_threshold"):
+            self.assertNotIn(unsupported, payload)
+        self.assertEqual(tokens[0]["token"], "the")
+        self.assertGreater(tokens[0]["prob"], tokens[1]["prob"])
+
+    def test_openai_compat_generate_stream_filters_unsupported_params(self):
+        provider = OpenAICompatProvider("http://127.0.0.1:8000/v1")
+        captured = {}
+        response = FakeHTTPResponse(lines=[
+            'data: {"choices":[{"delta":{"content":" world","reasoning_content":"step"},'
+            '"logprobs":{"content":[{"top_logprobs":[{"token":" world","logprob":-0.1}]}]}}]}
+',
+            'data: [DONE]
+',
+        ])
+
+        def fake_urlopen(req, timeout=600):
+            captured["url"] = req.full_url
+            captured["payload"] = json.loads(req.data.decode("utf-8"))
+            return response
+
+        updates = []
+        cancel_handlers = []
+        with patch("providers.openai_compat.urllib.request.urlopen", side_effect=fake_urlopen):
+            provider.generate_stream(
+                model="model-a",
+                prompt="Hello",
+                max_tokens=16,
+                sampling={
+                    "temperature": 0.7,
+                    "top_p": 0.95,
+                    "top_k": 40,
+                    "min_p": 0.05,
+                    "repeat_penalty": 1.1,
+                    "xtc_probability": 0.5,
+                    "seed": 42,
+                },
+                on_update=updates.append,
+                top_n=50,
+                register_cancel=cancel_handlers.append,
+            )
+
+        payload = captured["payload"]
+        self.assertEqual(captured["url"], "http://127.0.0.1:8000/v1/chat/completions")
+        self.assertIs(payload.get("logprobs"), True)
+        self.assertEqual(payload.get("top_logprobs"), 20)
+        self.assertEqual(payload.get("seed"), 42)
+        for unsupported in ("min_p", "top_k", "repeat_penalty", "xtc_probability", "xtc_threshold"):
+            self.assertNotIn(unsupported, payload)
+        self.assertEqual(len(updates), 1)
+        self.assertEqual(updates[0]["content"], " world")
+        self.assertEqual(updates[0]["reasoning"], "step")
+        self.assertEqual(len(updates[0]["alternatives"]), 1)
+        self.assertAlmostEqual(updates[0]["alternatives"][0]["prob"], math.exp(-0.1), places=6)
+        self.assertEqual(len(cancel_handlers), 1)
+        self.assertFalse(response.closed)
+        cancel_handlers[0]()
+        self.assertTrue(response.closed)
+
+
+class AppHandlerTests(unittest.TestCase):
+    """Unit tests for small handler helpers that do not require sockets."""
+
+    def test_read_json_or_400_returns_payload_for_valid_json(self):
+        handler = app.AppHandler.__new__(app.AppHandler)
+        handler._read_json = lambda: {"ok": True}
+        calls = []
+        handler._send_json = lambda code, payload: calls.append((code, payload))
+
+        body = handler._read_json_or_400()
+
+        self.assertEqual(body, {"ok": True})
+        self.assertEqual(calls, [])
+
+    def test_read_json_or_400_returns_400_for_invalid_json(self):
+        handler = app.AppHandler.__new__(app.AppHandler)
+
+        def raise_invalid_json():
+            raise json.JSONDecodeError("bad json", "{", 0)
+
+        calls = []
+        handler._read_json = raise_invalid_json
+        handler._send_json = lambda code, payload: calls.append((code, payload))
+
+        body = handler._read_json_or_400()
+
+        self.assertIsNone(body)
+        self.assertEqual(calls, [(400, {"error": "invalid JSON body"})])
+
+
+class ApiEndpointTests(unittest.TestCase):
+    """HTTP-level tests that exercise the stdlib server end to end."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.server = app.ThreadingHTTPServer(("127.0.0.1", 0), app.AppHandler)
+        cls.base_url = f"http://127.0.0.1:{cls.server.server_address[1]}"
+        cls.thread = threading.Thread(target=cls.server.serve_forever, daemon=True)
+        cls.thread.start()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.server.shutdown()
+        cls.server.server_close()
+        cls.thread.join(timeout=2)
+
+    def _post_invalid_json(self, path):
+        req = urllib.request.Request(
+            f"{self.base_url}{path}",
+            data=b"{invalid json",
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with self.assertRaises(urllib.error.HTTPError) as ctx:
+            urllib.request.urlopen(req, timeout=5)
+        self.assertEqual(ctx.exception.code, 400)
+        payload = json.loads(ctx.exception.read().decode("utf-8"))
+        self.assertEqual(payload, {"error": "invalid JSON body"})
+
+    def test_next_token_returns_400_for_invalid_json(self):
+        self._post_invalid_json("/api/next_token")
+
+    def test_stop_returns_400_for_invalid_json(self):
+        self._post_invalid_json("/api/stop")
+
+    def test_generate_returns_400_for_invalid_json(self):
+        self._post_invalid_json("/api/generate")
+
+    def test_config_returns_limits_and_provider_capabilities(self):
+        with urllib.request.urlopen(f"{self.base_url}/api/config", timeout=5) as resp:
+            payload = json.loads(resp.read().decode("utf-8"))
+
+        self.assertEqual(payload["limits"]["max_max_tokens"], app.MAX_MAX_TOKENS)
+        self.assertIn("llama_cpp", payload["providers"])
+        self.assertIn("ollama", payload["providers"])
+        self.assertIn("openai_compat", payload["providers"])
+        self.assertIn("supports_native_chat", payload["providers"]["llama_cpp"])
+        self.assertIn("max_top_logprobs", payload["providers"]["ollama"])
+
+
+if __name__ == "__main__":
+    unittest.main()
+

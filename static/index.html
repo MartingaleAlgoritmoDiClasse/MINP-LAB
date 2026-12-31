@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MinP-Lab</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!--
+    Main MinP-Lab UI layout.
+
+    Sections:
+    - top bar: provider detection, connection settings, model selection
+    - prompt card: input prompt plus rollout actions
+    - controls: sampling sliders and glossary
+    - comparison panels: A/B min-p visualization
+    - rollout output: stacked generated continuations
+  -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot"></span>
+      <h1>MinP-Lab</h1>
+      <span class="badge">v1.0</span>
+    </div>
+    <div class="detect-bar" id="detectBar">
+      <span class="status-pill" id="pillLlama">llama-server: ...</span>
+      <span class="status-pill" id="pillOllama">Ollama: ...</span>
+      <span class="status-pill" id="pillOpenAI">OpenAI-compat: ...</span>
+    </div>
+    <div class="conn-bar">
+      <select id="provider">
+        <option value="llama_cpp">llama-server</option>
+        <option value="ollama">Ollama</option>
+        <option value="openai_compat">OpenAI-compat (Beta)</option>
+      </select>
+      <input id="baseUrl" type="text" value="http://127.0.0.1:8089" placeholder="Base URL" />
+      <input id="apiKey" type="password" placeholder="API Key / Bearer (optional)" />
+      <button id="loadModelsBtn" class="btn secondary">Models</button>
+      <select id="modelSelect">
+        <option value="">-- select model --</option>
+      </select>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card prompt-card">
+      <div class="system-prompt-wrap">
+        <label for="systemPromptInput">System prompt <span class="opt-tag">(optional)</span></label>
+        <textarea id="systemPromptInput" rows="2" placeholder="E.g. You are an expert creative writer. Write in fluent, vivid English."></textarea>
+      </div>
+
+      <label for="promptInput">Prompt</label>
+      <textarea id="promptInput" rows="3" placeholder="E.g. The old lighthouse stood on the cliff and">The old lighthouse stood on the cliff and</textarea>
+      <div class="prompt-actions">
+        <button id="inspectBtn" class="btn primary">Inspect next token</button>
+        <div class="gen-controls">
+          <label class="inline-label">Max token:
+            <input id="maxTokens" type="number" value="64" min="1" max="512" />
+          </label>
+          <label class="inline-label">Rollout:
+            <input id="numRollouts" type="number" value="3" min="1" max="10" />
+          </label>
+          <button id="generateBtn" class="btn accent">Generate N rollouts</button>
+          <button id="stopGenBtn" class="btn secondary" hidden>Stop</button>
+          <button id="clearRolloutsBtn" class="btn secondary">Clear</button>
+          <button id="loadDemoBtn" class="btn secondary">Load Demo</button>
+        </div>
+        <span id="statusMsg" class="status-msg"></span>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="sliders-grid">
+        <div class="slider-group">
+          <div class="slider-head"><span>Temperature</span><strong id="tempVal">1.00</strong></div>
+          <input id="temp" type="range" min="0" max="2" step="0.05" value="1.0" />
+        </div>
+        <div class="slider-group">
+          <div class="slider-head"><span>Top-K (0 = off)</span><strong id="topKVal">0</strong></div>
+          <input id="topK" type="range" min="0" max="100" step="1" value="0" />
+        </div>
+        <div class="slider-group">
+          <div class="slider-head"><span>Top-P</span><strong id="topPVal">1.00</strong></div>
+          <input id="topP" type="range" min="0.05" max="1" step="0.01" value="1.0" />
+        </div>
+        <div class="slider-group">
+          <div class="slider-head"><span>min-p A (Strict)</span><strong id="minPAVal">0.050</strong></div>
+          <input id="minPA" type="range" min="0" max="0.3" step="0.001" value="0.05" />
+        </div>
+        <div class="slider-group">
+          <div class="slider-head"><span>min-p B (Permissive)</span><strong id="minPBVal">0.005</strong></div>
+          <input id="minPB" type="range" min="0" max="0.3" step="0.001" value="0.005" />
+        </div>
+      </div>
+
+      <details class="advanced">
+        <summary>Advanced parameters (Seed, Repeat Penalty, XTC)</summary>
+        <div class="sliders-grid adv-grid">
+          <div class="slider-group">
+            <div class="slider-head"><span>Seed (empty = random)</span></div>
+            <input id="seed" type="number" placeholder="e.g. 42" />
+          </div>
+          <div class="slider-group">
+            <div class="slider-head"><span>Repeat Penalty</span><strong id="repeatPenaltyVal">1.00</strong></div>
+            <input id="repeatPenalty" type="range" min="1.0" max="1.5" step="0.01" value="1.0" />
+          </div>
+          <div class="slider-group">
+            <div class="slider-head"><span>Repeat Last N</span><strong id="repeatLastNVal">64</strong></div>
+            <input id="repeatLastN" type="range" min="0" max="512" step="16" value="64" />
+          </div>
+          <div class="slider-group">
+            <div class="slider-head">
+              <span>XTC Probability</span>
+              <strong id="xtcProbVal">0.00</strong>
+            </div>
+            <input id="xtcProb" type="range" min="0" max="1" step="0.05" value="0.0" />
+            <small id="xtcHint" class="hint">Enabled on llama-server; UI-only preview on Ollama and OpenAI-compat (Beta)</small>
+          </div>
+          <div class="slider-group">
+            <div class="slider-head"><span>XTC Threshold</span><strong id="xtcThreshVal">0.10</strong></div>
+            <input id="xtcThresh" type="range" min="0.0" max="0.5" step="0.01" value="0.10" />
+          </div>
+        </div>
+      </details>
+
+      <details class="glossary">
+        <summary>? Sampling parameter glossary</summary>
+        <div class="glossary-grid">
+          <div class="glossary-item">
+            <strong>Temperature</strong>
+            <p>Scales model confidence. Low values (<code>0.0–0.3</code>) make output more deterministic and repetitive; <code>1.0</code> is neutral; higher values (<code>1.2–2.0</code>) increase creativity and the risk of mistakes.</p>
+          </div>
+          <div class="glossary-item">
+            <strong>Top-K</strong>
+            <p>Limits selection to the top <em>K</em> most probable tokens overall. When set to <code>0</code>, it is disabled and other filters apply normally.</p>
+          </div>
+          <div class="glossary-item">
+            <strong>Top-P (Nucleus Sampling)</strong>
+            <p>Keeps only the smallest token subset whose cumulative probability reaches threshold <em>P</em> (e.g. <code>0.90</code> = 90%), trimming the long tail.</p>
+          </div>
+          <div class="glossary-item">
+            <strong>min-p A (Strict) vs B (Permissive)</strong>
+            <p>Prunes all tokens with probability lower than <code>min_p × P_max</code>, where <code>P_max</code> is the most likely token. <strong>B</strong> drives actual rollout generation; tokens allowed by B but pruned by <strong>A</strong> are highlighted in <strong>green (cut by A)</strong>.</p>
+          </div>
+          <div class="glossary-item">
+            <strong>Seed</strong>
+            <p>Fixes the random seed so runs are reproducible and slider changes can be compared exactly. Empty = random.</p>
+          </div>
+          <div class="glossary-item">
+            <strong>Repeat Penalty &amp; Last N</strong>
+            <p>Penalizes tokens that appeared in the last <em>N</em> context tokens to reduce loops or repetitive phrases (<code>1.00</code> = no penalty).</p>
+          </div>
+          <div class="glossary-item">
+            <strong>XTC (Exclude Top Choices)</strong>
+              <p>With probability <code>xtc_probability</code>, excludes the most obvious tokens above <code>xtc_threshold</code> (except the last one) to force less predictable choices. The UI panels always show a <strong>deterministic preview</strong> when <code>xtc_probability &gt; 0</code>. It is sent natively only to <code>llama-server</code>; on <strong>Ollama</strong> and <strong>OpenAI-compat (Beta)</strong> it is UI-only and not sent during generation.</p>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <section class="compare-grid">
+      <div class="card panel">
+        <div class="panel-head">
+          <h2>Panel A — min-p: <span id="panelATitle">0.050</span></h2>
+          <span id="panelAMeta" class="meta">Waiting for inspection...</span>
+        </div>
+        <div id="panelABars" class="token-list"></div>
+      </div>
+
+      <div class="card panel">
+        <div class="panel-head">
+          <h2>Panel B — min-p: <span id="panelBTitle">0.005</span></h2>
+          <span id="panelBMeta" class="meta">Waiting for inspection...</span>
+        </div>
+        <div id="panelBBars" class="token-list"></div>
+      </div>
+    </section>
+
+    <p class="hint">
+      Note: Entropy (H, in bits) and Perplexity (PPL = 2<sup>H</sup>) are lower-bound estimates
+      computed over the returned top-N tokens (up to 100 on llama-server, max 20 on Ollama and OpenAI-compat).
+    </p>
+
+    <section class="card output-card">
+      <div class="panel-head">
+        <h2>Alternative rollouts</h2>
+        <span class="meta">Green tokens are <strong>cut by A</strong> • Hover to inspect alternatives • Click to fork</span>
+      </div>
+
+      <div id="rolloutsContainer" class="rollouts-container">
+        <div class="placeholder">Click "Generate N rollouts" to create multiple stacked continuations (#1, #2, #3...) from the same prompt.</div>
+      </div>
+    </section>
+  </main>
+
+  <div id="tooltip" class="tooltip" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

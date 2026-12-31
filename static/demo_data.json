@@ -1,0 +1,402 @@
+{
+  "prompt": "The old lighthouse stood on the cliff and",
+  "system_prompt": "",
+  "tokens": [
+    {
+      "token": " watched",
+      "id": 101,
+      "logprob": -1.12,
+      "prob": 0.3263
+    },
+    {
+      "token": " looked",
+      "id": 102,
+      "logprob": -1.48,
+      "prob": 0.2276
+    },
+    {
+      "token": " glowed",
+      "id": 103,
+      "logprob": -2.15,
+      "prob": 0.1165
+    },
+    {
+      "token": " cast",
+      "id": 104,
+      "logprob": -2.51,
+      "prob": 0.0813
+    },
+    {
+      "token": " faced",
+      "id": 105,
+      "logprob": -2.92,
+      "prob": 0.0539
+    },
+    {
+      "token": " stood",
+      "id": 106,
+      "logprob": -3.18,
+      "prob": 0.0416
+    },
+    {
+      "token": " waited",
+      "id": 107,
+      "logprob": -3.45,
+      "prob": 0.0317
+    },
+    {
+      "token": " leaned",
+      "id": 108,
+      "logprob": -3.72,
+      "prob": 0.0242
+    },
+    {
+      "token": " loomed",
+      "id": 109,
+      "logprob": -3.98,
+      "prob": 0.0187
+    },
+    {
+      "token": " stared",
+      "id": 110,
+      "logprob": -4.25,
+      "prob": 0.0143
+    },
+    {
+      "token": " blinked",
+      "id": 111,
+      "logprob": -4.55,
+      "prob": 0.0106
+    },
+    {
+      "token": " swept",
+      "id": 112,
+      "logprob": -4.82,
+      "prob": 0.0081
+    },
+    {
+      "token": " groaned",
+      "id": 113,
+      "logprob": -5.1,
+      "prob": 0.0061
+    },
+    {
+      "token": " shone",
+      "id": 114,
+      "logprob": -5.38,
+      "prob": 0.0046
+    },
+    {
+      "token": " kept",
+      "id": 115,
+      "logprob": -5.65,
+      "prob": 0.0035
+    },
+    {
+      "token": " shuddered",
+      "id": 116,
+      "logprob": -5.95,
+      "prob": 0.0026
+    },
+    {
+      "token": " hummed",
+      "id": 117,
+      "logprob": -6.3,
+      "prob": 0.0018
+    },
+    {
+      "token": " weathered",
+      "id": 118,
+      "logprob": -6.65,
+      "prob": 0.0013
+    },
+    {
+      "token": " tilted",
+      "id": 119,
+      "logprob": -7.1,
+      "prob": 0.0008
+    },
+    {
+      "token": " whispered",
+      "id": 120,
+      "logprob": -7.5,
+      "prob": 0.0006
+    }
+  ],
+  "rollouts": [
+    {
+      "id": 1,
+      "basePrompt": "The old lighthouse stood on the cliff and",
+      "systemPrompt": "",
+      "reasoning": "",
+      "done": true,
+      "error": null,
+      "stopped": false,
+      "stopRequested": false,
+      "history": [
+        {
+          "token": " watched",
+          "alternatives": [
+            {
+              "token": " watched",
+              "logprob": -1.12,
+              "prob": 0.3263
+            },
+            {
+              "token": " looked",
+              "logprob": -1.48,
+              "prob": 0.2276
+            },
+            {
+              "token": " glowed",
+              "logprob": -2.15,
+              "prob": 0.1165
+            }
+          ]
+        },
+        {
+          "token": " the",
+          "alternatives": [
+            {
+              "token": " the",
+              "logprob": -0.35,
+              "prob": 0.7047
+            },
+            {
+              "token": " over",
+              "logprob": -1.65,
+              "prob": 0.192
+            },
+            {
+              "token": " silently",
+              "logprob": -3.1,
+              "prob": 0.045
+            }
+          ]
+        },
+        {
+          "token": " storm",
+          "alternatives": [
+            {
+              "token": " sea",
+              "logprob": -0.92,
+              "prob": 0.3985
+            },
+            {
+              "token": " waves",
+              "logprob": -1.25,
+              "prob": 0.2865
+            },
+            {
+              "token": " storm",
+              "logprob": -2.05,
+              "prob": 0.1287
+            }
+          ]
+        },
+        {
+          "token": " roll",
+          "alternatives": [
+            {
+              "token": " roll",
+              "logprob": -1.3,
+              "prob": 0.2725
+            },
+            {
+              "token": " approach",
+              "logprob": -1.45,
+              "prob": 0.2346
+            },
+            {
+              "token": " break",
+              "logprob": -2.2,
+              "prob": 0.1108
+            }
+          ]
+        },
+        {
+          "token": " in.",
+          "alternatives": [
+            {
+              "token": " in.",
+              "logprob": -0.55,
+              "prob": 0.5769
+            },
+            {
+              "token": " closer.",
+              "logprob": -1.55,
+              "prob": 0.2122
+            },
+            {
+              "token": " across",
+              "logprob": -2.4,
+              "prob": 0.0907
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "basePrompt": "The old lighthouse stood on the cliff and",
+      "systemPrompt": "",
+      "reasoning": "",
+      "done": true,
+      "error": null,
+      "stopped": false,
+      "stopRequested": false,
+      "history": [
+        {
+          "token": " shuddered",
+          "alternatives": [
+            {
+              "token": " watched",
+              "logprob": -1.12,
+              "prob": 0.3263
+            },
+            {
+              "token": " looked",
+              "logprob": -1.48,
+              "prob": 0.2276
+            },
+            {
+              "token": " shuddered",
+              "logprob": -5.95,
+              "prob": 0.0026
+            }
+          ]
+        },
+        {
+          "token": " as",
+          "alternatives": [
+            {
+              "token": " as",
+              "logprob": -0.7,
+              "prob": 0.4966
+            },
+            {
+              "token": " under",
+              "logprob": -1.35,
+              "prob": 0.2592
+            },
+            {
+              "token": " against",
+              "logprob": -2.1,
+              "prob": 0.1225
+            }
+          ]
+        },
+        {
+          "token": " salt",
+          "alternatives": [
+            {
+              "token": " wind",
+              "logprob": -0.95,
+              "prob": 0.3867
+            },
+            {
+              "token": " waves",
+              "logprob": -1.3,
+              "prob": 0.2725
+            },
+            {
+              "token": " salt",
+              "logprob": -3.8,
+              "prob": 0.0224
+            }
+          ]
+        },
+        {
+          "token": " spray",
+          "alternatives": [
+            {
+              "token": " spray",
+              "logprob": -0.45,
+              "prob": 0.6376
+            },
+            {
+              "token": " hammered",
+              "logprob": -1.8,
+              "prob": 0.1653
+            },
+            {
+              "token": " stung",
+              "logprob": -3.2,
+              "prob": 0.0408
+            }
+          ]
+        },
+        {
+          "token": " lashed",
+          "alternatives": [
+            {
+              "token": " hit",
+              "logprob": -0.9,
+              "prob": 0.4066
+            },
+            {
+              "token": " lashed",
+              "logprob": -1.6,
+              "prob": 0.2019
+            },
+            {
+              "token": " struck",
+              "logprob": -1.85,
+              "prob": 0.1572
+            }
+          ]
+        },
+        {
+          "token": " its",
+          "alternatives": [
+            {
+              "token": " its",
+              "logprob": -0.25,
+              "prob": 0.7788
+            },
+            {
+              "token": " the",
+              "logprob": -1.7,
+              "prob": 0.1827
+            }
+          ]
+        },
+        {
+          "token": " stone",
+          "alternatives": [
+            {
+              "token": " stone",
+              "logprob": -0.8,
+              "prob": 0.4493
+            },
+            {
+              "token": " weathered",
+              "logprob": -1.4,
+              "prob": 0.2466
+            },
+            {
+              "token": " glass.",
+              "logprob": -2.35,
+              "prob": 0.0954
+            }
+          ]
+        },
+        {
+          "token": " walls.",
+          "alternatives": [
+            {
+              "token": " walls.",
+              "logprob": -0.4,
+              "prob": 0.6703
+            },
+            {
+              "token": " base.",
+              "logprob": -1.55,
+              "prob": 0.2122
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
