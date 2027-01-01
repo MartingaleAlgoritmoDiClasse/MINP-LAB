@@ -12,7 +12,8 @@ A lightweight, **zero-dependency** local web UI to inspect LLM next-token probab
   - **Ollama:** Native `/api/generate` support with `raw: true`, automatic `top_logprobs` clamp (`20`), and thinking/reasoning output.
   - **OpenAI-compat (Beta):** Adapter for OpenAI-compatible servers (`providers/openai_compat.py`), with `top_logprobs` capped at `20` and strict-API-safe parameter filtering.
 - **Real-time A/B min-p comparison:** Fetches the token distribution once per step and recomputes sliders, **Entropy ($H$)**, and **Log Perplexity ($\ln 2^H$)** instantaneously in the browser.
-- **Post-generation inspection & fork:** Multiple rollouts with per-token hover tooltips, `cut by A` highlighting, `% cut by A`, `avg logp`, and click-to-fork.
+- **Post-generation inspection & fork:** Multiple rollouts with per-token hover tooltips, interactive per-rollout **entropy sparklines**, `cut by A` highlighting, `% cut by A`, `avg logp`, and click-to-fork.
+- **Static Demo Mode:** Offline interactive mode (`static/demo.js` + `static/demo_data.json`) with curated presets, rollout step navigation, and pre-recorded branch trees—deployable directly on GitHub Pages.
 - **Proxy-friendly by design:** Relative API paths (`api/...`) and JSON polling instead of SSE, so it works out of the box behind buffering reverse proxies (e.g. Jupyter / Google Cloud Workbench).
 - **Cooperative stop & server limits:** Server-side stream cancellation (`/api/stop`), job TTL cleanup, concurrent job cap, and input clamping exposed via `GET /api/config`.
 
@@ -64,7 +65,7 @@ Open `http://127.0.0.1:8091` in your browser.
 │   ├── test_providers.py               # Python unit & smoke tests
 │   └── test_evaluate_distribution.mjs  # JS tests for evaluateDistribution()
 ├── .github/workflows/
-│   ├── ci.yml                          # CI (Python & Node 22)
+│   ├── ci.yml                          # CI (Python 3.11–3.13 & Node 22)
 │   └── pages.yml                       # GitHub Pages static demo deployment
 ├── LICENSE
 └── README.md
@@ -88,6 +89,7 @@ python3 -m unittest discover -s tests -v
 Check syntax and run the JavaScript tests (Node 22+):
 
 ```bash
+node --check static/demo.js
 node --check static/app.js
 node --test tests/test_evaluate_distribution.mjs
 ```
@@ -97,6 +99,15 @@ node --test tests/test_evaluate_distribution.mjs
 - Binds to `127.0.0.1` by default.
 - The frontend avoids `innerHTML` and renders model output exclusively via `createElement` and `textContent`.
 - Arbitrary `base_url` values are accepted by design so you can point MinP-Lab at local ports, SSH tunnels, or trusted relays. Avoid exposing this server directly to untrusted networks or setting `HOST=0.0.0.0` without a protective proxy/authentication layer.
+
+## Inspiration & Acknowledgments
+
+This project is inspired by **Salvatore Sanfilippo (`antirez`)** and his practical walkthrough on the `min-p` sampling dilemma and relative probability cutoffs (*Dwarf Star Predict*):
+
+- **Video:** [Il dilemma di min-p nel sampling](https://www.youtube.com/watch?v=vWOQFvroB1I)
+- **Min-p paper:** Nguyen et al., [*Turning Up the Heat: Min-p Sampling for Creative and Coherent LLM Outputs*](https://arxiv.org/abs/2407.01082)
+- **Nucleus Sampling (Top-p):** Holtzman et al., [*The Curious Case of Neural Text Degeneration*](https://arxiv.org/abs/1904.09751)
+- **XTC (Exclude Top Choices):** Originally introduced by `p-e-w` in the local-LLM community (`text-generation-webui` / `llama.cpp`) to curb repetitive high-probability phrasing.
 
 ## License
 
