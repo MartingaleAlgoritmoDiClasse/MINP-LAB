@@ -31,6 +31,21 @@ const DemoController = (() => {
     if (el("demoHeaderActions")) el("demoHeaderActions").hidden = !enabled;
     if (el("demoPromptPreview")) el("demoPromptPreview").hidden = !enabled;
 
+    const demoPillLabels = [
+      ["pillLlama", "llama-server"],
+      ["pillOllama", "Ollama"],
+      ["pillOpenAI", "OpenAI-compat"],
+    ];
+    if (enabled) {
+      demoPillLabels.forEach(([id, label]) => {
+        const pill = el(id);
+        if (!pill) return;
+        pill.className = "status-pill offline";
+        pill.textContent = `${label}: local only`;
+        pill.title = "Static demo mode: run `python3 app.py` locally to auto-detect and connect to local models.";
+      });
+    }
+
     const rolloutsMeta = el("rolloutsMeta");
     if (rolloutsMeta) {
       clearNode(rolloutsMeta);

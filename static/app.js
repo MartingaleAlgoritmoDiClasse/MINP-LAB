@@ -159,7 +159,18 @@ function applySuggestedSampling(suggested) {
   }
 }
 
+const DEFAULT_PROVIDER_URLS = {
+  llama_cpp: "http://127.0.0.1:8089",
+  ollama: "http://127.0.0.1:11434",
+  openai_compat: "http://127.0.0.1:8089/v1",
+};
+
 async function loadConfig() {
+  if (typeof window !== "undefined" && window.location?.hostname?.endsWith(".github.io")) {
+    appConfig = null;
+    demo?.setUiMode(true);
+    return false;
+  }
   try {
     const res = await fetch("api/config");
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -543,6 +554,18 @@ async function detectBackends() {
 }
 
 async function loadModels() {
+  if (demo?.isActive()) {
+    el("statusMsg").textContent = "Demo mode: run python3 app.py locally to connect to a model server.";
+    const sel = el("modelSelect");
+    if (sel) {
+      clearNode(sel);
+      const opt = document.createElement("option");
+      opt.value = "";
+      opt.textContent = "-- run python3 app.py locally --";
+      sel.appendChild(opt);
+    }
+    return;
+  }
   const conn = getConn();
   el("statusMsg").textContent = "Loading models...";
   try {
@@ -691,7 +714,7 @@ demo?.init({
 
 el("provider").addEventListener("change", (e) => {
   const providerName = e.target.value;
-  const defaultUrl = appConfig?.providers?.[providerName]?.default_url;
+  const defaultUrl = appConfig?.providers?.[providerName]?.default_url || DEFAULT_PROVIDER_URLS[providerName];
   if (defaultUrl) el("baseUrl").value = defaultUrl;
   applyProviderHint(providerName);
 });
