@@ -210,6 +210,87 @@ input, select, textarea {
   font-weight: 600;
 }
 
+.rollout-sparkline-wrap {
+  position: relative;
+  height: 28px;
+  margin-bottom: 8px;
+  background: #090d14;
+  border: 1px solid rgba(42, 53, 72, 0.7);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.rollout-sparkline-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.spark-area {
+  fill: rgba(34, 184, 207, 0.13);
+}
+
+.spark-line {
+  fill: none;
+  stroke: var(--cyan);
+  stroke-width: 1.5;
+}
+
+.spark-label {
+  position: absolute;
+  top: 2px;
+  right: 6px;
+  font-size: 10px;
+  color: var(--muted);
+  opacity: 0.75;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.spark-dots-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.spark-dot {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.spark-dot.cut-by-a {
+  background: var(--green);
+  box-shadow: 0 0 0 1px #090d14;
+}
+
+.spark-dot.active-step {
+  width: 8px;
+  height: 8px;
+  background: #fff;
+  border: 2px solid var(--cyan);
+  z-index: 2;
+}
+
+.spark-hits-layer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  z-index: 3;
+}
+
+.spark-hit {
+  flex: 1;
+  height: 100%;
+  cursor: pointer;
+}
+
+.spark-hit:hover {
+  background: rgba(34, 184, 207, 0.12);
+}
+
 .rollout-text {
   display: block;
   white-space: pre-wrap;

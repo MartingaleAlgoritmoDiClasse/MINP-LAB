@@ -215,7 +215,7 @@ function getSampling(minPValue) {
 }
 
 function evaluateDistribution(tokens, temp, topK, topP, minP, xtcProb, xtcThresh) {
-  if (!tokens.length) return { items: [], pMax: 0, cutoff: 0, entropy: 0, perplexity: 1 };
+  if (!tokens.length) return { items: [], pMax: 0, cutoff: 0, entropy: 0, logPerplexity: 0 };
 
   let scaled;
   if (temp <= 0) {
@@ -236,7 +236,7 @@ function evaluateDistribution(tokens, temp, topK, topP, minP, xtcProb, xtcThresh
   for (const t of scaled) {
     if (t.sProb > 0) entropy -= t.sProb * Math.log2(t.sProb);
   }
-  const perplexity = Math.pow(2, entropy);
+  const logPerplexity = entropy * Math.LN2;
 
   let cum = 0;
   const items = scaled.map((t, idx) => {
@@ -260,7 +260,7 @@ function evaluateDistribution(tokens, temp, topK, topP, minP, xtcProb, xtcThresh
     }
   }
 
-  return { items, pMax, cutoff: minPCutoff, entropy, perplexity };
+  return { items, pMax, cutoff: minPCutoff, entropy, logPerplexity };
 }
 
 function renderPanel(containerId, metaId, evalResult, otherKeptSet) {
@@ -272,7 +272,7 @@ function renderPanel(containerId, metaId, evalResult, otherKeptSet) {
     `Kept: ${keptCount}/${evalResult.items.length}` +
     ` | threshold: ${(evalResult.cutoff * 100).toFixed(2)}%` +
     ` | H: ${evalResult.entropy.toFixed(2)} b` +
-    ` | PPL: ${evalResult.perplexity.toFixed(1)}`;
+    ` | log PPL: ${evalResult.logPerplexity.toFixed(2)}`;
   metaEl.title = "Lower bound computed on the returned top-N tokens (up to 100 on llama-server, 20 on Ollama and OpenAI-compat).";
 
   const inspection = demo?.getActiveInspection() || null;
@@ -343,7 +343,9 @@ function ordinal(n) {
 
 function analyzeStep(step, minPA, sampling) {
   const rawAlts = (step.alternatives || []).slice();
-  if (!rawAlts.length) return { rank: null, chosenProb: null, cutByA: false, reason: "KEPT", alts: [], thresholdA: 0 };
+  if (!rawAlts.length) {
+    return { rank: null, chosenProb: null, cutByA: false, reason: "KEPT", alts: [], thresholdA: 0, entropy: 0 };
+  }
 
   const evalRes = evaluateDistribution(
     rawAlts,
@@ -363,7 +365,91 @@ function analyzeStep(step, minPA, sampling) {
     reason: matched ? matched.reason : "UNKNOWN",
     alts: evalRes.items,
     thresholdA: evalRes.cutoff,
+    entropy: evalRes.entropy,
   };
+}
+
+function buildRolloutSparkline(rollout, stepPoints, isDemoMode) {
+  const wrap = document.createElement("div");
+  wrap.className = "rollout-sparkline-wrap";
+
+  const label = document.createElement("span");
+  label.className = "spark-label";
+  const maxH = Math.max(0.5, ...stepPoints.map((p) => p.info.entropy || 0));
+  label.textContent = `H max ${maxH.toFixed(1)}b`;
+  wrap.appendChild(label);
+
+  const svgNS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(svgNS, "svg");
+  svg.setAttribute("class", "rollout-sparkline-svg");
+  svg.setAttribute("viewBox", "0 0 100 100");
+  svg.setAttribute("preserveAspectRatio", "none");
+
+  const n = stepPoints.length;
+  const coords = stepPoints.map((p, idx) => {
+    const x = n === 1 ? 50 : (idx / (n - 1)) * 100;
+    const y = 92 - Math.min(1, (p.info.entropy || 0) / maxH) * 80;
+    return { x, y };
+  });
+
+  const polyPoints = coords.map((c) => `${c.x.toFixed(2)},${c.y.toFixed(2)}`).join(" ");
+  const areaPoints = `0,100 ${polyPoints} 100,100`;
+
+  const area = document.createElementNS(svgNS, "polygon");
+  area.setAttribute("class", "spark-area");
+  area.setAttribute("points", areaPoints);
+  svg.appendChild(area);
+
+  const line = document.createElementNS(svgNS, "polyline");
+  line.setAttribute("class", "spark-line");
+  line.setAttribute("vector-effect", "non-scaling-stroke");
+  line.setAttribute("points", polyPoints);
+  svg.appendChild(line);
+
+  wrap.appendChild(svg);
+
+  const dotsLayer = document.createElement("div");
+  dotsLayer.className = "spark-dots-layer";
+
+  const hitsLayer = document.createElement("div");
+  hitsLayer.className = "spark-hits-layer";
+
+  stepPoints.forEach((p, idx) => {
+    const c = coords[idx];
+    if (p.info.cutByA || p.isActiveStep) {
+      const dot = document.createElement("span");
+      dot.className = "spark-dot" + (p.info.cutByA ? " cut-by-a" : "") + (p.isActiveStep ? " active-step" : "");
+      dot.style.left = `${c.x}%`;
+      dot.style.top = `${c.y}%`;
+      dotsLayer.appendChild(dot);
+    }
+
+    const hit = document.createElement("div");
+    hit.className = "spark-hit";
+    hit.addEventListener("mouseenter", (e) => {
+      if (!p.info.alts.length) return;
+      const tt = el("tooltip");
+      buildTooltip(tt, { token: p.token }, p.info, !!(rollout.isDemo || isDemoMode));
+      tt.style.left = `${Math.min(window.innerWidth - 265, e.clientX + 12)}px`;
+      tt.style.top = `${Math.min(window.innerHeight - 210, e.clientY + 12)}px`;
+      tt.hidden = false;
+    });
+    hit.addEventListener("mouseleave", () => { el("tooltip").hidden = true; });
+    hit.addEventListener("click", () => {
+      el("tooltip").hidden = true;
+      if (demo && (rollout.isDemo || isDemoMode)) {
+        demo.inspectRolloutStep(rollout.id, p.stepIndex);
+      } else {
+        el("promptInput").value = p.currentFork;
+        inspectNextToken();
+      }
+    });
+    hitsLayer.appendChild(hit);
+  });
+
+  wrap.appendChild(dotsLayer);
+  wrap.appendChild(hitsLayer);
+  return wrap;
 }
 
 function renderRollouts() {
@@ -386,6 +472,7 @@ function renderRollouts() {
     let cutCount = 0;
     let logprobSum = 0;
     let logprobCount = 0;
+    const stepPoints = [];
     const textWrap = document.createElement("div");
     textWrap.className = "rollout-text";
     appendTextSpan(textWrap, "rollout-prompt-prefix", r.basePrompt);
@@ -408,6 +495,14 @@ function renderRollouts() {
       const span = appendTextSpan(textWrap, cls, step.token);
       const currentFork = forkPrefix;
       forkPrefix += step.token;
+
+      stepPoints.push({
+        stepIndex,
+        token: step.token,
+        info,
+        isActiveStep,
+        currentFork,
+      });
 
       span.addEventListener("mouseenter", (e) => {
         if (!info.alts.length) return;
@@ -447,6 +542,10 @@ function renderRollouts() {
       appendTextSpan(head, "rollout-cut-badge", `${cutCount} cut by A (${cutPct.toFixed(1)}%)`);
     }
     card.appendChild(head);
+
+    if (stepPoints.length >= 2 && stepPoints.some((p) => p.info.alts.length > 0)) {
+      card.appendChild(buildRolloutSparkline(r, stepPoints, isDemoMode));
+    }
 
     if (r.reasoning) {
       const det = document.createElement("details");

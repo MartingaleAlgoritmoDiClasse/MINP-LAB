@@ -65,10 +65,10 @@ test("temperature 0 puts all mass on first token", () => {
   assert.equal(res.items[1].kept, false);
   assert.equal(res.items[1].reason, "MIN-P");
   assert.ok(Math.abs(res.entropy) < 1e-9);
-  assert.ok(Math.abs(res.perplexity - 1) < 1e-9);
+  assert.ok(Math.abs(res.logPerplexity) < 1e-9);
 });
 
-test("uniform 4-token distribution has entropy 2 bits and perplexity 4", () => {
+test("uniform 4-token distribution has entropy 2 bits and log perplexity 2*ln(2)", () => {
   const lp = Math.log(0.25);
   const tokens = [
     { token: "a", prob: 0.25, logprob: lp },
@@ -78,7 +78,7 @@ test("uniform 4-token distribution has entropy 2 bits and perplexity 4", () => {
   ];
   const res = evaluateDistribution(tokens, 1.0, 0, 1.0, 0.0, 0.0, 0.1);
   assert.ok(Math.abs(res.entropy - 2) < 1e-9);
-  assert.ok(Math.abs(res.perplexity - 4) < 1e-9);
+  assert.ok(Math.abs(res.logPerplexity - 2 * Math.LN2) < 1e-9);
 });
 
 test("temperature scaling keeps probabilities normalized", () => {
