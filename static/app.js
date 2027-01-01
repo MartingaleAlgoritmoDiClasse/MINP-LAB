@@ -335,7 +335,7 @@ function ordinal(n) {
 function analyzeStep(step, minPA, sampling) {
   const rawAlts = (step.alternatives || []).slice();
   if (!rawAlts.length) {
-    return { rank: null, chosenProb: null, cutByA: false, reason: "KEPT", alts: [], thresholdA: 0, entropy: 0 };
+    return { rank: null, chosenProb: null, cutByA: false, reason: "KEPT", alts: [], thresholdA: 0, entropy: 0, logPerplexity: 0 };
   }
 
   const evalRes = evaluateDistribution(
@@ -357,6 +357,7 @@ function analyzeStep(step, minPA, sampling) {
     alts: evalRes.items,
     thresholdA: evalRes.cutoff,
     entropy: evalRes.entropy,
+    logPerplexity: evalRes.logPerplexity,
   };
 }
 
@@ -387,8 +388,8 @@ function buildRolloutSparkline(rollout, stepPoints, isDemoMode) {
 
   const label = document.createElement("span");
   label.className = "spark-label";
-  const maxH = Math.max(0.5, ...stepPoints.map((p) => p.info.entropy || 0));
-  label.textContent = `H max ${maxH.toFixed(1)}b`;
+  const maxLogPpl = Math.max(0.5 * Math.LN2, ...stepPoints.map((p) => p.info.logPerplexity || 0));
+  label.textContent = `log PPL max ${maxLogPpl.toFixed(2)}`;
   wrap.appendChild(label);
 
   const svgNS = "http://www.w3.org/2000/svg";
@@ -400,7 +401,7 @@ function buildRolloutSparkline(rollout, stepPoints, isDemoMode) {
   const n = stepPoints.length;
   const coords = stepPoints.map((p, idx) => {
     const x = n === 1 ? 50 : (idx / (n - 1)) * 100;
-    const y = 92 - Math.min(1, (p.info.entropy || 0) / maxH) * 80;
+    const y = 92 - Math.min(1, (p.info.logPerplexity || 0) / maxLogPpl) * 80;
     return { x, y };
   });
 

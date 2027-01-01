@@ -12,7 +12,7 @@ A lightweight, **zero-dependency** local web UI to inspect LLM next-token probab
   - **Ollama:** Native `/api/generate` support with `raw: true`, automatic `top_logprobs` clamp (`20`), and thinking/reasoning output.
   - **OpenAI-compat (Beta):** Adapter for OpenAI-compatible servers (`providers/openai_compat.py`), with `top_logprobs` capped at `20` and strict-API-safe parameter filtering.
 - **Real-time A/B min-p comparison:** Fetches the token distribution once per step and recomputes sliders, **Entropy ($H$)**, and **Log Perplexity ($\ln 2^H$)** instantaneously in the browser.
-- **Post-generation inspection & fork:** Multiple rollouts with per-token hover tooltips, interactive per-rollout **entropy sparklines**, `cut by A` highlighting, `% cut by A`, `avg logp`, and click-to-fork.
+- **Post-generation inspection & fork:** Multiple rollouts with per-token hover tooltips, interactive per-rollout **log-perplexity sparklines**, `cut by A` highlighting, `% cut by A`, `avg logp`, and click-to-fork.
 - **Static Demo Mode:** Offline interactive mode (`static/demo.js` + `static/demo_data.json`) with curated presets, rollout step navigation, and pre-recorded branch trees—deployable directly on GitHub Pages.
 - **Proxy-friendly by design:** Relative API paths (`api/...`) and JSON polling instead of SSE, so it works out of the box behind buffering reverse proxies (e.g. Jupyter / Google Cloud Workbench).
 - **Cooperative stop & server limits:** Server-side stream cancellation (`/api/stop`), job TTL cleanup, concurrent job cap, and input clamping exposed via `GET /api/config`.
