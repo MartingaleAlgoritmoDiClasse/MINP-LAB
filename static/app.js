@@ -206,7 +206,12 @@ function getSampling(minPValue) {
 }
 
 function evaluateDistribution(tokens, temp, topK, topP, minP, xtcProb, xtcThresh) {
-  if (!tokens.length) return { items: [], pMax: 0, cutoff: 0, entropy: 0, logPerplexity: 0 };
+  if (!tokens.length) return { items: [], pMax: 0, cutoff: 0, entropy: 0, logPerplexity: 0, rawCoverage: 0 };
+
+  const rawCoverage = tokens.reduce(
+    (acc, t) => acc + (t.prob ?? (t.logprob !== undefined ? Math.exp(t.logprob) : 0)),
+    0
+  );
 
   let scaled;
   if (temp <= 0) {
@@ -251,7 +256,7 @@ function evaluateDistribution(tokens, temp, topK, topP, minP, xtcProb, xtcThresh
     }
   }
 
-  return { items, pMax, cutoff: minPCutoff, entropy, logPerplexity };
+  return { items, pMax, cutoff: minPCutoff, entropy, logPerplexity, rawCoverage };
 }
 
 function renderPanel(containerId, metaId, evalResult, otherKeptSet) {
@@ -259,12 +264,14 @@ function renderPanel(containerId, metaId, evalResult, otherKeptSet) {
   clearNode(container);
   const keptCount = evalResult.items.filter((i) => i.kept).length;
   const metaEl = el(metaId);
+  const covPct = Math.min(100, evalResult.rawCoverage * 100);
   metaEl.textContent =
     `Kept: ${keptCount}/${evalResult.items.length}` +
     ` | threshold: ${(evalResult.cutoff * 100).toFixed(2)}%` +
+    ` | cov: ${covPct.toFixed(1)}%` +
     ` | H: ${evalResult.entropy.toFixed(2)} b` +
     ` | log PPL: ${evalResult.logPerplexity.toFixed(2)}`;
-  metaEl.title = "Lower bound computed on the returned top-N tokens (up to 100 on llama-server, 20 on Ollama and OpenAI-compat).";
+  metaEl.title = "cov = cumulative raw probability of the returned top-N tokens before renormalization. H and log PPL are lower-bound estimates computed on that slice (up to 100 on llama-server, 20 on Ollama and OpenAI-compat).";
 
   const inspection = demo?.getActiveInspection() || null;
   const chosenToken = inspection?.source === "rollout" ? inspection.chosenToken : null;

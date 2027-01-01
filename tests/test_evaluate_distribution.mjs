@@ -133,3 +133,22 @@ test("XTC preview excludes all above-threshold tokens except the last one", () =
   assert.equal(res.items[1].kept, true);
   assert.equal(res.items[1].xtcCut, false);
 });
+
+test("rawCoverage sums raw token probabilities before renormalization", () => {
+  const tokensWithLogprob = [
+    { token: "a", logprob: Math.log(0.5) },
+    { token: "b", logprob: Math.log(0.2) },
+  ];
+  const resLp = evaluateDistribution(tokensWithLogprob, 2.0, 0, 1.0, 0.0, 0.0, 0.1);
+  assert.ok(Math.abs(resLp.rawCoverage - 0.7) < 1e-9);
+
+  const tokensWithProb = [
+    { token: "a", prob: 0.4, logprob: Math.log(0.4) },
+    { token: "b", prob: 0.35, logprob: Math.log(0.35) },
+  ];
+  const resP = evaluateDistribution(tokensWithProb, 0.5, 0, 1.0, 0.0, 0.0, 0.1);
+  assert.ok(Math.abs(resP.rawCoverage - 0.75) < 1e-9);
+
+  const empty = evaluateDistribution([], 1.0, 0, 1.0, 0.0, 0.0, 0.1);
+  assert.equal(empty.rawCoverage, 0);
+});
