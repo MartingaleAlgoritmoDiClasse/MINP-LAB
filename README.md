@@ -77,6 +77,10 @@ Open `http://127.0.0.1:8091` in your browser.
 - **Sampler order (`llama_cpp.py`):** `generate_stream()` sends `samplers: ["penalties", "temperature", "top_k", "top_p", "min_p"]` (appending `"xtc"` when `xtc_probability > 0`), applying repetition penalties before truncation filters.
 - **OpenAI-compat (Beta):** `providers/openai_compat.py` caps `top_logprobs` at `20` and omits unsupported parameters (`min_p`, `top_k`, `repeat_penalty`, `xtc`) to prevent HTTP 400 errors on strict APIs.
 - **Capabilities:** `GET /api/config` exposes server limits and per-provider `capabilities()` so the UI adjusts hints and constraints dynamically.
+- **Top-N logprobs & coverage limit (`cov`):** HTTP inference APIs only return the top `N` tokens rather than the full vocabulary (up to `MAX_TOP_N = 100` on `llama-server`, capped at `20` on Ollama and OpenAI-compat). Returned per-token probabilities are **real**, computed over the full vocabulary, but the missing tail (`1 - cov`) is unobserved and the frontend renormalizes the returned slice when applying temperature/filters:
+  - **Entropy (`H`) and Log Perplexity (`log PPL`)** are **lower-bound estimates** and can noticeably underestimate uncertainty when `cov` is low (e.g. high temperature or flat/uncertain prompts).
+  - **`top_p`** becomes slightly more aggressive on the renormalized slice; **`min-p`** relative cutoffs remain invariant to renormalization as long as surviving tokens fall within the returned top `N`.
+  - Panels display **`cov`** (cumulative raw probability of the returned tokens before renormalization) so you can immediately tell how complete the slice is.
 
 ## Development & Tests
 
