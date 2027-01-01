@@ -124,28 +124,31 @@ function providerCapabilities(providerName) {
 }
 
 const SLIDER_DEFS = [
-  { id: "temp", key: "temp", presetKey: "temp", type: "float", decimals: 2 },
-  { id: "topK", key: "topK", presetKey: "top_k", type: "int" },
-  { id: "topP", key: "topP", presetKey: "top_p", type: "float", decimals: 2 },
+  { id: "temp", key: "temp", presetKey: "temp", samplingKey: "temperature", type: "float", decimals: 2 },
+  { id: "topK", key: "topK", presetKey: "top_k", samplingKey: "top_k", type: "int" },
+  { id: "topP", key: "topP", presetKey: "top_p", samplingKey: "top_p", type: "float", decimals: 2 },
   { id: "minPA", key: "minPA", presetKey: "min_p_a", type: "float", decimals: 3 },
   { id: "minPB", key: "minPB", presetKey: "min_p_b", type: "float", decimals: 3 },
-  { id: "repeatPenalty", type: "float", decimals: 2 },
-  { id: "repeatLastN", type: "int" },
-  { id: "xtcProb", key: "xtcProb", presetKey: "xtc_prob", type: "float", decimals: 2 },
-  { id: "xtcThresh", key: "xtcThresh", presetKey: "xtc_thresh", type: "float", decimals: 2 },
+  { id: "repeatPenalty", samplingKey: "repeat_penalty", type: "float", decimals: 2 },
+  { id: "repeatLastN", samplingKey: "repeat_last_n", type: "int" },
+  { id: "xtcProb", key: "xtcProb", presetKey: "xtc_prob", samplingKey: "xtc_probability", type: "float", decimals: 2 },
+  { id: "xtcThresh", key: "xtcThresh", presetKey: "xtc_thresh", samplingKey: "xtc_threshold", type: "float", decimals: 2 },
 ];
 
-const PROVIDER_PILLS = {
-  pillLlama: "llama_cpp",
-  pillOllama: "ollama",
-  pillOpenAI: "openai_compat",
-};
+const PROVIDERS = [
+  { key: "llama_cpp", pillId: "pillLlama", label: "llama-server", defaultUrl: "http://127.0.0.1:8089" },
+  { key: "ollama", pillId: "pillOllama", label: "Ollama", defaultUrl: "http://127.0.0.1:11434" },
+  { key: "openai_compat", pillId: "pillOpenAI", label: "OpenAI-compat", defaultUrl: "http://127.0.0.1:8089/v1" },
+];
+
+function readSliderValue(s) {
+  return s.type === "int" ? parseInt(el(s.id).value, 10) : parseFloat(el(s.id).value);
+}
 
 function getCurrentSliderParams() {
   const params = {};
   for (const s of SLIDER_DEFS) {
-    if (!s.key) continue;
-    params[s.key] = s.type === "int" ? parseInt(el(s.id).value, 10) : parseFloat(el(s.id).value);
+    if (s.key) params[s.key] = readSliderValue(s);
   }
   return params;
 }
@@ -158,12 +161,6 @@ function applySuggestedSampling(suggested) {
     }
   }
 }
-
-const DEFAULT_PROVIDER_URLS = {
-  llama_cpp: "http://127.0.0.1:8089",
-  ollama: "http://127.0.0.1:11434",
-  openai_compat: "http://127.0.0.1:8089/v1",
-};
 
 async function loadConfig() {
   if (typeof window !== "undefined" && window.location?.hostname?.endsWith(".github.io")) {
@@ -201,17 +198,11 @@ async function loadConfig() {
 
 function getSampling(minPValue) {
   const seedRaw = el("seed").value.trim();
-  return {
-    temperature: parseFloat(el("temp").value),
-    top_k: parseInt(el("topK").value, 10),
-    top_p: parseFloat(el("topP").value),
-    min_p: minPValue,
-    repeat_penalty: parseFloat(el("repeatPenalty").value),
-    repeat_last_n: parseInt(el("repeatLastN").value, 10),
-    xtc_probability: parseFloat(el("xtcProb").value),
-    xtc_threshold: parseFloat(el("xtcThresh").value),
-    seed: seedRaw === "" ? null : parseInt(seedRaw, 10),
-  };
+  const sampling = { min_p: minPValue, seed: seedRaw === "" ? null : parseInt(seedRaw, 10) };
+  for (const s of SLIDER_DEFS) {
+    if (s.samplingKey) sampling[s.samplingKey] = readSliderValue(s);
+  }
+  return sampling;
 }
 
 function evaluateDistribution(tokens, temp, topK, topP, minP, xtcProb, xtcThresh) {
@@ -369,6 +360,27 @@ function analyzeStep(step, minPA, sampling) {
   };
 }
 
+function bindStepInteractions(node, rollout, stepToken, stepIndex, info, currentFork, isDemoMode) {
+  node.addEventListener("mouseenter", (e) => {
+    if (!info.alts.length) return;
+    const tt = el("tooltip");
+    buildTooltip(tt, { token: stepToken }, info, !!(rollout.isDemo || isDemoMode));
+    tt.style.left = `${Math.min(window.innerWidth - 265, e.clientX + 12)}px`;
+    tt.style.top = `${Math.min(window.innerHeight - 210, e.clientY + 12)}px`;
+    tt.hidden = false;
+  });
+  node.addEventListener("mouseleave", () => { el("tooltip").hidden = true; });
+  node.addEventListener("click", () => {
+    el("tooltip").hidden = true;
+    if (demo && (rollout.isDemo || isDemoMode)) {
+      demo.inspectRolloutStep(rollout.id, stepIndex);
+    } else {
+      el("promptInput").value = currentFork;
+      inspectNextToken();
+    }
+  });
+}
+
 function buildRolloutSparkline(rollout, stepPoints, isDemoMode) {
   const wrap = document.createElement("div");
   wrap.className = "rollout-sparkline-wrap";
@@ -426,24 +438,7 @@ function buildRolloutSparkline(rollout, stepPoints, isDemoMode) {
 
     const hit = document.createElement("div");
     hit.className = "spark-hit";
-    hit.addEventListener("mouseenter", (e) => {
-      if (!p.info.alts.length) return;
-      const tt = el("tooltip");
-      buildTooltip(tt, { token: p.token }, p.info, !!(rollout.isDemo || isDemoMode));
-      tt.style.left = `${Math.min(window.innerWidth - 265, e.clientX + 12)}px`;
-      tt.style.top = `${Math.min(window.innerHeight - 210, e.clientY + 12)}px`;
-      tt.hidden = false;
-    });
-    hit.addEventListener("mouseleave", () => { el("tooltip").hidden = true; });
-    hit.addEventListener("click", () => {
-      el("tooltip").hidden = true;
-      if (demo && (rollout.isDemo || isDemoMode)) {
-        demo.inspectRolloutStep(rollout.id, p.stepIndex);
-      } else {
-        el("promptInput").value = p.currentFork;
-        inspectNextToken();
-      }
-    });
+    bindStepInteractions(hit, rollout, p.token, p.stepIndex, p.info, p.currentFork, isDemoMode);
     hitsLayer.appendChild(hit);
   });
 
@@ -504,24 +499,7 @@ function renderRollouts() {
         currentFork,
       });
 
-      span.addEventListener("mouseenter", (e) => {
-        if (!info.alts.length) return;
-        const tt = el("tooltip");
-        buildTooltip(tt, step, info, !!(r.isDemo || isDemoMode));
-        tt.style.left = `${Math.min(window.innerWidth - 265, e.clientX + 12)}px`;
-        tt.style.top = `${Math.min(window.innerHeight - 210, e.clientY + 12)}px`;
-        tt.hidden = false;
-      });
-      span.addEventListener("mouseleave", () => { el("tooltip").hidden = true; });
-      span.addEventListener("click", () => {
-        el("tooltip").hidden = true;
-        if (demo && (r.isDemo || isDemoMode)) {
-          demo.inspectRolloutStep(r.id, stepIndex);
-        } else {
-          el("promptInput").value = currentFork;
-          inspectNextToken();
-        }
-      });
+      bindStepInteractions(span, r, step.token, stepIndex, info, currentFork, isDemoMode);
     });
 
     const head = document.createElement("div");
@@ -628,22 +606,16 @@ async function detectBackends() {
     const data = await res.json();
     detectedProviders = data.providers || {};
 
-    const llama = detectedProviders.llama_cpp;
-    const ollama = detectedProviders.ollama;
-    const openai = detectedProviders.openai_compat;
-    updatePill("pillLlama", "llama-server", llama);
-    updatePill("pillOllama", "Ollama", ollama);
-    updatePill("pillOpenAI", "OpenAI-compat", openai);
+    let firstOnline = null;
+    for (const p of PROVIDERS) {
+      const info = detectedProviders[p.key];
+      updatePill(p.pillId, p.label, info);
+      if (!firstOnline && info?.online) firstOnline = { ...p, info };
+    }
 
-    if (llama && llama.online) {
-      selectProvider("llama_cpp", llama.url, llama.models);
-      el("statusMsg").textContent = `Detected llama-server (${llama.models.length} models).`;
-    } else if (ollama && ollama.online) {
-      selectProvider("ollama", ollama.url, ollama.models);
-      el("statusMsg").textContent = `Detected Ollama (${ollama.models.length} models).`;
-    } else if (openai && openai.online) {
-      selectProvider("openai_compat", openai.url, openai.models);
-      el("statusMsg").textContent = `Detected OpenAI-compat (${openai.models.length} models).`;
+    if (firstOnline) {
+      selectProvider(firstOnline.key, firstOnline.info.url, firstOnline.info.models);
+      el("statusMsg").textContent = `Detected ${firstOnline.label} (${firstOnline.info.models.length} models).`;
     } else {
       el("statusMsg").textContent = "No local backend detected on the default ports (8089 / 11434).";
     }
@@ -801,6 +773,7 @@ demo?.init({
   el,
   clearNode,
   formatToken,
+  providers: PROVIDERS,
   getRawTokens: () => rawTokens,
   setRawTokens: (tokens) => { rawTokens = tokens; },
   getRollouts: () => rollouts,
@@ -813,15 +786,16 @@ demo?.init({
 
 el("provider").addEventListener("change", (e) => {
   const providerName = e.target.value;
-  const defaultUrl = appConfig?.providers?.[providerName]?.default_url || DEFAULT_PROVIDER_URLS[providerName];
+  const fallbackUrl = PROVIDERS.find((p) => p.key === providerName)?.defaultUrl;
+  const defaultUrl = appConfig?.providers?.[providerName]?.default_url || fallbackUrl;
   if (defaultUrl) el("baseUrl").value = defaultUrl;
   applyProviderHint(providerName);
 });
 
-Object.entries(PROVIDER_PILLS).forEach(([pillId, providerKey]) => {
+PROVIDERS.forEach(({ pillId, key }) => {
   el(pillId)?.addEventListener("click", () => {
-    const info = detectedProviders[providerKey];
-    if (info) selectProvider(providerKey, info.url, info.models);
+    const info = detectedProviders[key];
+    if (info) selectProvider(key, info.url, info.models);
   });
 });
 

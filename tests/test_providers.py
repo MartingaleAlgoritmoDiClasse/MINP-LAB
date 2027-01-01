@@ -67,7 +67,7 @@ class ProviderSmokeTests(unittest.TestCase):
         }
 
         with patch(
-            "providers.llama_cpp.urllib.request.urlopen",
+            "providers.base.urllib.request.urlopen",
             return_value=FakeHTTPResponse(body=json.dumps(payload)),
         ):
             provider = LlamaCppProvider("http://127.0.0.1:8089")
@@ -94,7 +94,7 @@ class ProviderSmokeTests(unittest.TestCase):
         updates = []
         cancel_handlers = []
 
-        with patch("providers.llama_cpp.urllib.request.urlopen", side_effect=fake_urlopen):
+        with patch("providers.base.urllib.request.urlopen", side_effect=fake_urlopen):
             provider = LlamaCppProvider("http://127.0.0.1:8089")
             provider.generate_stream(
                 model="demo",
@@ -148,7 +148,7 @@ class ProviderSmokeTests(unittest.TestCase):
         updates = []
         cancel_handlers = []
 
-        with patch("providers.ollama.urllib.request.urlopen", side_effect=fake_urlopen):
+        with patch("providers.base.urllib.request.urlopen", side_effect=fake_urlopen):
             provider = OllamaProvider("http://127.0.0.1:11434")
             provider.generate_stream(
                 model="demo",
@@ -181,7 +181,7 @@ class ProviderSmokeTests(unittest.TestCase):
             captured["payload"] = json.loads(req.data.decode("utf-8"))
             return FakeHTTPResponse(body=json.dumps(payload))
 
-        with patch("providers.llama_cpp.urllib.request.urlopen", side_effect=fake_urlopen):
+        with patch("providers.base.urllib.request.urlopen", side_effect=fake_urlopen):
             provider = LlamaCppProvider("http://127.0.0.1:8089")
             provider.next_token_probs(
                 model="demo",
@@ -202,7 +202,7 @@ class ProviderSmokeTests(unittest.TestCase):
             captured["payload"] = json.loads(req.data.decode("utf-8"))
             return FakeHTTPResponse(body=json.dumps({"logprobs": []}))
 
-        with patch("providers.ollama.urllib.request.urlopen", side_effect=fake_urlopen):
+        with patch("providers.base.urllib.request.urlopen", side_effect=fake_urlopen):
             provider = OllamaProvider("http://127.0.0.1:11434")
             provider.next_token_probs(
                 model="demo",
@@ -229,7 +229,7 @@ class ProviderSmokeTests(unittest.TestCase):
         fake_body = json.dumps({"data": [{"id": "model-a"}, {"id": "model-b"}]})
 
         with patch(
-            "providers.openai_compat.urllib.request.urlopen",
+            "providers.base.urllib.request.urlopen",
             return_value=FakeHTTPResponse(body=fake_body),
         ):
             models = provider.list_models()
@@ -264,7 +264,7 @@ class ProviderSmokeTests(unittest.TestCase):
             }
             return FakeHTTPResponse(body=json.dumps(resp_data))
 
-        with patch("providers.openai_compat.urllib.request.urlopen", side_effect=fake_urlopen):
+        with patch("providers.base.urllib.request.urlopen", side_effect=fake_urlopen):
             tokens = provider.next_token_probs("model-a", "Hello", top_n=100)
 
         payload = captured["payload"]
@@ -292,7 +292,7 @@ class ProviderSmokeTests(unittest.TestCase):
 
         updates = []
         cancel_handlers = []
-        with patch("providers.openai_compat.urllib.request.urlopen", side_effect=fake_urlopen):
+        with patch("providers.base.urllib.request.urlopen", side_effect=fake_urlopen):
             provider.generate_stream(
                 model="model-a",
                 prompt="Hello",

@@ -1,38 +1,14 @@
 """Adapter for llama.cpp's llama-server HTTP API."""
 
-import json
-import math
-import urllib.request
 from typing import Any, Callable, Dict, List, Optional
 
-from .base import BaseProvider
-
-
-def _normalize_token(t: Dict[str, Any]) -> Dict[str, Any]:
-    logprob = t.get("logprob")
-    prob = t.get("prob")
-    if prob is None and logprob is not None:
-        prob = math.exp(logprob)
-    if logprob is None and prob is not None and prob > 0:
-        logprob = math.log(prob)
-    return {
-        "token": t.get("token", t.get("tok_str", "")),
-        "id": t.get("id"),
-        "logprob": logprob if logprob is not None else -99.0,
-        "prob": prob if prob is not None else 0.0,
-    }
+from .base import BaseProvider, normalize_token
 
 
 class LlamaCppProvider(BaseProvider):
-    def capabilities(self) -> Dict[str, Any]:
-        caps = super().capabilities()
-        caps.update({
-            "supports_native_chat": False,
-            "chat_fallback_to_raw": True,
-            "supports_native_xtc": True,
-            "max_top_logprobs": None,
-        })
-        return caps
+    CAPABILITIES = {
+        "supports_native_xtc": True,
+    }
 
     def list_models(self, timeout: int = 30) -> List[Dict[str, Any]]:
         data = self._get_json("/v1/models", timeout=timeout)
@@ -59,7 +35,7 @@ class LlamaCppProvider(BaseProvider):
             return []
 
         raw_tokens = probs_block[0].get("top_logprobs") or probs_block[0].get("probs", [])
-        normalized = [_normalize_token(t) for t in raw_tokens]
+        normalized = [normalize_token(t) for t in raw_tokens]
         normalized.sort(key=lambda x: x["prob"], reverse=True)
         return normalized
 
@@ -99,33 +75,20 @@ class LlamaCppProvider(BaseProvider):
         if sampling.get("seed") is not None:
             payload["seed"] = int(sampling["seed"])
 
-        req = urllib.request.Request(
-            f"{self.base_url}/completion",
-            data=json.dumps(payload).encode("utf-8"),
-            headers=self._headers(),
-            method="POST",
-        )
-        with urllib.request.urlopen(req, timeout=600) as resp:
-            if register_cancel:
-                register_cancel(resp.close)
-            for raw_line in resp:
-                if should_stop and should_stop():
-                    resp.close()
-                    break
-                line = raw_line.decode("utf-8").strip()
-                if not line.startswith("data:"):
-                    continue
-                body = line[5:].strip()
-                if body == "[DONE]":
-                    break
-                chunk = json.loads(body)
-                probs_block = chunk.get("completion_probabilities", [])
-                alts = []
-                if probs_block:
-                    raw = probs_block[0].get("top_logprobs") or probs_block[0].get("probs", [])
-                    alts = [_normalize_token(t) for t in raw]
-                on_update({
-                    "content": chunk.get("content", ""),
-                    "reasoning": chunk.get("reasoning_content", ""),
-                    "alternatives": alts,
-                })
+        for chunk in self._post_stream(
+            "/completion",
+            payload,
+            sse=True,
+            should_stop=should_stop,
+            register_cancel=register_cancel,
+        ):
+            probs_block = chunk.get("completion_probabilities", [])
+            alts = []
+            if probs_block:
+                raw = probs_block[0].get("top_logprobs") or probs_block[0].get("probs", [])
+                alts = [normalize_token(t) for t in raw]
+            on_update({
+                "content": chunk.get("content", ""),
+                "reasoning": chunk.get("reasoning_content", ""),
+                "alternatives": alts,
+            })

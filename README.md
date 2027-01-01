@@ -58,11 +58,14 @@ Open `http://127.0.0.1:8091` in your browser.
 │   ├── index.html                      # Single-page UI & glossary
 │   ├── style.css                       # Styling
 │   ├── app.js                          # Distribution math, A/B panels & polling
-│   └── demo_data.json                  # Sample distribution & rollouts for offline demo
+│   ├── demo.js                         # Static demo mode, presets & branch trees
+│   └── demo_data.json                  # Sample distributions & rollouts for offline demo
 ├── tests/
 │   ├── test_providers.py               # Python unit & smoke tests
 │   └── test_evaluate_distribution.mjs  # JS tests for evaluateDistribution()
-├── .github/workflows/ci.yml            # CI (Python 3.9+ & Node 22)
+├── .github/workflows/
+│   ├── ci.yml                          # CI (Python & Node 22)
+│   └── pages.yml                       # GitHub Pages static demo deployment
 ├── LICENSE
 └── README.md
 ```

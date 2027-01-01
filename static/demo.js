@@ -4,6 +4,7 @@ const DemoController = (() => {
   let el;
   let clearNode;
   let formatToken;
+  let providers = [];
   let getRawTokens;
   let setRawTokens;
   let getRollouts;
@@ -31,14 +32,9 @@ const DemoController = (() => {
     if (el("demoHeaderActions")) el("demoHeaderActions").hidden = !enabled;
     if (el("demoPromptPreview")) el("demoPromptPreview").hidden = !enabled;
 
-    const demoPillLabels = [
-      ["pillLlama", "llama-server"],
-      ["pillOllama", "Ollama"],
-      ["pillOpenAI", "OpenAI-compat"],
-    ];
     if (enabled) {
-      demoPillLabels.forEach(([id, label]) => {
-        const pill = el(id);
+      providers.forEach(({ pillId, label }) => {
+        const pill = el(pillId);
         if (!pill) return;
         pill.className = "status-pill offline";
         pill.textContent = `${label}: local only`;
@@ -345,18 +341,8 @@ const DemoController = (() => {
       const res = await fetch("demo_data.json");
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
-
-      // Normalize legacy single-scenario files into the presets list.
-      demoPresets = Array.isArray(data.presets) && data.presets.length > 0
-        ? data.presets
-        : [{
-            id: "default",
-            label: "Demo",
-            prompt: data.prompt || "",
-            system_prompt: data.system_prompt || "",
-            tokens: data.tokens || [],
-            rollouts: data.rollouts || [],
-          }];
+      demoPresets = Array.isArray(data.presets) ? data.presets : [];
+      if (!demoPresets.length) throw new Error("No demo presets found");
 
       const targetId = currentPresetId && demoPresets.some((p) => p.id === currentPresetId)
         ? currentPresetId
@@ -437,6 +423,7 @@ const DemoController = (() => {
       el,
       clearNode,
       formatToken,
+      providers = [],
       getRawTokens,
       setRawTokens,
       getRollouts,

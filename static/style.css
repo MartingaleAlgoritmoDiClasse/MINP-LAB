@@ -9,6 +9,7 @@
   --green: #2fbf71;
   --accent: #5c7cfa;
   --danger: #f06565;
+  --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 * { box-sizing: border-box; }
@@ -153,7 +154,7 @@ input, select, textarea {
   border: 1px solid transparent;
   cursor: pointer;
   background: #111723;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--mono);
   font-size: 12px;
 }
 .token-row:hover { border-color: var(--cyan); }
@@ -372,7 +373,7 @@ input, select, textarea {
   align-items: center;
   padding: 3px 4px;
   border-radius: 4px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--mono);
 }
 
 .tt-rank { color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
@@ -629,7 +630,7 @@ body.demo-mode .backend-only {
 }
 
 .demo-prompt-text {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--mono);
   font-size: 13px;
   color: var(--text);
   white-space: pre-wrap;
@@ -666,7 +667,7 @@ body.demo-mode .backend-only {
 .inspect-context-sub {
   font-size: 12px;
   color: var(--muted);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--mono);
 }
 
 .step-nav-controls {
@@ -703,11 +704,6 @@ body.demo-mode .backend-only {
   padding: 0 4px;
   margin-left: 5px;
   vertical-align: middle;
-}
-
-.tt-reason {
-  color: var(--green);
-  font-weight: 600;
 }
 
 .tt-hint {

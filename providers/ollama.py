@@ -1,23 +1,14 @@
 """Adapter for Ollama's HTTP API."""
 
-import json
-import math
-import urllib.request
 from typing import Any, Callable, Dict, List, Optional
 
-from .base import BaseProvider
+from .base import BaseProvider, normalize_token
 
 
 class OllamaProvider(BaseProvider):
-    def capabilities(self) -> Dict[str, Any]:
-        caps = super().capabilities()
-        caps.update({
-            "supports_native_chat": False,
-            "chat_fallback_to_raw": True,
-            "supports_native_xtc": False,
-            "max_top_logprobs": 20,
-        })
-        return caps
+    CAPABILITIES = {
+        "max_top_logprobs": 20,
+    }
 
     def list_models(self, timeout: int = 30) -> List[Dict[str, Any]]:
         data = self._get_json("/api/tags", timeout=timeout)
@@ -45,15 +36,7 @@ class OllamaProvider(BaseProvider):
         logprobs = data.get("logprobs", [])
         if not logprobs:
             return []
-        normalized = [
-            {
-                "token": t.get("token", ""),
-                "id": None,
-                "logprob": (lp := t.get("logprob", -99.0)),
-                "prob": math.exp(lp),
-            }
-            for t in logprobs[0].get("top_logprobs", [])
-        ]
+        normalized = [normalize_token(t) for t in logprobs[0].get("top_logprobs", [])]
         normalized.sort(key=lambda x: x["prob"], reverse=True)
         return normalized
 
@@ -90,34 +73,17 @@ class OllamaProvider(BaseProvider):
             "top_logprobs": min(top_n, 20),
             "options": options,
         }
-        req = urllib.request.Request(
-            f"{self.base_url}/api/generate",
-            data=json.dumps(payload).encode("utf-8"),
-            headers=self._headers(),
-            method="POST",
-        )
-        with urllib.request.urlopen(req, timeout=600) as resp:
-            if register_cancel:
-                register_cancel(resp.close)
-            for raw_line in resp:
-                if should_stop and should_stop():
-                    resp.close()
-                    break
-                line = raw_line.decode("utf-8").strip()
-                if not line:
-                    continue
-                chunk = json.loads(line)
-                lp_list = chunk.get("logprobs", [])
-                alts = [
-                    {
-                        "token": t.get("token", ""),
-                        "prob": math.exp(lp := t.get("logprob", -99.0)),
-                        "logprob": lp,
-                    }
-                    for t in (lp_list[0].get("top_logprobs", []) if lp_list else [])
-                ]
-                on_update({
-                    "content": chunk.get("response", ""),
-                    "reasoning": chunk.get("thinking", ""),
-                    "alternatives": alts,
-                })
+        for chunk in self._post_stream(
+            "/api/generate",
+            payload,
+            sse=False,
+            should_stop=should_stop,
+            register_cancel=register_cancel,
+        ):
+            lp_list = chunk.get("logprobs", [])
+            raw = lp_list[0].get("top_logprobs", []) if lp_list else []
+            on_update({
+                "content": chunk.get("response", ""),
+                "reasoning": chunk.get("thinking", ""),
+                "alternatives": [normalize_token(t) for t in raw],
+            })
