@@ -120,8 +120,9 @@ class AppHandler(SimpleHTTPRequestHandler):
         auth = self.headers.get("Authorization", "")
         return auth[7:].strip() if auth.lower().startswith("bearer ") else ""
 
-    def _make_provider(self, name: str, base_url: str, api_key: str = ""):
-        return get_provider(name, base_url, api_key or self._extract_token())
+    def _make_provider(self, name: str, base_url: Optional[str] = None, api_key: str = ""):
+        default_url = DEFAULT_TARGETS.get(name, DEFAULT_TARGETS["llama_cpp"])
+        return get_provider(name, base_url or default_url, api_key or self._extract_token())
 
     def do_GET(self):
         parsed = urlparse(self.path)
@@ -140,8 +141,7 @@ class AppHandler(SimpleHTTPRequestHandler):
 
         if parsed.path == "/api/models":
             provider_name = qs.get("provider", ["llama_cpp"])[0]
-            default_url = DEFAULT_TARGETS.get(provider_name, DEFAULT_TARGETS["llama_cpp"])
-            base_url = qs.get("base_url", [default_url])[0]
+            base_url = qs.get("base_url", [""])[0]
             try:
                 provider = self._make_provider(provider_name, base_url)
                 models = provider.list_models()
@@ -197,11 +197,9 @@ class AppHandler(SimpleHTTPRequestHandler):
                 return
             try:
                 top_n = _clamp_int(body.get("top_n", 100), 100, 1, MAX_TOP_N)
-                provider_name = body.get("provider", "llama_cpp")
-                default_url = DEFAULT_TARGETS.get(provider_name, DEFAULT_TARGETS["llama_cpp"])
                 provider = self._make_provider(
-                    provider_name,
-                    body.get("base_url", default_url),
+                    body.get("provider", "llama_cpp"),
+                    body.get("base_url"),
                     body.get("api_key", ""),
                 )
                 tokens = provider.next_token_probs(
@@ -283,11 +281,9 @@ class AppHandler(SimpleHTTPRequestHandler):
 
             def worker() -> None:
                 try:
-                    provider_name = body.get("provider", "llama_cpp")
-                    default_url = DEFAULT_TARGETS.get(provider_name, DEFAULT_TARGETS["llama_cpp"])
-                    provider = get_provider(
-                        provider_name,
-                        body.get("base_url", default_url),
+                    provider = self._make_provider(
+                        body.get("provider", "llama_cpp"),
+                        body.get("base_url"),
                         api_key,
                     )
                     provider.generate_stream(

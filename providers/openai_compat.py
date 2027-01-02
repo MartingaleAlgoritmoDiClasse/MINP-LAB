@@ -16,27 +16,9 @@ Notes & limitations:
   entirely (this adapter surfaces a clear error when ``logprobs`` are missing).
 """
 
-import json
-import math
-import urllib.request
 from typing import Any, Callable, Dict, List, Optional
 
-from .base import BaseProvider
-
-
-def _normalize_token(t: Dict[str, Any]) -> Dict[str, Any]:
-    logprob = t.get("logprob")
-    prob = t.get("prob")
-    if prob is None and logprob is not None:
-        prob = math.exp(logprob)
-    if logprob is None and prob is not None and prob > 0:
-        logprob = math.log(prob)
-    return {
-        "token": t.get("token", ""),
-        "id": None,
-        "logprob": logprob if logprob is not None else -99.0,
-        "prob": prob if prob is not None else 0.0,
-    }
+from .base import BaseProvider, normalize_token
 
 
 def _build_messages(prompt: str, system_prompt: str = "") -> List[Dict[str, str]]:
@@ -51,16 +33,12 @@ def _build_messages(prompt: str, system_prompt: str = "") -> List[Dict[str, str]
 class OpenAICompatProvider(BaseProvider):
     """BETA adapter for OpenAI-compatible ``/v1`` inference servers."""
 
-    def capabilities(self) -> Dict[str, Any]:
-        caps = super().capabilities()
-        caps.update({
-            "supports_native_chat": True,
-            "chat_fallback_to_raw": False,
-            "supports_native_xtc": False,
-            "max_top_logprobs": 20,
-            "beta": True,
-        })
-        return caps
+    CAPABILITIES = {
+        "supports_native_chat": True,
+        "chat_fallback_to_raw": False,
+        "max_top_logprobs": 20,
+        "beta": True,
+    }
 
     def list_models(self, timeout: int = 30) -> List[Dict[str, Any]]:
         data = self._get_json("/models", timeout=timeout)
@@ -94,7 +72,7 @@ class OpenAICompatProvider(BaseProvider):
             )
 
         raw_tokens = content_lp[0].get("top_logprobs") or []
-        normalized = [_normalize_token(t) for t in raw_tokens]
+        normalized = [normalize_token(t) for t in raw_tokens]
         normalized.sort(key=lambda x: x["prob"], reverse=True)
         return normalized
 
@@ -123,42 +101,26 @@ class OpenAICompatProvider(BaseProvider):
         if sampling.get("seed") is not None:
             payload["seed"] = int(sampling["seed"])
 
-        req = urllib.request.Request(
-            f"{self.base_url}/chat/completions",
-            data=json.dumps(payload).encode("utf-8"),
-            headers=self._headers(),
-            method="POST",
-        )
-        with urllib.request.urlopen(req, timeout=600) as resp:
-            if register_cancel:
-                register_cancel(resp.close)
-            for raw_line in resp:
-                if should_stop and should_stop():
-                    resp.close()
-                    break
-                line = raw_line.decode("utf-8").strip()
-                if not line.startswith("data:"):
-                    continue
-                body = line[5:].strip()
-                if body == "[DONE]":
-                    break
-                chunk = json.loads(body)
-                choices = chunk.get("choices") or []
-                if not choices:
-                    continue
-                choice = choices[0]
-                delta = choice.get("delta") or {}
-                content_lp = (choice.get("logprobs") or {}).get("content") or []
-                alts: List[Dict[str, Any]] = []
-                if content_lp:
-                    raw = content_lp[0].get("top_logprobs") or []
-                    alts = [_normalize_token(t) for t in raw]
+        for chunk in self._post_stream(
+            "/chat/completions",
+            payload,
+            sse=True,
+            should_stop=should_stop,
+            register_cancel=register_cancel,
+        ):
+            choices = chunk.get("choices") or []
+            if not choices:
+                continue
+            choice = choices[0]
+            delta = choice.get("delta") or {}
+            content_lp = (choice.get("logprobs") or {}).get("content") or []
+            alts = [normalize_token(t) for t in (content_lp[0].get("top_logprobs") or [])] if content_lp else []
 
-                content = delta.get("content") or ""
-                reasoning = delta.get("reasoning_content") or ""
-                if content or reasoning or alts:
-                    on_update({
-                        "content": content,
-                        "reasoning": reasoning,
-                        "alternatives": alts,
-                    })
+            content = delta.get("content") or ""
+            reasoning = delta.get("reasoning_content") or ""
+            if content or reasoning or alts:
+                on_update({
+                    "content": content,
+                    "reasoning": reasoning,
+                    "alternatives": alts,
+                })

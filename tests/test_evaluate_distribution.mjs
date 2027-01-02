@@ -65,10 +65,10 @@ test("temperature 0 puts all mass on first token", () => {
   assert.equal(res.items[1].kept, false);
   assert.equal(res.items[1].reason, "MIN-P");
   assert.ok(Math.abs(res.entropy) < 1e-9);
-  assert.ok(Math.abs(res.perplexity - 1) < 1e-9);
+  assert.ok(Math.abs(res.logPerplexity) < 1e-9);
 });
 
-test("uniform 4-token distribution has entropy 2 bits and perplexity 4", () => {
+test("uniform 4-token distribution has entropy 2 bits and log perplexity 2*ln(2)", () => {
   const lp = Math.log(0.25);
   const tokens = [
     { token: "a", prob: 0.25, logprob: lp },
@@ -78,7 +78,7 @@ test("uniform 4-token distribution has entropy 2 bits and perplexity 4", () => {
   ];
   const res = evaluateDistribution(tokens, 1.0, 0, 1.0, 0.0, 0.0, 0.1);
   assert.ok(Math.abs(res.entropy - 2) < 1e-9);
-  assert.ok(Math.abs(res.perplexity - 4) < 1e-9);
+  assert.ok(Math.abs(res.logPerplexity - 2 * Math.LN2) < 1e-9);
 });
 
 test("temperature scaling keeps probabilities normalized", () => {
@@ -132,4 +132,23 @@ test("XTC preview excludes all above-threshold tokens except the last one", () =
   assert.equal(res.items[0].reason, "XTC");
   assert.equal(res.items[1].kept, true);
   assert.equal(res.items[1].xtcCut, false);
+});
+
+test("rawCoverage sums raw token probabilities before renormalization", () => {
+  const tokensWithLogprob = [
+    { token: "a", logprob: Math.log(0.5) },
+    { token: "b", logprob: Math.log(0.2) },
+  ];
+  const resLp = evaluateDistribution(tokensWithLogprob, 2.0, 0, 1.0, 0.0, 0.0, 0.1);
+  assert.ok(Math.abs(resLp.rawCoverage - 0.7) < 1e-9);
+
+  const tokensWithProb = [
+    { token: "a", prob: 0.4, logprob: Math.log(0.4) },
+    { token: "b", prob: 0.35, logprob: Math.log(0.35) },
+  ];
+  const resP = evaluateDistribution(tokensWithProb, 0.5, 0, 1.0, 0.0, 0.0, 0.1);
+  assert.ok(Math.abs(resP.rawCoverage - 0.75) < 1e-9);
+
+  const empty = evaluateDistribution([], 1.0, 0, 1.0, 0.0, 0.0, 0.1);
+  assert.equal(empty.rawCoverage, 0);
 });

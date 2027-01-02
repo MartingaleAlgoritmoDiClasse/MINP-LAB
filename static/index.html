@@ -187,6 +187,10 @@
         <button id="nextStepBtn" class="btn secondary btn-sm" type="button">Next →</button>
         <button id="backToPromptBtn" class="btn secondary btn-sm" type="button">Back to prompt</button>
       </div>
+      <div id="branchNavControls" class="step-nav-controls" hidden>
+        <button id="branchUndoBtn" class="btn secondary btn-sm" type="button">← Undo</button>
+        <button id="branchResetBtn" class="btn secondary btn-sm" type="button">Reset</button>
+      </div>
     </div>
 
     <section class="compare-grid">
@@ -208,7 +212,7 @@
     </section>
 
     <p class="hint">
-      Note: Entropy (H, in bits) and Perplexity (PPL = 2<sup>H</sup>) are lower-bound estimates
+      Note: Entropy (H, in bits) and Log Perplexity (log PPL = ln(2<sup>H</sup>), in nats) are lower-bound estimates
       computed over the returned top-N tokens (up to 100 on llama-server, max 20 on Ollama and OpenAI-compat).
     </p>
 
@@ -226,6 +230,7 @@
 
   <div id="tooltip" class="tooltip" hidden></div>
 
+  <script src="demo.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

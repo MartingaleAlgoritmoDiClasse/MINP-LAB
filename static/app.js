@@ -1,6 +1,7 @@
 // Frontend controller for MinP-Lab.
 
 const el = (id) => document.getElementById(id);
+const demo = typeof DemoController !== "undefined" ? DemoController : null;
 
 let rawTokens = [];
 let detectedProviders = {};
@@ -8,10 +9,6 @@ let rollouts = [];
 let stopRequested = false;
 let activeJobId = null;
 let appConfig = null;
-let isDemoMode = false;
-let demoPresets = [];
-let currentPresetId = null;
-let activeInspection = null; // { source: "prompt" | "rollout", rolloutId?, stepIndex?, chosenToken?, prefix? }
 
 function formatToken(tok) {
   return JSON.stringify(tok).slice(1, -1);
@@ -126,44 +123,51 @@ function providerCapabilities(providerName) {
   return appConfig?.providers?.[providerName] || {};
 }
 
-function getCurrentSliderParams() {
-  return {
-    temp: parseFloat(el("temp").value),
-    topK: parseInt(el("topK").value, 10),
-    topP: parseFloat(el("topP").value),
-    minPA: parseFloat(el("minPA").value),
-    minPB: parseFloat(el("minPB").value),
-    xtcProb: parseFloat(el("xtcProb").value),
-    xtcThresh: parseFloat(el("xtcThresh").value),
-  };
+const SLIDER_DEFS = [
+  { id: "temp", key: "temp", presetKey: "temp", samplingKey: "temperature", type: "float", decimals: 2 },
+  { id: "topK", key: "topK", presetKey: "top_k", samplingKey: "top_k", type: "int" },
+  { id: "topP", key: "topP", presetKey: "top_p", samplingKey: "top_p", type: "float", decimals: 2 },
+  { id: "minPA", key: "minPA", presetKey: "min_p_a", type: "float", decimals: 3 },
+  { id: "minPB", key: "minPB", presetKey: "min_p_b", type: "float", decimals: 3 },
+  { id: "repeatPenalty", samplingKey: "repeat_penalty", type: "float", decimals: 2 },
+  { id: "repeatLastN", samplingKey: "repeat_last_n", type: "int" },
+  { id: "xtcProb", key: "xtcProb", presetKey: "xtc_prob", samplingKey: "xtc_probability", type: "float", decimals: 2 },
+  { id: "xtcThresh", key: "xtcThresh", presetKey: "xtc_thresh", samplingKey: "xtc_threshold", type: "float", decimals: 2 },
+];
+
+const PROVIDERS = [
+  { key: "llama_cpp", pillId: "pillLlama", label: "llama-server", defaultUrl: "http://127.0.0.1:8089" },
+  { key: "ollama", pillId: "pillOllama", label: "Ollama", defaultUrl: "http://127.0.0.1:11434" },
+  { key: "openai_compat", pillId: "pillOpenAI", label: "OpenAI-compat", defaultUrl: "http://127.0.0.1:8089/v1" },
+];
+
+function readSliderValue(s) {
+  return s.type === "int" ? parseInt(el(s.id).value, 10) : parseFloat(el(s.id).value);
 }
 
-function setDemoUiMode(enabled) {
-  isDemoMode = enabled;
-  document.body?.classList?.toggle("demo-mode", enabled);
+function getCurrentSliderParams() {
+  const params = {};
+  for (const s of SLIDER_DEFS) {
+    if (s.key) params[s.key] = readSliderValue(s);
+  }
+  return params;
+}
 
-  if (el("demoBadge")) el("demoBadge").hidden = !enabled;
-  if (el("demoHeaderActions")) el("demoHeaderActions").hidden = !enabled;
-  if (el("demoPromptPreview")) el("demoPromptPreview").hidden = !enabled;
-
-  const rolloutsMeta = el("rolloutsMeta");
-  if (rolloutsMeta) {
-    clearNode(rolloutsMeta);
-    rolloutsMeta.appendChild(document.createTextNode("Green tokens are "));
-    const strong = document.createElement("strong");
-    strong.textContent = "cut by A";
-    rolloutsMeta.appendChild(strong);
-    rolloutsMeta.appendChild(
-      document.createTextNode(
-        enabled
-          ? " • Hover for alternatives • Click any token to inspect its step"
-          : " • Hover to inspect alternatives • Click to fork"
-      )
-    );
+function applySuggestedSampling(suggested) {
+  if (!suggested) return;
+  for (const s of SLIDER_DEFS) {
+    if (s.presetKey && suggested[s.presetKey] !== undefined) {
+      el(s.id).value = String(suggested[s.presetKey]);
+    }
   }
 }
 
 async function loadConfig() {
+  if (typeof window !== "undefined" && window.location?.hostname?.endsWith(".github.io")) {
+    appConfig = null;
+    demo?.setUiMode(true);
+    return false;
+  }
   try {
     const res = await fetch("api/config");
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -183,32 +187,31 @@ async function loadConfig() {
 
     const providerName = el("provider")?.value;
     if (providerName) applyProviderHint(providerName);
-    setDemoUiMode(false);
+    demo?.setUiMode(false);
     return true;
   } catch {
     appConfig = null;
-    setDemoUiMode(true);
+    demo?.setUiMode(true);
     return false;
   }
 }
 
 function getSampling(minPValue) {
   const seedRaw = el("seed").value.trim();
-  return {
-    temperature: parseFloat(el("temp").value),
-    top_k: parseInt(el("topK").value, 10),
-    top_p: parseFloat(el("topP").value),
-    min_p: minPValue,
-    repeat_penalty: parseFloat(el("repeatPenalty").value),
-    repeat_last_n: parseInt(el("repeatLastN").value, 10),
-    xtc_probability: parseFloat(el("xtcProb").value),
-    xtc_threshold: parseFloat(el("xtcThresh").value),
-    seed: seedRaw === "" ? null : parseInt(seedRaw, 10),
-  };
+  const sampling = { min_p: minPValue, seed: seedRaw === "" ? null : parseInt(seedRaw, 10) };
+  for (const s of SLIDER_DEFS) {
+    if (s.samplingKey) sampling[s.samplingKey] = readSliderValue(s);
+  }
+  return sampling;
 }
 
 function evaluateDistribution(tokens, temp, topK, topP, minP, xtcProb, xtcThresh) {
-  if (!tokens.length) return { items: [], pMax: 0, cutoff: 0, entropy: 0, perplexity: 1 };
+  if (!tokens.length) return { items: [], pMax: 0, cutoff: 0, entropy: 0, logPerplexity: 0, rawCoverage: 0 };
+
+  const rawCoverage = tokens.reduce(
+    (acc, t) => acc + (t.prob ?? (t.logprob !== undefined ? Math.exp(t.logprob) : 0)),
+    0
+  );
 
   let scaled;
   if (temp <= 0) {
@@ -229,7 +232,7 @@ function evaluateDistribution(tokens, temp, topK, topP, minP, xtcProb, xtcThresh
   for (const t of scaled) {
     if (t.sProb > 0) entropy -= t.sProb * Math.log2(t.sProb);
   }
-  const perplexity = Math.pow(2, entropy);
+  const logPerplexity = entropy * Math.LN2;
 
   let cum = 0;
   const items = scaled.map((t, idx) => {
@@ -253,7 +256,7 @@ function evaluateDistribution(tokens, temp, topK, topP, minP, xtcProb, xtcThresh
     }
   }
 
-  return { items, pMax, cutoff: minPCutoff, entropy, perplexity };
+  return { items, pMax, cutoff: minPCutoff, entropy, logPerplexity, rawCoverage };
 }
 
 function renderPanel(containerId, metaId, evalResult, otherKeptSet) {
@@ -261,33 +264,47 @@ function renderPanel(containerId, metaId, evalResult, otherKeptSet) {
   clearNode(container);
   const keptCount = evalResult.items.filter((i) => i.kept).length;
   const metaEl = el(metaId);
+  const covPct = Math.min(100, evalResult.rawCoverage * 100);
   metaEl.textContent =
     `Kept: ${keptCount}/${evalResult.items.length}` +
     ` | threshold: ${(evalResult.cutoff * 100).toFixed(2)}%` +
+    ` | cov: ${covPct.toFixed(1)}%` +
     ` | H: ${evalResult.entropy.toFixed(2)} b` +
-    ` | PPL: ${evalResult.perplexity.toFixed(1)}`;
-  metaEl.title = "Lower bound computed on the returned top-N tokens (up to 100 on llama-server, 20 on Ollama and OpenAI-compat).";
+    ` | log PPL: ${evalResult.logPerplexity.toFixed(2)}`;
+  metaEl.title = "cov = cumulative raw probability of the returned top-N tokens before renormalization. H and log PPL are lower-bound estimates computed on that slice (up to 100 on llama-server, 20 on Ollama and OpenAI-compat).";
 
-  const chosenToken = activeInspection?.source === "rollout" ? activeInspection.chosenToken : null;
+  const inspection = demo?.getActiveInspection() || null;
+  const chosenToken = inspection?.source === "rollout" ? inspection.chosenToken : null;
   const maxBar = Math.max(evalResult.pMax, 0.01);
+
   for (const item of evalResult.items.slice(0, 60)) {
     const row = document.createElement("div");
     const onlyInThis = item.kept && otherKeptSet && !otherKeptSet.has(item.token);
     const isChosenStep = chosenToken !== null && item.token === chosenToken;
+    const hasBranch = !!demo?.hasBranch(item.token);
     row.className = "token-row" +
       (onlyInThis ? " kept-only-b" : "") +
       (!item.kept && !item.xtcCut ? " pruned" : "") +
       (item.xtcCut ? " xtc-cut" : "") +
-      (isChosenStep ? " chosen-step-token" : "");
+      (isChosenStep ? " chosen-step-token" : "") +
+      (hasBranch ? " has-branch" : "");
 
     const label = document.createElement("span");
     label.className = "tok-label";
-    label.title = formatToken(item.token);
+    label.title = hasBranch
+      ? `${formatToken(item.token)} — click to continue this branch`
+      : formatToken(item.token);
     label.textContent = formatToken(item.token);
     if (isChosenStep) {
       const pip = document.createElement("span");
       pip.className = "chosen-pip";
       pip.textContent = "picked";
+      label.appendChild(pip);
+    } else if (hasBranch) {
+      const pip = document.createElement("span");
+      pip.className = "branch-pip";
+      pip.setAttribute?.("aria-hidden", "true");
+      pip.textContent = "›";
       label.appendChild(pip);
     }
 
@@ -309,29 +326,7 @@ function renderPanel(containerId, metaId, evalResult, otherKeptSet) {
 }
 
 function handlePanelTokenClick(item) {
-  if (isDemoMode || activeInspection) {
-    // Follow a recorded rollout step when clicking a token that matches it.
-    if (activeInspection?.source === "rollout") {
-      const r = rollouts.find((ro) => ro.id === activeInspection.rolloutId);
-      const nextIdx = activeInspection.stepIndex + 1;
-      if (r && r.history?.[nextIdx]?.token === item.token) {
-        inspectRolloutStep(r.id, nextIdx);
-        return;
-      }
-    } else {
-      const match = rollouts.find((ro) => ro.isDemo && ro.history?.[0]?.token === item.token);
-      if (match) {
-        inspectRolloutStep(match.id, 0);
-        return;
-      }
-    }
-
-    if (isDemoMode) {
-      el("statusMsg").textContent =
-        `Demo mode: "${formatToken(item.token)}" has no recorded branch here. Run locally to fork live.`;
-      return;
-    }
-  }
+  if (demo?.handlePanelTokenClick(item)) return;
 
   const promptInput = el("promptInput");
   promptInput.value += tokenToPromptText(item.token);
@@ -346,43 +341,118 @@ function ordinal(n) {
 
 function analyzeStep(step, minPA, sampling) {
   const rawAlts = (step.alternatives || []).slice();
-  if (!rawAlts.length) return { rank: null, chosenProb: null, cutByA: false, reason: "KEPT", alts: [], thresholdA: 0 };
-
-  if (sampling) {
-    const evalRes = evaluateDistribution(
-      rawAlts,
-      sampling.temp,
-      sampling.topK,
-      sampling.topP,
-      minPA,
-      sampling.xtcProb,
-      sampling.xtcThresh
-    );
-    const idx = evalRes.items.findIndex((a) => a.token === step.token);
-    const matched = idx >= 0 ? evalRes.items[idx] : null;
-    return {
-      rank: idx >= 0 ? idx + 1 : null,
-      chosenProb: matched ? matched.sProb : null,
-      cutByA: matched ? !matched.kept : false,
-      reason: matched ? matched.reason : "UNKNOWN",
-      alts: evalRes.items,
-      thresholdA: evalRes.cutoff,
-    };
+  if (!rawAlts.length) {
+    return { rank: null, chosenProb: null, cutByA: false, reason: "KEPT", alts: [], thresholdA: 0, entropy: 0, logPerplexity: 0 };
   }
 
-  const alts = rawAlts.sort((a, b) => b.prob - a.prob);
-  const thresholdA = minPA * (alts[0].prob || 0);
-  const idx = alts.findIndex((a) => a.token === step.token);
-  const chosenProb = idx >= 0 ? alts[idx].prob : null;
-  const cutByA = chosenProb !== null && chosenProb < thresholdA;
+  const evalRes = evaluateDistribution(
+    rawAlts,
+    sampling.temp,
+    sampling.topK,
+    sampling.topP,
+    minPA,
+    sampling.xtcProb,
+    sampling.xtcThresh
+  );
+  const idx = evalRes.items.findIndex((a) => a.token === step.token);
+  const matched = idx >= 0 ? evalRes.items[idx] : null;
   return {
     rank: idx >= 0 ? idx + 1 : null,
-    chosenProb,
-    cutByA,
-    reason: cutByA ? "MIN-P" : "KEPT",
-    alts,
-    thresholdA,
+    chosenProb: matched ? matched.sProb : null,
+    cutByA: matched ? !matched.kept : false,
+    reason: matched ? matched.reason : "UNKNOWN",
+    alts: evalRes.items,
+    thresholdA: evalRes.cutoff,
+    entropy: evalRes.entropy,
+    logPerplexity: evalRes.logPerplexity,
   };
+}
+
+function bindStepInteractions(node, rollout, stepToken, stepIndex, info, currentFork, isDemoMode) {
+  node.addEventListener("mouseenter", (e) => {
+    if (!info.alts.length) return;
+    const tt = el("tooltip");
+    buildTooltip(tt, { token: stepToken }, info, !!(rollout.isDemo || isDemoMode));
+    tt.style.left = `${Math.min(window.innerWidth - 265, e.clientX + 12)}px`;
+    tt.style.top = `${Math.min(window.innerHeight - 210, e.clientY + 12)}px`;
+    tt.hidden = false;
+  });
+  node.addEventListener("mouseleave", () => { el("tooltip").hidden = true; });
+  node.addEventListener("click", () => {
+    el("tooltip").hidden = true;
+    if (demo && (rollout.isDemo || isDemoMode)) {
+      demo.inspectRolloutStep(rollout.id, stepIndex);
+    } else {
+      el("promptInput").value = currentFork;
+      inspectNextToken();
+    }
+  });
+}
+
+function buildRolloutSparkline(rollout, stepPoints, isDemoMode) {
+  const wrap = document.createElement("div");
+  wrap.className = "rollout-sparkline-wrap";
+
+  const label = document.createElement("span");
+  label.className = "spark-label";
+  const maxLogPpl = Math.max(0.5 * Math.LN2, ...stepPoints.map((p) => p.info.logPerplexity || 0));
+  label.textContent = `log PPL max ${maxLogPpl.toFixed(2)}`;
+  wrap.appendChild(label);
+
+  const svgNS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(svgNS, "svg");
+  svg.setAttribute("class", "rollout-sparkline-svg");
+  svg.setAttribute("viewBox", "0 0 100 100");
+  svg.setAttribute("preserveAspectRatio", "none");
+
+  const n = stepPoints.length;
+  const coords = stepPoints.map((p, idx) => {
+    const x = n === 1 ? 50 : (idx / (n - 1)) * 100;
+    const y = 92 - Math.min(1, (p.info.logPerplexity || 0) / maxLogPpl) * 80;
+    return { x, y };
+  });
+
+  const polyPoints = coords.map((c) => `${c.x.toFixed(2)},${c.y.toFixed(2)}`).join(" ");
+  const areaPoints = `0,100 ${polyPoints} 100,100`;
+
+  const area = document.createElementNS(svgNS, "polygon");
+  area.setAttribute("class", "spark-area");
+  area.setAttribute("points", areaPoints);
+  svg.appendChild(area);
+
+  const line = document.createElementNS(svgNS, "polyline");
+  line.setAttribute("class", "spark-line");
+  line.setAttribute("vector-effect", "non-scaling-stroke");
+  line.setAttribute("points", polyPoints);
+  svg.appendChild(line);
+
+  wrap.appendChild(svg);
+
+  const dotsLayer = document.createElement("div");
+  dotsLayer.className = "spark-dots-layer";
+
+  const hitsLayer = document.createElement("div");
+  hitsLayer.className = "spark-hits-layer";
+
+  stepPoints.forEach((p, idx) => {
+    const c = coords[idx];
+    if (p.info.cutByA || p.isActiveStep) {
+      const dot = document.createElement("span");
+      dot.className = "spark-dot" + (p.info.cutByA ? " cut-by-a" : "") + (p.isActiveStep ? " active-step" : "");
+      dot.style.left = `${c.x}%`;
+      dot.style.top = `${c.y}%`;
+      dotsLayer.appendChild(dot);
+    }
+
+    const hit = document.createElement("div");
+    hit.className = "spark-hit";
+    bindStepInteractions(hit, rollout, p.token, p.stepIndex, p.info, p.currentFork, isDemoMode);
+    hitsLayer.appendChild(hit);
+  });
+
+  wrap.appendChild(dotsLayer);
+  wrap.appendChild(hitsLayer);
+  return wrap;
 }
 
 function renderRollouts() {
@@ -394,6 +464,8 @@ function renderRollouts() {
 
   const sampling = getCurrentSliderParams();
   const minPA = sampling.minPA;
+  const inspection = demo?.getActiveInspection() || null;
+  const isDemoMode = !!demo?.isActive();
   clearNode(container);
 
   rollouts.forEach((r) => {
@@ -403,6 +475,7 @@ function renderRollouts() {
     let cutCount = 0;
     let logprobSum = 0;
     let logprobCount = 0;
+    const stepPoints = [];
     const textWrap = document.createElement("div");
     textWrap.className = "rollout-text";
     appendTextSpan(textWrap, "rollout-prompt-prefix", r.basePrompt);
@@ -417,33 +490,24 @@ function renderRollouts() {
       }
 
       const isActiveStep =
-        activeInspection?.source === "rollout" &&
-        activeInspection.rolloutId === r.id &&
-        activeInspection.stepIndex === stepIndex;
+        inspection?.source === "rollout" &&
+        inspection.rolloutId === r.id &&
+        inspection.stepIndex === stepIndex;
 
       const cls = "gen-tok" + (info.cutByA ? " cut-by-a" : "") + (isActiveStep ? " active-step" : "");
       const span = appendTextSpan(textWrap, cls, step.token);
       const currentFork = forkPrefix;
       forkPrefix += step.token;
 
-      span.addEventListener("mouseenter", (e) => {
-        if (!info.alts.length) return;
-        const tt = el("tooltip");
-        buildTooltip(tt, step, info, !!(r.isDemo || isDemoMode));
-        tt.style.left = `${Math.min(window.innerWidth - 265, e.clientX + 12)}px`;
-        tt.style.top = `${Math.min(window.innerHeight - 210, e.clientY + 12)}px`;
-        tt.hidden = false;
+      stepPoints.push({
+        stepIndex,
+        token: step.token,
+        info,
+        isActiveStep,
+        currentFork,
       });
-      span.addEventListener("mouseleave", () => { el("tooltip").hidden = true; });
-      span.addEventListener("click", () => {
-        el("tooltip").hidden = true;
-        if (r.isDemo || isDemoMode) {
-          inspectRolloutStep(r.id, stepIndex);
-        } else {
-          el("promptInput").value = currentFork;
-          inspectNextToken();
-        }
-      });
+
+      bindStepInteractions(span, r, step.token, stepIndex, info, currentFork, isDemoMode);
     });
 
     const head = document.createElement("div");
@@ -465,6 +529,10 @@ function renderRollouts() {
     }
     card.appendChild(head);
 
+    if (stepPoints.length >= 2 && stepPoints.some((p) => p.info.alts.length > 0)) {
+      card.appendChild(buildRolloutSparkline(r, stepPoints, isDemoMode));
+    }
+
     if (r.reasoning) {
       const det = document.createElement("details");
       det.className = "reasoning-box";
@@ -482,86 +550,15 @@ function renderRollouts() {
   });
 }
 
-function updateInspectContextBar() {
-  const bar = el("inspectContextBar");
-  const label = el("inspectContextLabel");
-  const sub = el("inspectContextSub");
-  const nav = el("stepNavControls");
-  if (!bar || !label || !sub || !nav) return;
-
-  if (!activeInspection || activeInspection.source !== "rollout") {
-    bar.hidden = true;
-    return;
-  }
-
-  bar.hidden = false;
-  const r = rollouts.find((ro) => ro.id === activeInspection.rolloutId);
-  const total = r?.history?.length || 0;
-  const idx = activeInspection.stepIndex;
-  label.textContent = `Rollout #${activeInspection.rolloutId} · Step ${idx + 1}/${total} · picked "${formatToken(activeInspection.chosenToken)}"`;
-  const prefix = activeInspection.prefix || "";
-  const trimmed = prefix.length > 72 ? `…${prefix.slice(-72)}` : prefix;
-  sub.textContent = `Context: "${trimmed}"`;
-  nav.hidden = false;
-  if (el("prevStepBtn")) el("prevStepBtn").disabled = idx <= 0;
-  if (el("nextStepBtn")) el("nextStepBtn").disabled = idx >= total - 1;
-}
-
-function inspectRolloutStep(rolloutId, stepIndex) {
-  const r = rollouts.find((ro) => ro.id === rolloutId);
-  if (!r || !r.history || stepIndex < 0 || stepIndex >= r.history.length) return;
-
-  const step = r.history[stepIndex];
-  const prefix = r.basePrompt + r.history.slice(0, stepIndex).map((s) => s.token).join("");
-  activeInspection = {
-    source: "rollout",
-    rolloutId: r.id,
-    stepIndex,
-    chosenToken: step.token,
-    prefix,
-  };
-  rawTokens = step.alternatives || [];
-  updateInspectContextBar();
-  recomputeViews();
-
-  el("statusMsg").textContent =
-    `Inspecting rollout #${r.id}, step ${stepIndex + 1}/${r.history.length} ("${formatToken(step.token)}").`;
-
-  const bar = el("inspectContextBar");
-  if (bar && typeof bar.getBoundingClientRect === "function") {
-    const rect = bar.getBoundingClientRect();
-    if (rect.top < 0 || rect.bottom > window.innerHeight) {
-      bar.scrollIntoView?.({ behavior: "smooth", block: "nearest" });
-    }
-  }
-}
-
-function resetToPresetPrompt() {
-  const preset = demoPresets.find((p) => p.id === currentPresetId);
-  if (!preset) return;
-  el("promptInput").value = preset.prompt || "";
-  if (el("systemPromptInput")) el("systemPromptInput").value = preset.system_prompt || "";
-  rawTokens = preset.tokens || [];
-  activeInspection = { source: "prompt" };
-  updateInspectContextBar();
-  recomputeViews();
-  el("statusMsg").textContent = `Showing prompt distribution for "${preset.label}".`;
-}
-
 function recomputeViews() {
   const { temp, topK, topP, minPA, minPB, xtcProb, xtcThresh } = getCurrentSliderParams();
 
-  el("tempVal").textContent = temp.toFixed(2);
-  el("topKVal").textContent = topK;
-  el("topPVal").textContent = topP.toFixed(2);
-  el("minPAVal").textContent = minPA.toFixed(3);
-  el("minPBVal").textContent = minPB.toFixed(3);
+  for (const s of SLIDER_DEFS) {
+    const raw = el(s.id).value;
+    el(`${s.id}Val`).textContent = s.type === "int" ? raw : parseFloat(raw).toFixed(s.decimals);
+  }
   el("panelATitle").textContent = minPA.toFixed(3);
   el("panelBTitle").textContent = minPB.toFixed(3);
-  el("repeatPenaltyVal").textContent = parseFloat(el("repeatPenalty").value).toFixed(2);
-  el("repeatLastNVal").textContent = el("repeatLastN").value;
-  el("xtcProbVal").textContent = xtcProb.toFixed(2);
-  el("xtcThreshVal").textContent = xtcThresh.toFixed(2);
 
   if (rawTokens.length) {
     const resA = evaluateDistribution(rawTokens, temp, topK, topP, minPA, xtcProb, xtcThresh);
@@ -617,22 +614,16 @@ async function detectBackends() {
     const data = await res.json();
     detectedProviders = data.providers || {};
 
-    const llama = detectedProviders.llama_cpp;
-    const ollama = detectedProviders.ollama;
-    const openai = detectedProviders.openai_compat;
-    updatePill("pillLlama", "llama-server", llama);
-    updatePill("pillOllama", "Ollama", ollama);
-    updatePill("pillOpenAI", "OpenAI-compat", openai);
+    let firstOnline = null;
+    for (const p of PROVIDERS) {
+      const info = detectedProviders[p.key];
+      updatePill(p.pillId, p.label, info);
+      if (!firstOnline && info?.online) firstOnline = { ...p, info };
+    }
 
-    if (llama && llama.online) {
-      selectProvider("llama_cpp", llama.url, llama.models);
-      el("statusMsg").textContent = `Detected llama-server (${llama.models.length} models).`;
-    } else if (ollama && ollama.online) {
-      selectProvider("ollama", ollama.url, ollama.models);
-      el("statusMsg").textContent = `Detected Ollama (${ollama.models.length} models).`;
-    } else if (openai && openai.online) {
-      selectProvider("openai_compat", openai.url, openai.models);
-      el("statusMsg").textContent = `Detected OpenAI-compat (${openai.models.length} models).`;
+    if (firstOnline) {
+      selectProvider(firstOnline.key, firstOnline.info.url, firstOnline.info.models);
+      el("statusMsg").textContent = `Detected ${firstOnline.label} (${firstOnline.info.models.length} models).`;
     } else {
       el("statusMsg").textContent = "No local backend detected on the default ports (8089 / 11434).";
     }
@@ -641,117 +632,19 @@ async function detectBackends() {
   }
 }
 
-function applySuggestedSampling(suggested) {
-  if (!suggested) return;
-  if (suggested.temp !== undefined) el("temp").value = String(suggested.temp);
-  if (suggested.top_k !== undefined) el("topK").value = String(suggested.top_k);
-  if (suggested.top_p !== undefined) el("topP").value = String(suggested.top_p);
-  if (suggested.min_p_a !== undefined) el("minPA").value = String(suggested.min_p_a);
-  if (suggested.min_p_b !== undefined) el("minPB").value = String(suggested.min_p_b);
-  if (suggested.xtc_prob !== undefined) el("xtcProb").value = String(suggested.xtc_prob);
-  if (suggested.xtc_thresh !== undefined) el("xtcThresh").value = String(suggested.xtc_thresh);
-}
-
-function updateDemoPromptPreview(promptText, systemPrompt) {
-  const preview = el("demoPromptPreview");
-  const textEl = el("demoPromptText");
-  const sysEl = el("demoSystemBadge");
-  if (!preview || !textEl) return;
-
-  textEl.textContent = promptText || "";
-  if (sysEl) {
-    const trimmed = (systemPrompt || "").trim();
-    if (trimmed) {
-      sysEl.textContent = `System: ${trimmed}`;
-      sysEl.hidden = false;
-    } else {
-      sysEl.textContent = "";
-      sysEl.hidden = true;
+async function loadModels() {
+  if (demo?.isActive()) {
+    el("statusMsg").textContent = "Demo mode: run python3 app.py locally to connect to a model server.";
+    const sel = el("modelSelect");
+    if (sel) {
+      clearNode(sel);
+      const opt = document.createElement("option");
+      opt.value = "";
+      opt.textContent = "-- run python3 app.py locally --";
+      sel.appendChild(opt);
     }
-  }
-}
-
-function renderPresetBar() {
-  const bar = el("demoBar");
-  const list = el("presetList");
-  if (!bar || !list) return;
-
-  if (!demoPresets.length) {
-    bar.hidden = true;
     return;
   }
-
-  bar.hidden = false;
-  clearNode(list);
-  demoPresets.forEach((preset) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    const isActive = preset.id === currentPresetId;
-    btn.className = `preset-btn${isActive ? " active" : ""}`;
-    btn.setAttribute?.("aria-pressed", isActive ? "true" : "false");
-    btn.title = preset.description || "";
-    btn.textContent = preset.label;
-    btn.addEventListener("click", () => selectDemoPreset(preset.id, { applySliders: true }));
-    list.appendChild(btn);
-  });
-}
-
-function selectDemoPreset(presetId, { applySliders = true } = {}) {
-  const preset = demoPresets.find((p) => p.id === presetId);
-  if (!preset) return;
-
-  currentPresetId = preset.id;
-  el("promptInput").value = preset.prompt || "";
-  if (el("systemPromptInput")) el("systemPromptInput").value = preset.system_prompt || "";
-  updateDemoPromptPreview(preset.prompt, preset.system_prompt);
-  if (applySliders) applySuggestedSampling(preset.suggested_sampling);
-
-  rawTokens = (preset.tokens || []).map((t) => ({ ...t }));
-  rollouts = (preset.rollouts || []).map((r) => ({ ...r, isDemo: true }));
-  activeInspection = { source: "prompt" };
-
-  renderPresetBar();
-  updateInspectContextBar();
-  recomputeViews();
-  el("statusMsg").textContent =
-    `Scenario "${preset.label}" loaded (${rawTokens.length} tokens, ${rollouts.length} rollouts).`;
-}
-
-async function loadDemoData() {
-  el("statusMsg").textContent = "Loading demo data...";
-  try {
-    const res = await fetch("demo_data.json");
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
-
-    if (Array.isArray(data.presets) && data.presets.length > 0) {
-      demoPresets = data.presets;
-      const targetId = currentPresetId && demoPresets.some((p) => p.id === currentPresetId)
-        ? currentPresetId
-        : demoPresets[0].id;
-      selectDemoPreset(targetId, { applySliders: true });
-      return;
-    }
-
-    // Fallback for legacy single-scenario demo_data.json
-    demoPresets = [];
-    currentPresetId = null;
-    el("promptInput").value = data.prompt || "";
-    if (el("systemPromptInput")) el("systemPromptInput").value = data.system_prompt || "";
-    updateDemoPromptPreview(data.prompt, data.system_prompt);
-    rawTokens = data.tokens || [];
-    rollouts = (data.rollouts || []).map((r) => ({ ...r, isDemo: true }));
-    activeInspection = { source: "prompt" };
-    renderPresetBar();
-    updateInspectContextBar();
-    recomputeViews();
-    el("statusMsg").textContent = `Demo loaded (${rawTokens.length} tokens, ${rollouts.length} rollouts).`;
-  } catch (err) {
-    el("statusMsg").textContent = `Demo error: ${err.message}`;
-  }
-}
-
-async function loadModels() {
   const conn = getConn();
   el("statusMsg").textContent = "Loading models...";
   try {
@@ -780,8 +673,7 @@ async function inspectNextToken() {
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || "Inspection failed");
     rawTokens = data.tokens || [];
-    activeInspection = null;
-    updateInspectContextBar();
+    demo?.clearInspection();
     recomputeViews();
     el("statusMsg").textContent = `Received ${rawTokens.length} candidate tokens.`;
   } catch (err) {
@@ -885,38 +777,43 @@ async function generateRollouts() {
   el("statusMsg").textContent = stopRequested ? "Generation stopped." : `Completed ${num} rollouts.`;
 }
 
+demo?.init({
+  el,
+  clearNode,
+  formatToken,
+  providers: PROVIDERS,
+  getRawTokens: () => rawTokens,
+  setRawTokens: (tokens) => { rawTokens = tokens; },
+  getRollouts: () => rollouts,
+  setRollouts: (nextRollouts) => { rollouts = nextRollouts; },
+  recomputeViews,
+  getCurrentSliderParams,
+  evaluateDistribution,
+  applySuggestedSampling,
+});
+
 el("provider").addEventListener("change", (e) => {
   const providerName = e.target.value;
-  const defaultUrl = appConfig?.providers?.[providerName]?.default_url;
-  if (defaultUrl) {
-    el("baseUrl").value = defaultUrl;
-  }
+  const fallbackUrl = PROVIDERS.find((p) => p.key === providerName)?.defaultUrl;
+  const defaultUrl = appConfig?.providers?.[providerName]?.default_url || fallbackUrl;
+  if (defaultUrl) el("baseUrl").value = defaultUrl;
   applyProviderHint(providerName);
 });
 
-el("pillLlama").addEventListener("click", () => {
-  const info = detectedProviders.llama_cpp;
-  if (info) selectProvider("llama_cpp", info.url, info.models);
+PROVIDERS.forEach(({ pillId, key }) => {
+  el(pillId)?.addEventListener("click", () => {
+    const info = detectedProviders[key];
+    if (info) selectProvider(key, info.url, info.models);
+  });
 });
 
-el("pillOllama").addEventListener("click", () => {
-  const info = detectedProviders.ollama;
-  if (info) selectProvider("ollama", info.url, info.models);
-});
-
-el("pillOpenAI")?.addEventListener("click", () => {
-  const info = detectedProviders.openai_compat;
-  if (info) selectProvider("openai_compat", info.url, info.models);
-});
-
-["temp", "topK", "topP", "minPA", "minPB", "repeatPenalty", "repeatLastN", "xtcProb", "xtcThresh"].forEach((id) => {
+SLIDER_DEFS.forEach(({ id }) => {
   el(id).addEventListener("input", recomputeViews);
 });
 
 el("loadModelsBtn").addEventListener("click", loadModels);
 el("inspectBtn").addEventListener("click", inspectNextToken);
 el("generateBtn").addEventListener("click", generateRollouts);
-el("loadDemoBtn")?.addEventListener("click", loadDemoData);
 
 if (el("stopGenBtn")) {
   el("stopGenBtn").addEventListener("click", async () => {
@@ -939,78 +836,17 @@ if (el("stopGenBtn")) {
 if (el("clearRolloutsBtn")) {
   el("clearRolloutsBtn").addEventListener("click", () => {
     rollouts = [];
-    if (activeInspection?.source === "rollout") {
-      activeInspection = demoPresets.length ? { source: "prompt" } : null;
-      updateInspectContextBar();
-    }
+    demo?.clearInspectionIfRollout();
     renderRollouts();
     el("statusMsg").textContent = "Rollouts cleared.";
   });
 }
-
-if (el("toggleConnBtn")) {
-  el("toggleConnBtn").addEventListener("click", () => {
-    const shown = document.body?.classList?.toggle("show-connection");
-    el("toggleConnBtn").setAttribute?.("aria-expanded", shown ? "true" : "false");
-    el("toggleConnBtn").textContent = shown ? "Hide connection" : "Connect";
-  });
-}
-
-if (el("resetSlidersBtn")) {
-  el("resetSlidersBtn").addEventListener("click", () => {
-    const preset = demoPresets.find((p) => p.id === currentPresetId);
-    if (preset?.suggested_sampling) {
-      applySuggestedSampling(preset.suggested_sampling);
-      recomputeViews();
-      el("statusMsg").textContent = `Sliders reset for "${preset.label}".`;
-    }
-  });
-}
-
-if (el("prevStepBtn")) {
-  el("prevStepBtn").addEventListener("click", () => {
-    if (activeInspection?.source === "rollout" && activeInspection.stepIndex > 0) {
-      inspectRolloutStep(activeInspection.rolloutId, activeInspection.stepIndex - 1);
-    }
-  });
-}
-
-if (el("nextStepBtn")) {
-  el("nextStepBtn").addEventListener("click", () => {
-    if (activeInspection?.source === "rollout") {
-      inspectRolloutStep(activeInspection.rolloutId, activeInspection.stepIndex + 1);
-    }
-  });
-}
-
-if (el("backToPromptBtn")) {
-  el("backToPromptBtn").addEventListener("click", resetToPresetPrompt);
-}
-
-document.addEventListener?.("keydown", (e) => {
-  if (activeInspection?.source !== "rollout") return;
-  const tag = e.target?.tagName;
-  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
-
-  if (e.key === "ArrowLeft" && activeInspection.stepIndex > 0) {
-    e.preventDefault();
-    inspectRolloutStep(activeInspection.rolloutId, activeInspection.stepIndex - 1);
-  } else if (e.key === "ArrowRight") {
-    const r = rollouts.find((ro) => ro.id === activeInspection.rolloutId);
-    if (r && activeInspection.stepIndex < (r.history?.length || 0) - 1) {
-      e.preventDefault();
-      inspectRolloutStep(activeInspection.rolloutId, activeInspection.stepIndex + 1);
-    }
-  } else if (e.key === "Escape") {
-    resetToPresetPrompt();
-  }
-});
 
 recomputeViews();
 loadConfig().then((hasBackend) => {
   if (hasBackend) {
     detectBackends();
   } else {
-    loadDemoData();
+    demo?.loadDemoData();
   }
 });

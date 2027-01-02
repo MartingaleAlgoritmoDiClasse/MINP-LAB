@@ -9,6 +9,7 @@
   --green: #2fbf71;
   --accent: #5c7cfa;
   --danger: #f06565;
+  --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 * { box-sizing: border-box; }
@@ -133,6 +134,7 @@ input, select, textarea {
 
 .panel-head {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: baseline;
   gap: 8px;
@@ -152,7 +154,7 @@ input, select, textarea {
   border: 1px solid transparent;
   cursor: pointer;
   background: #111723;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--mono);
   font-size: 12px;
 }
 .token-row:hover { border-color: var(--cyan); }
@@ -186,6 +188,7 @@ input, select, textarea {
 
 .rollout-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   font-size: 12px;
@@ -206,6 +209,87 @@ input, select, textarea {
   border-radius: 999px;
   font-size: 11px;
   font-weight: 600;
+}
+
+.rollout-sparkline-wrap {
+  position: relative;
+  height: 28px;
+  margin-bottom: 8px;
+  background: #090d14;
+  border: 1px solid rgba(42, 53, 72, 0.7);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.rollout-sparkline-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.spark-area {
+  fill: rgba(34, 184, 207, 0.13);
+}
+
+.spark-line {
+  fill: none;
+  stroke: var(--cyan);
+  stroke-width: 1.5;
+}
+
+.spark-label {
+  position: absolute;
+  top: 2px;
+  right: 6px;
+  font-size: 10px;
+  color: var(--muted);
+  opacity: 0.75;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.spark-dots-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.spark-dot {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.spark-dot.cut-by-a {
+  background: var(--green);
+  box-shadow: 0 0 0 1px #090d14;
+}
+
+.spark-dot.active-step {
+  width: 8px;
+  height: 8px;
+  background: #fff;
+  border: 2px solid var(--cyan);
+  z-index: 2;
+}
+
+.spark-hits-layer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  z-index: 3;
+}
+
+.spark-hit {
+  flex: 1;
+  height: 100%;
+  cursor: pointer;
+}
+
+.spark-hit:hover {
+  background: rgba(34, 184, 207, 0.12);
 }
 
 .rollout-text {
@@ -289,7 +373,7 @@ input, select, textarea {
   align-items: center;
   padding: 3px 4px;
   border-radius: 4px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--mono);
 }
 
 .tt-rank { color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
@@ -546,7 +630,7 @@ body.demo-mode .backend-only {
 }
 
 .demo-prompt-text {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--mono);
   font-size: 13px;
   color: var(--text);
   white-space: pre-wrap;
@@ -583,7 +667,7 @@ body.demo-mode .backend-only {
 .inspect-context-sub {
   font-size: 12px;
   color: var(--muted);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--mono);
 }
 
 .step-nav-controls {
@@ -622,14 +706,92 @@ body.demo-mode .backend-only {
   vertical-align: middle;
 }
 
-.tt-reason {
-  color: var(--green);
-  font-weight: 600;
-}
-
 .tt-hint {
   margin-top: 4px;
   font-size: 10px;
   color: var(--cyan);
 }
 
+/* Interactive demo branch exploration */
+.branch-pip {
+  display: inline-block;
+  margin-left: 5px;
+  color: var(--cyan);
+  font-weight: 700;
+  font-size: 12px;
+  line-height: 1;
+  opacity: 0.72;
+  transition: opacity 0.12s ease, transform 0.12s ease;
+}
+
+.token-row.has-branch:hover .branch-pip {
+  opacity: 1;
+  transform: translateX(1px);
+}
+
+.token-row.has-branch.kept-only-b .branch-pip {
+  color: var(--green);
+}
+
+.prompt-chosen-tok {
+  background: rgba(34, 184, 207, 0.18);
+  border-bottom: 1px solid rgba(34, 184, 207, 0.65);
+  color: #e6fbff;
+  border-radius: 3px;
+  padding: 0 1px;
+}
+
+.prompt-chosen-tok.cut-by-a {
+  background: rgba(47, 191, 113, 0.24);
+  border-bottom: 1px solid var(--green);
+  color: #a7f3d0;
+}
+
+.inspect-context-bar.branch-mode {
+  border-color: rgba(92, 124, 250, 0.45);
+}
+
+.inspect-context-bar.branch-mode .inspect-context-label {
+  color: #a5b4fc;
+}
+
+body.demo-mode.show-connection .demo-header-actions {
+  margin-left: auto;
+}
+
+body.demo-mode.show-connection #detectBar {
+  flex-basis: 100%;
+}
+
+@media (max-width: 600px) {
+  .topbar {
+    padding: 10px 12px;
+  }
+
+  .container {
+    padding: 0 10px 28px;
+  }
+
+  .card {
+    padding: 12px;
+  }
+
+  .token-row {
+    grid-template-columns: 88px minmax(44px, 1fr) 46px 64px;
+    gap: 6px;
+    padding: 5px 6px;
+    font-size: 11.5px;
+  }
+
+  #baseUrl,
+  #apiKey,
+  #modelSelect {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .demo-prompt-text,
+  .inspect-context-sub {
+    overflow-wrap: anywhere;
+  }
+}

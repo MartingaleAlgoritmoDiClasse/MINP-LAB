@@ -9,7 +9,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: ["3.9", "3.11", "3.13"]
+        python-version: ["3.11", "3.12", "3.13"]
 
     steps:
       - name: Checkout repository
@@ -39,7 +39,9 @@ jobs:
           node-version: "22"
 
       - name: Check JS syntax
-        run: node --check static/app.js
+        run: |
+          node --check static/demo.js
+          node --check static/app.js
 
       - name: Run JS unit tests
         run: node --test tests/test_evaluate_distribution.mjs
